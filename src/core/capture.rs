@@ -272,11 +272,21 @@ impl CaptureController {
         self.network_probe_degradation.clone()
     }
 
+    pub fn active_raw_capture(&self) -> Option<RawCaptureBuffer> {
+        self.capture.as_ref().map(CaptureHandle::raw_capture)
+    }
+
+    pub fn last_raw_capture(&self) -> Option<RawCaptureBuffer> {
+        self.last_raw_capture.clone()
+    }
+
+    pub fn take_last_raw_capture(&mut self) -> Option<RawCaptureBuffer> {
+        self.last_raw_capture.take()
+    }
+
     pub fn raw_capture_snapshot(&self) -> Option<RawCaptureSnapshot> {
-        self.capture
-            .as_ref()
-            .map(|capture| capture.raw_capture())
-            .or_else(|| self.last_raw_capture.clone())
+        self.active_raw_capture()
+            .or_else(|| self.last_raw_capture())
             .map(|capture| capture.snapshot())
     }
 

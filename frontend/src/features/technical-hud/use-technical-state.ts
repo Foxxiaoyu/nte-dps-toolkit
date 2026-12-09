@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { technicalClient } from "@/lib/tauri/technical-client";
 import type { HudModule } from "@/lib/tauri/generated/HudModule";
 import type { TechnicalSnapshot } from "@/lib/tauri/generated/TechnicalSnapshot";
-import { toCommandError } from "@/lib/tauri/command-error";
+import { type CommandError, toCommandError } from "@/lib/tauri/command-error";
 
 import {
   acceptSnapshot,
@@ -19,16 +19,25 @@ export function useTechnicalState() {
     action: string;
     status: "pending" | "success";
   } | null>(null);
+  const [actionError, setActionError] = useState<CommandError | null>(null);
   const actionId = useRef(0);
+  const hasReadySnapshot = useRef(false);
 
   const applySnapshot = useCallback((snapshot: TechnicalSnapshot) => {
+    hasReadySnapshot.current = true;
+    setActionError(null);
     setState((current) => acceptSnapshot(current, snapshot));
   }, []);
 
   const applyError = useCallback((error: unknown) => {
+    const parsed = toCommandError(error);
+    if (hasReadySnapshot.current) {
+      setActionError(parsed);
+      return;
+    }
     setState({
       status: "error",
-      error: toCommandError(error),
+      error: parsed,
     });
   }, []);
 
@@ -42,6 +51,7 @@ export function useTechnicalState() {
     async (action: string, request: () => Promise<TechnicalSnapshot>) => {
       const id = ++actionId.current;
       setActionNotice({ id, action, status: "pending" });
+      setActionError(null);
       try {
         applySnapshot(await request());
         if (actionId.current === id) {
@@ -115,6 +125,7 @@ export function useTechnicalState() {
   }, [runAction]);
 
   const clearActionNotice = useCallback(() => setActionNotice(null), []);
+  const clearActionError = useCallback(() => setActionError(null), []);
 
   useEffect(() => {
     let active = true;
@@ -146,7 +157,9 @@ export function useTechnicalState() {
   return {
     state,
     actionNotice,
+    actionError,
     clearActionNotice,
+    clearActionError,
     refresh,
     reset,
     setPassthrough,

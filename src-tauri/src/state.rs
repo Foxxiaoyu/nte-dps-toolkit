@@ -32,6 +32,7 @@ use nte_dps_tool::{
         hud::{HudProjectionOptions, HudSnapshot, project_hud},
         live_capture::{
             CaptureReplayKind, LiveCapturePhase, LiveCaptureResources, LiveCaptureService,
+            RestoreSessionError,
         },
         packets::PacketStreamRevision,
         skills::{SkillsProjectionOptions, project_skills},
@@ -176,6 +177,8 @@ impl SettingsMutationEffects {
 pub(crate) const TECHNICAL_STREAM_INTERVAL_MS: u32 = 100;
 pub(crate) const MAX_ACTIVE_STREAMS: usize = 128;
 const MAX_PENDING_STREAMS: usize = 128;
+const MAX_DROPPED_REPLAY_ENTRIES: usize = 32;
+const DROPPED_REPLAY_TTL: Duration = Duration::from_secs(60);
 const HUD_BASE_INITIAL_HEIGHT: u16 = 58;
 // Keeps the five-row module editor and width field fully visible even when
 // every HUD module is hidden. The WebView boundary clips HTML overlays.
@@ -1052,6 +1055,7 @@ pub(crate) enum HudPreset {
 struct AppStateInner {
     desktop: DesktopRuntime,
     replay_import: ReplayImportRuntime,
+    dropped_replays: DroppedReplayAllowlist,
     streams: StreamRegistry,
     live_capture: LiveCaptureService,
     equipment_catalog: Arc<EquipmentCatalog>,
@@ -1089,6 +1093,56 @@ enum ReplayImportReservationState {
     ReplayImport,
     CaptureStart,
     PluginControl,
+}
+
+#[derive(Default)]
+struct DroppedReplayAllowlist {
+    entries: Mutex<VecDeque<DroppedReplayEntry>>,
+}
+
+struct DroppedReplayEntry {
+    window_label: String,
+    path: PathBuf,
+    recorded_at: Instant,
+}
+
+impl DroppedReplayAllowlist {
+    fn record(&self, window_label: &str, paths: &[PathBuf], now: Instant) {
+        let mut entries = self.entries.lock().expect("dropped replay allowlist lock");
+        Self::prune(&mut entries, now);
+        for path in paths.iter().take(MAX_DROPPED_REPLAY_ENTRIES) {
+            entries.retain(|entry| !(entry.window_label == window_label && entry.path == *path));
+            if entries.len() >= MAX_DROPPED_REPLAY_ENTRIES {
+                entries.pop_front();
+            }
+            entries.push_back(DroppedReplayEntry {
+                window_label: window_label.to_owned(),
+                path: path.clone(),
+                recorded_at: now,
+            });
+        }
+    }
+
+    fn resolve(&self, window_label: &str, raw_path: &str, now: Instant) -> Option<PathBuf> {
+        let candidate = PathBuf::from(raw_path);
+        let mut entries = self.entries.lock().expect("dropped replay allowlist lock");
+        Self::prune(&mut entries, now);
+        entries
+            .iter()
+            .rev()
+            .find(|entry| entry.window_label == window_label && entry.path == candidate)
+            .map(|entry| entry.path.clone())
+    }
+
+    fn prune(entries: &mut VecDeque<DroppedReplayEntry>, now: Instant) {
+        while let Some(front) = entries.front() {
+            if now.saturating_duration_since(front.recorded_at) > DROPPED_REPLAY_TTL {
+                entries.pop_front();
+            } else {
+                break;
+            }
+        }
+    }
 }
 
 #[derive(Default)]
@@ -1354,6 +1408,7 @@ impl AppState {
                     .expect("sanitized HUD always-on-top state"),
             ),
             replay_import: ReplayImportRuntime::default(),
+            dropped_replays: DroppedReplayAllowlist::default(),
             streams: StreamRegistry::default(),
             live_capture,
             equipment_catalog: Arc::new(equipment_catalog),
@@ -1564,5 +1619,42 @@ impl AppState {
 
     pub(crate) fn shutdown_streams(&self) -> Result<usize, StreamRegistryError> {
         self.0.streams.shutdown()
+    }
+
+    pub(crate) fn record_dropped_replay_paths(&self, window_label: &str, paths: &[PathBuf]) {
+        self.0
+            .dropped_replays
+            .record(window_label, paths, Instant::now());
+    }
+
+    pub(crate) fn resolve_dropped_replay_path(
+        &self,
+        window_label: &str,
+        raw_path: &str,
+    ) -> Option<PathBuf> {
+        self.0
+            .dropped_replays
+            .resolve(window_label, raw_path, Instant::now())
+    }
+
+    pub(crate) fn is_combat_details_visible(&self, kind: MainDpsDetailKind) -> bool {
+        match kind {
+            MainDpsDetailKind::Character => self.0.desktop.character_details_visible(),
+            MainDpsDetailKind::Team => self.0.desktop.team_details_visible(),
+        }
+    }
+
+    pub(crate) fn set_combat_details_visible(&self, kind: MainDpsDetailKind, visible: bool) {
+        match kind {
+            MainDpsDetailKind::Character => self.0.desktop.set_character_details_visible(visible),
+            MainDpsDetailKind::Team => self.0.desktop.set_team_details_visible(visible),
+        }
+    }
+
+    pub(crate) fn shutdown(&self) {
+        if self.shutdown_streams().is_err() {
+            log::warn!("Stream registry reset during application shutdown");
+        }
+        self.0.live_capture.shutdown();
     }
 }

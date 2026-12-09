@@ -25,7 +25,7 @@ use crate::{
         AppState, DesktopWindowKind, MainDpsDetailKind, MainDpsDetailRequest, PresentationError,
         ReplayImportError, SessionUndoError,
     },
-    windows::{combat_details, console, hud, island, main_dps},
+    windows::{abyss_values, combat_details, console, hud, island, main_dps},
 };
 
 #[tauri::command]
@@ -173,28 +173,37 @@ pub(crate) fn undo_main_dps_reset(
 }
 
 #[tauri::command]
-pub(crate) fn start_main_dps_new_round(
+pub(crate) async fn start_main_dps_new_round(
     app: AppHandle,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<MainDpsSnapshot, CommandError> {
     main_dps::validate_window(&window)?;
-    start_main_dps_new_round_action(&app, state.inner())?;
-    snapshot(state.inner())
+    let state = state.inner().clone();
+    let worker_state = state.clone();
+    let next = tauri::async_runtime::spawn_blocking(move || {
+        archive_main_dps_round(&worker_state)?;
+        snapshot(&worker_state)
+    })
+    .await
+    .map_err(|_| {
+        CommandError::new("round_archive_failed", "Failed to start a new combat round")
+    })??;
+    island::publish_notice(
+        &app,
+        &state,
+        IslandTone::Success,
+        "New combat round started",
+        Vec::new(),
+    )?;
+    Ok(next)
 }
 
 pub(crate) fn start_main_dps_new_round_action(
     app: &AppHandle,
     state: &AppState,
 ) -> Result<(), CommandError> {
-    let current = snapshot(state)?;
-    if !current.actions.can_start_new_round {
-        return Err(action_unavailable());
-    }
-    state.archive_current_history_round().map_err(|error| {
-        log::error!("archive current main DPS round failed: {error}");
-        CommandError::new("round_archive_failed", "Failed to start a new combat round")
-    })?;
+    archive_main_dps_round(state)?;
     island::publish_notice(
         app,
         state,
@@ -203,6 +212,20 @@ pub(crate) fn start_main_dps_new_round_action(
         Vec::new(),
     )?;
     Ok(())
+}
+
+fn archive_main_dps_round(state: &AppState) -> Result<(), CommandError> {
+    let current = snapshot(state)?;
+    if !current.actions.can_start_new_round {
+        return Err(action_unavailable());
+    }
+    state
+        .archive_current_history_round()
+        .map(|_| ())
+        .map_err(|error| {
+            log::error!("archive current main DPS round failed: {error}");
+            CommandError::new("round_archive_failed", "Failed to start a new combat round")
+        })
 }
 
 #[tauri::command]
@@ -273,7 +296,7 @@ pub(crate) fn set_main_dps_onboarding_step(
 
 #[tauri::command]
 pub(crate) fn finish_main_dps_onboarding(
-    hud_preset: crate::state::HudPreset,
+    hud_preset: Option<crate::state::HudPreset>,
     app: AppHandle,
     state: State<'_, AppState>,
     window: WebviewWindow,
@@ -283,7 +306,9 @@ pub(crate) fn finish_main_dps_onboarding(
         log::error!("finish main DPS onboarding failed: {error}");
         CommandError::new("config_save_failed", "Failed to finish onboarding")
     })?;
-    if let Some(hud_window) = app.get_webview_window(hud::HUD_WINDOW_LABEL) {
+    if hud_preset.is_some()
+        && let Some(hud_window) = app.get_webview_window(hud::HUD_WINDOW_LABEL)
+    {
         let _ = hud::sync_content_height(&hud_window, state.inner());
     }
     island::publish_notice(
@@ -379,13 +404,12 @@ pub(crate) async fn import_main_dps_replay_path(
     window: WebviewWindow,
 ) -> Result<MainDpsActionResult, CommandError> {
     validate_main_detail_or_console_window(&window)?;
-    let path = std::path::PathBuf::from(path);
-    if !path.is_file() {
+    let Some(path) = state.resolve_dropped_replay_path(window.label(), &path) else {
         return Err(CommandError::new(
             "replay_file_invalid",
             "The dropped replay file is unavailable",
         ));
-    }
+    };
     let kind = match path
         .extension()
         .and_then(|extension| extension.to_str())
@@ -417,6 +441,12 @@ pub(crate) async fn import_main_dps_replay_path(
     let state = state.inner().clone();
     let worker_state = state.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
+        if !path.is_file() {
+            return Err(CommandError::new(
+                "replay_file_invalid",
+                "The dropped replay file is unavailable",
+            ));
+        }
         reservation.start(kind, path, replace_current)?;
         Ok::<_, CommandError>(MainDpsActionResult {
             performed: true,
@@ -517,6 +547,19 @@ pub(crate) fn set_main_dps_appearance(
 }
 
 #[tauri::command]
+pub(crate) fn open_main_dps_abyss_values(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    window: WebviewWindow,
+) -> Result<(), CommandError> {
+    main_dps::validate_window(&window)?;
+    let abyss_window = app
+        .get_webview_window(abyss_values::ABYSS_VALUES_WINDOW_LABEL)
+        .ok_or_else(CommandError::window_operation_failed)?;
+    abyss_values::show(&abyss_window, state.inner())
+}
+
+#[tauri::command]
 pub(crate) fn open_main_dps_console(
     app: AppHandle,
     window: WebviewWindow,
@@ -537,22 +580,7 @@ pub(crate) fn open_main_dps_hud(
     window: WebviewWindow,
 ) -> Result<(), CommandError> {
     main_dps::validate_window(&window)?;
-    let hud_window = app
-        .get_webview_window(hud::HUD_WINDOW_LABEL)
-        .ok_or_else(CommandError::window_operation_failed)?;
-    main_dps::set_passthrough(&window, &state, false)?;
-    hud::set_passthrough(&hud_window, &state, false)?;
-    hud_window.show().map_err(window_error)?;
-    app.emit_to(
-        hud::HUD_WINDOW_LABEL,
-        crate::windows::WINDOW_MOTION_ENTER_EVENT,
-        hud::HUD_WINDOW_LABEL,
-    )
-    .map_err(window_error)?;
-    hud_window.unminimize().map_err(window_error)?;
-    hud_window.set_focus().map_err(window_error)?;
-    window.hide().map_err(window_error)?;
-    Ok(())
+    crate::windows::show_hud_overlay(&app, state.inner(), false, true)
 }
 
 #[tauri::command]
@@ -735,22 +763,7 @@ pub(crate) fn set_main_dps_passthrough(
     window: WebviewWindow,
 ) -> Result<MainDpsSnapshot, CommandError> {
     main_dps::validate_window(&window)?;
-    main_dps::set_passthrough(&window, &state, enabled)?;
-    let (message_key, message_arguments) = if enabled {
-        (
-            "Mouse passthrough on; press {} to turn off",
-            vec![state.passthrough_hotkey().label().to_owned()],
-        )
-    } else {
-        ("Mouse passthrough off", Vec::new())
-    };
-    island::publish_notice(
-        &app,
-        state.inner(),
-        IslandTone::Info,
-        message_key,
-        message_arguments,
-    )?;
+    crate::windows::set_main_dps_passthrough(&app, &window, state.inner(), enabled)?;
     snapshot(state.inner())
 }
 
@@ -761,21 +774,7 @@ pub(crate) fn show_main_dps_from_hud(
     window: WebviewWindow,
 ) -> Result<(), CommandError> {
     hud::validate_window(&window)?;
-    hud::set_passthrough(&window, &state, false)?;
-    let main_window = app
-        .get_webview_window(main_dps::MAIN_DPS_WINDOW_LABEL)
-        .ok_or_else(CommandError::window_operation_failed)?;
-    main_dps::set_passthrough(&main_window, &state, false)?;
-    main_window.show().map_err(window_error)?;
-    app.emit_to(
-        main_dps::MAIN_DPS_WINDOW_LABEL,
-        crate::windows::WINDOW_MOTION_ENTER_EVENT,
-        main_dps::MAIN_DPS_WINDOW_LABEL,
-    )
-    .map_err(window_error)?;
-    main_window.unminimize().map_err(window_error)?;
-    main_window.set_focus().map_err(window_error)?;
-    window.hide().map_err(window_error)
+    crate::windows::show_main_dps_overlay(&app, state.inner(), true)
 }
 
 #[tauri::command]

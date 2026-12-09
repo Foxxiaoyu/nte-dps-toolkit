@@ -10,17 +10,20 @@ import { diagnosticsSnapshotIsAtLeast } from "./diagnostics-model";
 export type DiagnosticsAction =
   "run" | "import-pcapng" | "import-json" | "export-json" | "export-pcapng";
 
+export type DiagnosticsPerformResult =
+  "performed" | "cancelled" | "confirmation_required";
+
 export function useDiagnostics() {
   const [actionError, setActionError] = useState<CommandError | null>(null);
   const [pendingAction, setPendingAction] = useState<DiagnosticsAction | null>(
     null,
   );
-  const mounted = useRef(true);
+  const generation = useRef(0);
 
   useEffect(() => {
-    mounted.current = true;
+    const current = generation;
     return () => {
-      mounted.current = false;
+      current.current += 1;
     };
   }, []);
 
@@ -40,28 +43,42 @@ export function useDiagnostics() {
     });
 
   const perform = useCallback(
-    async (action: DiagnosticsAction): Promise<boolean> => {
+    async (
+      action: DiagnosticsAction,
+      replaceCurrent = false,
+    ): Promise<DiagnosticsPerformResult> => {
+      const ticket = ++generation.current;
       setPendingAction(action);
       setActionError(null);
       try {
         if (action === "run") {
           const snapshot = await diagnosticsClient.run();
-          if (mounted.current) applySnapshot(snapshot);
-          return true;
+          if (ticket === generation.current) applySnapshot(snapshot);
+          return "performed";
         }
-        const result = await {
-          "import-pcapng": diagnosticsClient.importPcapng,
-          "import-json": diagnosticsClient.importJson,
-          "export-json": diagnosticsClient.exportJson,
-          "export-pcapng": diagnosticsClient.exportPcapng,
-        }[action]();
-        if (mounted.current) applySnapshot(result.snapshot);
-        return result.performed;
+        const result =
+          action === "import-pcapng"
+            ? await diagnosticsClient.importPcapng(replaceCurrent)
+            : action === "import-json"
+              ? await diagnosticsClient.importJson(replaceCurrent)
+              : action === "export-json"
+                ? await diagnosticsClient.exportJson()
+                : await diagnosticsClient.exportPcapng();
+        if (ticket === generation.current) applySnapshot(result.snapshot);
+        return result.performed ? "performed" : "cancelled";
       } catch (error) {
-        if (mounted.current) setActionError(toCommandError(error));
-        return false;
+        const parsed = toCommandError(error);
+        if (
+          parsed.code === "confirmation_required" &&
+          !replaceCurrent &&
+          (action === "import-pcapng" || action === "import-json")
+        ) {
+          return "confirmation_required";
+        }
+        if (ticket === generation.current) setActionError(parsed);
+        return "cancelled";
       } finally {
-        if (mounted.current) setPendingAction(null);
+        if (ticket === generation.current) setPendingAction(null);
       }
     },
     [applySnapshot],

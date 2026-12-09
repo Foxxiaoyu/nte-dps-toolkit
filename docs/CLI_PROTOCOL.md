@@ -118,6 +118,7 @@ Core domain failures use code `-32000`, message `Core error`, and include stable
 - `SYSTEM_PROBE_FAILED`
 - `CAPTURE_ALREADY_RUNNING`
 - `CAPTURE_NOT_RUNNING`
+- `CAPTURE_STATE_UNAVAILABLE`
 - `INVENTORY_NOT_READY`
 - `MODS_PLUGIN_UNAVAILABLE`
 - `MODS_PLUGIN_BUSY`
@@ -320,7 +321,7 @@ Equipment methods call the local `UETools-NTE` Toolkit capture/equipment bridge
 (protocol v1, `equipment.execute.v1` / `inventory.snapshot.v1`). They do not
 inject or load the plugin; the matching Toolkit plugin must already be loaded
 by `HTGame.exe`. GUI users can install or manage the Toolkit plugin from
-**Console → Plugins** after closing the game and accepting the timed risk
+**Console → Mod Studio** after closing the game and accepting the timed risk
 confirmation. The stdio Core itself never changes the game directory.
 Every character or equipment UID uses the same `{"slot":1,"serial":2}` shape
 returned by inventory snapshots. Both components must be nonzero and neither
@@ -434,10 +435,11 @@ Core shuts down; `battle.reset` ends its availability and the next battle gets
 a new ID. Passing a no-longer-available or unknown ID returns
 `BATTLE_RECORD_NOT_FOUND` instead of silently switching to the current battle.
 
-The response contract is version 5. Version 5 adds nullable
-`pause_type_mask` to each `time_stop_intervals` item; version 4 added aggregate
-summary and per-hit `max_hp_reduction`, and version 3 added authoritative
-per-hit `overkill_damage`.
+The response contract is version 6. Version 6 makes per-hit target HP, HP
+percentage, `overkill_damage`, and `max_hp_reduction` nullable (`null` when
+unavailable or unverified). Version 5 added nullable `pause_type_mask` to each
+`time_stop_intervals` item; version 4 added aggregate summary and per-hit
+`max_hp_reduction`, and version 3 added authoritative per-hit `overkill_damage`.
 The response includes the shared `generation`,
 capture operation ID, state/source, battle bounds, clipped time-stop intervals,
 abyss markers, aggregate summary, quality counters, and axis completeness.
@@ -478,7 +480,8 @@ bounded, redacted combat facts already held by Core, including its record ID,
 source, attribution status/reason, direction, damage/follow-up, target
 projection, skill identifiers, and abyss half. `overkill_damage` is the portion
 of primary `damage` beyond a valid `target_hp_before`; it excludes follow-up
-damage and is zero when Core has no valid target HP snapshot. Rows never contain
+damage and is null when overkill cannot be verified for a settlement record (not
+inferred from request HP). Rows never contain
 packet bytes, endpoints, or PCAP data. `max_hp_reduction` is the additional
 maximum-HP loss attributed to that hit and remains separate from `total_damage`.
 `team_snapshot_id` is explicitly null
@@ -521,7 +524,7 @@ and from 0.2 through 10 seconds. The response reuses Core's authoritative
 timeline projection and includes characters, buckets, per-character DPS rows,
 markers, time-stop intervals, and simplified segments. Timeline interval items
 use the same nullable `pause_type_mask` semantics as battle records. It carries
-contract version 5, the shared battle generation, and `complete:false` if the underlying
+contract version 6, the shared battle generation, and `complete:false` if the underlying
 axis was trimmed.
 
 Core checks the response budget before allocating the timeline and caps it at

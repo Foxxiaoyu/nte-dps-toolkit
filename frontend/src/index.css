@@ -83,7 +83,9 @@
 .reduce-motion::before,
 .reduce-motion::after,
 .reduce-motion *::before,
-.reduce-motion *::after {
+.reduce-motion *::after,
+.reduce-motion::details-content,
+.reduce-motion ::details-content {
   scroll-behavior: auto !important;
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
@@ -388,8 +390,7 @@
     transform-origin: center top;
   }
 
-  .ui-motion-alert,
-  [data-slot="alert"] {
+  .ui-motion-alert {
     animation: ui-alert-in var(--motion-duration-slow)
       var(--motion-ease-emphasized) both;
   }
@@ -723,12 +724,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .timeline-tooltip {
-    animation: none;
   }
 }
 

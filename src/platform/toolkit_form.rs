@@ -113,6 +113,42 @@ pub fn read(
     })
 }
 
+const MAX_FORM_JSON_DEPTH: usize = 16;
+const MAX_FORM_JSON_NODES: usize = 512;
+
+fn validate_form_json(value: &Value, reject_schema_refs: bool) -> Result<(), ToolkitError> {
+    let mut stack = vec![(value, 1_usize)];
+    let mut nodes = 0_usize;
+    while let Some((current, depth)) = stack.pop() {
+        if depth > MAX_FORM_JSON_DEPTH {
+            return Err(ToolkitError::TooLarge);
+        }
+        nodes += 1;
+        if nodes > MAX_FORM_JSON_NODES {
+            return Err(ToolkitError::TooLarge);
+        }
+        match current {
+            Value::Object(map) => {
+                for (key, child) in map {
+                    if reject_schema_refs
+                        && matches!(key.as_str(), "$ref" | "$dynamicRef" | "$recursiveRef")
+                    {
+                        return Err(ToolkitError::InvalidProtocol);
+                    }
+                    stack.push((child, depth + 1));
+                }
+            }
+            Value::Array(items) => {
+                for child in items {
+                    stack.push((child, depth + 1));
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 fn parse(
     bytes: &[u8],
     description: &ToolkitDescription,
@@ -133,6 +169,9 @@ fn parse(
     {
         return Err(ToolkitError::InvalidProtocol);
     }
+    validate_form_json(&form.schema, true)?;
+    validate_form_json(&form.uischema, false)?;
+    validate_form_json(&form.data, false)?;
     let mut ids = HashSet::new();
     for action in &form.actions {
         if action.id.is_empty()
@@ -267,5 +306,56 @@ mod tests {
             (9, String::new())
         );
         assert!(parse(b"{}", &description, 7).is_err());
+    }
+
+    #[test]
+    fn plugin_form_rejects_schema_refs_excessive_depth_and_node_bombs() {
+        let description = ToolkitDescription {
+            operation_session: String::new(),
+            commands: vec![12],
+            services: vec![],
+        };
+        let make_doc = |schema: Value| {
+            serde_json::to_vec(&json!({
+                "version": 1,
+                "title": "Bounded form",
+                "schema": schema,
+                "uischema": {"type": "VerticalLayout", "elements": []},
+                "data": {},
+                "actions": []
+            }))
+            .unwrap()
+        };
+
+        for keyword in ["$ref", "$dynamicRef"] {
+            let doc = make_doc(json!({
+                "type": "object",
+                "properties": {
+                    "target": { keyword: "#/$defs/loop" }
+                }
+            }));
+            assert_eq!(
+                parse(&doc, &description, 7).err(),
+                Some(ToolkitError::InvalidProtocol)
+            );
+        }
+
+        let mut deep = json!({"type": "string"});
+        for _ in 0..MAX_FORM_JSON_DEPTH {
+            deep = json!({"properties": {"nested": deep}});
+        }
+        assert_eq!(
+            parse(&make_doc(deep), &description, 7).err(),
+            Some(ToolkitError::TooLarge)
+        );
+
+        let mut wide = serde_json::Map::new();
+        for index in 0..=MAX_FORM_JSON_NODES {
+            wide.insert(format!("k{index}"), json!(1));
+        }
+        assert_eq!(
+            parse(&make_doc(Value::Object(wide)), &description, 7).err(),
+            Some(ToolkitError::TooLarge)
+        );
     }
 }

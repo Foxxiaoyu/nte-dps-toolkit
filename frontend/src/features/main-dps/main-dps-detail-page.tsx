@@ -10,6 +10,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FloatingActionNotice } from "@/components/nte/action-notice";
 import { DesktopTitlebar } from "@/components/nte/desktop-titlebar";
 import { MaxHpCompressionEffect } from "@/components/nte/max-hp-compression-effect";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/form-controls";
 import { Switch } from "@/components/ui/switch";
@@ -26,6 +35,7 @@ import { useCloseOnWindowBlur } from "@/hooks/use-close-on-window-blur";
 import { cleanupAsyncRegistration } from "@/lib/async-cleanup";
 import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import { useSettingsPresentation } from "@/lib/settings-presentation";
+import { formatCommandError, toCommandError } from "@/lib/tauri/command-error";
 import { mainDpsDetailClient } from "@/lib/tauri/main-dps-detail-client";
 import type { MainDpsAttributionSummary } from "@/lib/tauri/generated/MainDpsAttributionSummary";
 import type { MainDpsDetailColumns } from "@/lib/tauri/generated/MainDpsDetailColumns";
@@ -65,11 +75,16 @@ export function MainDpsDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
+  const [confirmEmptyAction, setConfirmEmptyAction] = useState<
+    "start" | "import" | null
+  >(null);
   const [columns, setColumns] = useState<MainDpsDetailColumns>(
     DEFAULT_DETAIL_COLUMNS,
   );
   const loadingMoreRef = useRef(false);
   const resizingColumnsRef = useRef(false);
+  const requestGenerationRef = useRef(0);
+  const viewPendingRef = useRef(false);
 
   useCloseOnWindowBlur(columnsOpen, () => setColumnsOpen(false));
 
@@ -79,27 +94,40 @@ export function MainDpsDetailPage() {
   }, []);
 
   const load = useCallback(async () => {
+    const generation = ++requestGenerationRef.current;
     setPending(true);
     setError(null);
     try {
-      acceptSnapshot(await mainDpsDetailClient.getSnapshot());
+      const next = await mainDpsDetailClient.getSnapshot();
+      if (generation === requestGenerationRef.current) {
+        acceptSnapshot(next);
+      }
     } catch (loadError) {
-      setError(errorText(loadError));
+      if (generation === requestGenerationRef.current) {
+        setError(formatCommandError(loadError));
+      }
     } finally {
-      setPending(false);
+      if (generation === requestGenerationRef.current) {
+        setPending(false);
+      }
     }
   }, [acceptSnapshot]);
 
   const loadMore = useCallback(async () => {
     if (snapshot === null || pending || loadingMoreRef.current) return;
+    const generation = requestGenerationRef.current;
     loadingMoreRef.current = true;
     setPending(true);
     setError(null);
     try {
       const next = await mainDpsDetailClient.getSnapshot(snapshot.rows.length);
-      setSnapshot((current) => mergePagedDetailSnapshot(current, next));
+      if (generation === requestGenerationRef.current) {
+        setSnapshot((current) => mergePagedDetailSnapshot(current, next));
+      }
     } catch (loadError) {
-      setError(errorText(loadError));
+      if (generation === requestGenerationRef.current) {
+        setError(formatCommandError(loadError));
+      }
     } finally {
       loadingMoreRef.current = false;
       setPending(false);
@@ -112,20 +140,32 @@ export function MainDpsDetailPage() {
       qteType: string | null,
       skillFilter: string | null,
     ) => {
-      if (pending) return;
+      if (viewPendingRef.current) return;
+      viewPendingRef.current = true;
+      const generation = ++requestGenerationRef.current;
       setPending(true);
       setError(null);
       try {
-        acceptSnapshot(
-          await mainDpsDetailClient.setView(filter, qteType, skillFilter),
+        const next = await mainDpsDetailClient.setView(
+          filter,
+          qteType,
+          skillFilter,
         );
+        if (generation === requestGenerationRef.current) {
+          acceptSnapshot(next);
+        }
       } catch (viewError) {
-        setError(errorText(viewError));
+        if (generation === requestGenerationRef.current) {
+          setError(formatCommandError(viewError));
+        }
       } finally {
-        setPending(false);
+        viewPendingRef.current = false;
+        if (generation === requestGenerationRef.current) {
+          setPending(false);
+        }
       }
     },
-    [acceptSnapshot, pending],
+    [acceptSnapshot],
   );
 
   const previewColumns = useCallback((next: MainDpsDetailColumns) => {
@@ -141,7 +181,7 @@ export function MainDpsDetailPage() {
         .setColumns(next)
         .then((saved) => setColumns(saved.columns))
         .catch((saveError) => {
-          setError(errorText(saveError));
+          setError(formatCommandError(saveError));
           void load();
         });
     },
@@ -149,15 +189,25 @@ export function MainDpsDetailPage() {
   );
 
   const runEmptyAction = useCallback(
-    async (action: "start" | "import") => {
+    async (action: "start" | "import", replaceCurrent = false) => {
       setPending(true);
       setError(null);
       try {
-        if (action === "start") await mainDpsDetailClient.startCapture();
-        else await mainDpsDetailClient.importReplay();
+        if (action === "start") {
+          await mainDpsDetailClient.startCapture(replaceCurrent);
+        } else {
+          await mainDpsDetailClient.importReplay(replaceCurrent);
+        }
         await load();
       } catch (actionError) {
-        setError(errorText(actionError));
+        if (
+          !replaceCurrent &&
+          toCommandError(actionError).code === "confirmation_required"
+        ) {
+          setConfirmEmptyAction(action);
+          return;
+        }
+        setError(formatCommandError(actionError));
       } finally {
         setPending(false);
       }
@@ -166,25 +216,30 @@ export function MainDpsDetailPage() {
   );
 
   useEffect(() => {
+    let active = true;
     void load();
     const cleanupRequested = cleanupAsyncRegistration(
-      mainDpsDetailClient.subscribeRequested(() => void load()),
+      mainDpsDetailClient.subscribeRequested(() => {
+        if (active) void load();
+      }),
     );
     const unsubscribe = mainDpsDetailClient.subscribe(
       (next) => {
-        setSnapshot((current) => {
-          const merged = mergeLiveDetailSnapshot(current, next);
-          return merged;
-        });
+        if (!active) return;
+        setSnapshot((current) => mergeLiveDetailSnapshot(current, next));
         if (!resizingColumnsRef.current) {
           setColumns(next.columns);
         }
       },
-      (streamError) => setError(errorText(streamError)),
+      (streamError) => {
+        if (active) setError(formatCommandError(streamError));
+      },
     );
     return () => {
+      active = false;
+      requestGenerationRef.current += 1;
       cleanupRequested();
-      void unsubscribe();
+      unsubscribe();
     };
   }, [load]);
 
@@ -199,9 +254,54 @@ export function MainDpsDetailPage() {
           onDismiss={() => setError(null)}
         />
       )}
+      {confirmEmptyAction !== null && (
+        <AlertDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !pending) setConfirmEmptyAction(null);
+          }}
+        >
+          <AlertDialogPortal>
+            <AlertDialogBackdrop className="z-[70]" />
+            <AlertDialogPopup className="top-1/2 left-1/2 z-[71] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-background p-5 shadow-xl">
+              <AlertDialogTitle>
+                {t(
+                  confirmEmptyAction === "start"
+                    ? "Confirm Start"
+                    : "Confirm Import",
+                )}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="mt-2">
+                {t(
+                  confirmEmptyAction === "start"
+                    ? "Starting live capture clears the current stats and re-detects the game connection."
+                    : "Importing a replay stops the current task and clears existing stats.",
+                )}
+              </AlertDialogDescription>
+              <div className="mt-5 flex justify-end gap-2">
+                <AlertDialogClose
+                  render={<Button variant="outline" autoFocus />}
+                >
+                  {t("Cancel")}
+                </AlertDialogClose>
+                <Button
+                  disabled={pending}
+                  onClick={() => {
+                    const action = confirmEmptyAction;
+                    setConfirmEmptyAction(null);
+                    void runEmptyAction(action, true);
+                  }}
+                >
+                  {t(confirmEmptyAction === "start" ? "Start" : "Import")}
+                </Button>
+              </div>
+            </AlertDialogPopup>
+          </AlertDialogPortal>
+        </AlertDialog>
+      )}
       <DesktopTitlebar
         title={title}
-        onError={(value) => setError(errorText(value))}
+        onError={(value) => setError(formatCommandError(value))}
       />
 
       {snapshot === null ? (
@@ -583,9 +683,10 @@ function SkillBreakdown({
           <button
             key={skill.id}
             type="button"
+            aria-pressed={snapshot.skillFilter === skill.id}
             disabled={pending}
             className={cn(
-              "relative flex h-7 min-w-0 items-center justify-between overflow-hidden rounded-md px-2 text-left text-xs hover:bg-muted",
+              "relative flex h-7 min-w-0 items-center justify-between overflow-hidden rounded-md px-2 text-left text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               snapshot.skillFilter === skill.id && "ring-1 ring-foreground",
             )}
             onClick={() =>
@@ -769,10 +870,20 @@ function HitTable({
           {snapshot.rows.length < snapshot.totalHits && (
             <tr>
               <td colSpan={colSpan} className="p-2 text-center">
-                <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                  {pending && <RefreshCw className="size-4 animate-spin" />}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => void loadMore()}
+                >
+                  {pending && (
+                    <RefreshCw
+                      className="size-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                  )}
                   {t("Load more")}
-                </span>
+                </Button>
               </td>
             </tr>
           )}
@@ -1205,7 +1316,11 @@ function ReactionLabelImages({
   const urls = damageImageLookup.reaction(folder, reaction);
   if (urls.length === 0) return fallback;
   return (
-    <span className="inline-flex h-5 items-center justify-center gap-0.5">
+    <span
+      className="inline-flex h-5 items-center justify-center gap-0.5"
+      role="img"
+      aria-label={fallback}
+    >
       {urls.map((url) => (
         <img key={url} src={url} alt="" className="h-5 w-auto object-contain" />
       ))}
@@ -1248,9 +1363,10 @@ function FilterButton({
   return (
     <button
       type="button"
+      aria-pressed={active}
       disabled={disabled}
       className={cn(
-        "h-8 rounded-lg border px-3 text-sm transition-colors disabled:opacity-50",
+        "h-8 rounded-lg border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
         active
           ? "border-foreground bg-foreground text-background"
           : "bg-background hover:bg-muted",
@@ -1313,8 +1429,4 @@ function formatHitTime(timestamp: number): string {
       second: "2-digit",
     });
   return `${timestamp.toFixed(1)}s`;
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

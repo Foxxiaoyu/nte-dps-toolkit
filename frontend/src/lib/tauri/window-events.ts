@@ -2,6 +2,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
 const MAIN_DPS_CONFIRMATION_REQUESTED_EVENT = "main-dps-confirmation-requested";
 const CONSOLE_NAVIGATE_EVENT = "console-navigate";
+const CONSOLE_COMMAND_PALETTE_OPEN_EVENT = "console-command-palette-open";
 
 export function subscribeMainDpsConfirmationRequested(
   onRequested: (payload: "start" | "reset") => void,
@@ -18,5 +19,13 @@ export function subscribeConsoleNavigate(
 ): Promise<UnlistenFn> {
   return listen<string>(CONSOLE_NAVIGATE_EVENT, (event) => {
     onNavigate(event.payload);
+  });
+}
+
+export function subscribeConsoleCommandPaletteOpen(
+  onOpen: () => void,
+): Promise<UnlistenFn> {
+  return listen(CONSOLE_COMMAND_PALETTE_OPEN_EVENT, () => {
+    onOpen();
   });
 }

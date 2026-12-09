@@ -81,19 +81,6 @@ const pageMetadata: Record<ConsolePageId, [string, string]> = {
   "mod-studio": ["console.mods", "Open Mod Studio"],
 };
 
-const unavailable = (
-  id: string,
-  titleKey: string,
-  categoryKey: string,
-  keywords: readonly string[],
-): ConsoleCommandDefinition => ({
-  id,
-  titleKey,
-  categoryKey,
-  keywords,
-  action: { kind: "unavailable" },
-});
-
 export const CONSOLE_COMMANDS: readonly ConsoleCommandDefinition[] = [
   control(
     "capture.toggle",
@@ -151,11 +138,6 @@ export const CONSOLE_COMMANDS: readonly ConsoleCommandDefinition[] = [
     keywords: ["animation", "accessibility"],
     action: { kind: "toggle-reduced-motion" },
   },
-  unavailable("action.undo", "Undo Last Action", "General", [
-    "restore",
-    "reset",
-    "delete",
-  ]),
   {
     id: "window.abyss",
     titleKey: "Open Abyss Overview",

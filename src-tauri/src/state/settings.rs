@@ -36,19 +36,21 @@ impl AppState {
 
     pub(crate) fn finish_onboarding(
         &self,
-        preset: HudPreset,
+        preset: Option<HudPreset>,
     ) -> Result<bool, SettingsServiceError> {
         let changed = self.update_ui_config(|config| {
-            let width = config.hud.width;
-            let module_order = config.hud.module_order.clone();
-            let mut hud = match preset {
-                HudPreset::Minimal => HudConfig::minimal(),
-                HudPreset::Standard => HudConfig::default(),
-                HudPreset::Detailed => HudConfig::detailed(),
-            };
-            hud.width = width;
-            hud.module_order = module_order;
-            config.hud = hud;
+            if let Some(preset) = preset {
+                let width = config.hud.width;
+                let module_order = config.hud.module_order.clone();
+                let mut hud = match preset {
+                    HudPreset::Minimal => HudConfig::minimal(),
+                    HudPreset::Standard => HudConfig::default(),
+                    HudPreset::Detailed => HudConfig::detailed(),
+                };
+                hud.width = width;
+                hud.module_order = module_order;
+                config.hud = hud;
+            }
             config.onboarding_done = true;
         })?;
         self.0.desktop.set_onboarding_step(3);
@@ -165,6 +167,7 @@ impl AppState {
             capture_files,
             teams.available,
             teams.upper_imported,
+            teams.middle_imported,
             teams.lower_imported,
             updates,
             self.combat_clock_health().unwrap_or_else(|error| {
@@ -457,10 +460,6 @@ impl AppState {
         Ok(self.install_blocked_message_key_for(prepared_component))
     }
 
-    pub(crate) fn notify_update_install_blocker_changed(&self) {
-        self.bump_settings_revision();
-    }
-
     fn install_blocked_message_key_for(
         &self,
         prepared_component: Option<UpdateComponent>,
@@ -484,7 +483,7 @@ impl AppState {
         Ok(())
     }
 
-    fn bump_settings_revision(&self) {
+    pub(super) fn bump_settings_revision(&self) {
         self.0.desktop.bump_settings_revision();
     }
 

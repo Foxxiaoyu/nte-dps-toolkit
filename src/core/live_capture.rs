@@ -33,7 +33,7 @@ use crate::{
     engine::{
         capture::{
             CaptureImportError, CaptureResources, EngineEventSink, PreparedCaptureJsonReplay,
-            RawCaptureSnapshot, import_pcapng, import_prepared_capture_json,
+            RawCaptureBuffer, RawCaptureSnapshot, import_pcapng, import_prepared_capture_json,
             prepare_capture_json_replay,
         },
         model::{
@@ -170,6 +170,13 @@ pub struct CutRound {
     pub separate_reaction_damage: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RestoreSessionError {
+    Busy,
+    NewData,
+    StateUnavailable,
+}
+
 #[derive(Debug)]
 pub struct PendingArchiveRestoreError {
     pub error: CoreError,
@@ -260,6 +267,21 @@ impl FailureProducers {
     }
 }
 
+#[derive(Default)]
+struct ControllerSlot {
+    generation: u64,
+    controller: CaptureController,
+    last_raw_capture: Option<RawCaptureBuffer>,
+}
+
+impl ControllerSlot {
+    fn record_stopped_raw_capture(&mut self, generation: u64, raw_capture: RawCaptureBuffer) {
+        if self.generation == generation && !self.controller.is_running() {
+            self.last_raw_capture = Some(raw_capture);
+        }
+    }
+}
+
 struct LiveCaptureInner {
     #[cfg(feature = "desktop")]
     equipment_rpc: Arc<super::equipment_rpc::Router>,
@@ -269,7 +291,7 @@ struct LiveCaptureInner {
     // after session guards are released and performs stop/join lock-free.
     state: Mutex<CombatState>,
     event_gate: Mutex<()>,
-    controller: Mutex<CaptureController>,
+    controller: Mutex<ControllerSlot>,
     replay: Mutex<Option<ReplayTask>>,
     status: Mutex<LiveCaptureStatus>,
     quality_source: Mutex<CaptureQualitySource>,
@@ -298,7 +320,7 @@ impl LiveCaptureService {
             equipment_rpc: Arc::new(super::equipment_rpc::Router::default()),
             state: Mutex::new(CombatState::default()),
             event_gate: Mutex::new(()),
-            controller: Mutex::new(CaptureController::default()),
+            controller: Mutex::new(ControllerSlot::default()),
             replay: Mutex::new(None),
             status: Mutex::new(LiveCaptureStatus::default()),
             quality_source: Mutex::new(CaptureQualitySource::Unknown),
@@ -375,18 +397,38 @@ impl LiveCaptureService {
     }
 
     pub fn active_capture_filter(&self) -> Result<Option<String>, CoreError> {
-        self.checked(|inner| Ok(checked_lock(&inner.controller)?.active_filter()))
+        self.checked(|inner| Ok(checked_lock(&inner.controller)?.controller.active_filter()))
     }
 
     pub fn raw_capture_snapshot(&self) -> Result<Option<RawCaptureSnapshot>, CoreError> {
-        self.checked(|inner| Ok(checked_lock(&inner.controller)?.raw_capture_snapshot()))
+        let raw_capture = self.checked(|inner| {
+            let slot = checked_lock(&inner.controller)?;
+            Ok(slot
+                .controller
+                .active_raw_capture()
+                .or_else(|| slot.last_raw_capture.clone())
+                .or_else(|| slot.controller.last_raw_capture()))
+        })?;
+        Ok(raw_capture.map(|capture| capture.snapshot()))
     }
 
     pub fn save_last_raw_capture(
         &self,
         path: &Path,
     ) -> Result<Result<(u64, u64), String>, CoreError> {
-        self.checked(|inner| Ok(checked_lock(&inner.controller)?.save_last_raw_capture(path)))
+        // Clone the Arc-backed buffer handle and release `inner.controller` before
+        // performing disk copy I/O so capture control and diagnostics never stall.
+        let raw_capture = self.checked(|inner| {
+            let slot = checked_lock(&inner.controller)?;
+            Ok(slot
+                .last_raw_capture
+                .clone()
+                .or_else(|| slot.controller.last_raw_capture()))
+        })?;
+        let Some(raw_capture) = raw_capture else {
+            return Ok(Err("no completed raw capture is available".to_owned()));
+        };
+        Ok(raw_capture.save(path))
     }
 
     pub fn quality_source(&self) -> Result<CaptureQualitySource, CoreError> {
@@ -656,26 +698,113 @@ impl LiveCaptureService {
         })
     }
 
-    /// Restores a previously reset session while keeping the capture service
-    /// and its frontend-neutral resources intact.
-    pub fn restore_session(
+    /// Atomically restores a previously reset session only if no capture/replay
+    /// is active and the current session has not accumulated new data.
+    pub fn restore_session_if_idle(
         &self,
         state: CombatState,
         quality_source: CaptureQualitySource,
-    ) -> Result<(), CoreError> {
-        self.checked(|inner| {
+    ) -> Result<(), RestoreSessionError> {
+        let outcome = self.checked(|inner| {
             let _gate = checked_lock(&inner.event_gate)?;
             let mut current = checked_lock(&inner.state)?;
             let mut source = checked_lock(&inner.quality_source)?;
             let mut idle_timer = checked_lock(&inner.last_outgoing_hit_at)?;
+            let replay = checked_lock(&inner.replay)?;
+            let status = checked_lock(&inner.status)?;
+            if matches!(
+                status.phase,
+                LiveCapturePhase::Starting | LiveCapturePhase::Running | LiveCapturePhase::Stopping
+            ) || replay.is_some()
+            {
+                return Ok(Err(RestoreSessionError::Busy));
+            }
+            let has_data = !current.hits.is_empty()
+                || !current.packets.is_empty()
+                || !current.stats.is_empty()
+                || !current.empty_curtain.is_empty()
+                || current.abyss.is_active();
+            if has_data {
+                return Ok(Err(RestoreSessionError::NewData));
+            }
             let has_outgoing = state.hits.iter().any(|hit| hit.direction.is_outgoing());
             *current = state;
             *source = quality_source;
             *idle_timer = has_outgoing.then_some(Instant::now());
             inner.bump_packet_session();
             inner.bump_revision();
-            Ok(())
-        })
+            Ok(Ok(()))
+        });
+        match outcome {
+            Ok(result) => result,
+            Err(_) => Err(RestoreSessionError::StateUnavailable),
+        }
+    }
+
+    /// Synchronously stops any active capture or replay producer, flushes raw
+    /// PCAPNG capture buffers, and joins the internal event worker. Idempotent
+    /// so explicit `RunEvent::Exit` teardown and `Drop` can both invoke it.
+    pub fn shutdown(&self) {
+        if let Ok(mut status) = self.0.status.lock()
+            && status.phase != LiveCapturePhase::Failed
+        {
+            *status = LiveCaptureStatus {
+                phase: LiveCapturePhase::Stopped,
+                issue: None,
+            };
+        }
+        let (controller, existing_raw) = match self.0.controller.lock() {
+            Ok(mut slot) => (
+                std::mem::take(&mut slot.controller),
+                slot.last_raw_capture.clone(),
+            ),
+            Err(_) => (CaptureController::default(), None),
+        };
+        let replay = self
+            .0
+            .replay
+            .lock()
+            .ok()
+            .and_then(|mut replay| replay.take());
+        let mut producers = FailureProducers { controller, replay };
+        if let Some(replay) = producers.replay.as_ref() {
+            replay.stop.store(true, Ordering::Release);
+        }
+        producers.controller.stop_if_running();
+        if let Some(replay) = producers.replay.take() {
+            let _ = replay.thread.join();
+        }
+        if let Some(raw_capture) = producers.controller.take_last_raw_capture() {
+            raw_capture.finish();
+            if let Ok(mut slot) = self.0.controller.lock() {
+                slot.last_raw_capture = Some(raw_capture);
+            }
+        } else if let Some(raw_capture) = existing_raw {
+            raw_capture.finish();
+        }
+
+        let (control, worker) = match self.0.event_worker.lock() {
+            Ok(mut runtime) => {
+                let dropping_on_event_worker = runtime
+                    .worker
+                    .as_ref()
+                    .is_some_and(|worker| worker.thread().id() == thread::current().id());
+                let control = runtime.control.take();
+                let worker = if dropping_on_event_worker {
+                    None
+                } else {
+                    runtime.worker.take()
+                };
+                (control, worker)
+            }
+            Err(_) => (None, None),
+        };
+        if let Some(control) = control {
+            let _ = control.try_send(EventWorkerControl::Shutdown);
+        }
+        if let Some(worker) = worker {
+            let _ = worker.join();
+        }
     }
 
     #[cfg(feature = "desktop")]
@@ -943,12 +1072,7 @@ impl LiveCaptureService {
         if self.0.integrity_failed.load(Ordering::Acquire) {
             return;
         }
-        let mut controller = match self
-            .checked(|inner| Ok(std::mem::take(&mut *checked_lock(&inner.controller)?)))
-        {
-            Ok(controller) => controller,
-            Err(_) => return,
-        };
+        let mut controller = CaptureController::default();
         let (sender, delivery_permit) = self.0.sender.clone().pause_delivery();
         let result = controller.start(
             options,
@@ -971,7 +1095,7 @@ impl LiveCaptureService {
                     let mut state = checked_lock(&inner.state)?;
                     let mut source = checked_lock(&inner.quality_source)?;
                     let mut idle_timer = checked_lock(&inner.last_outgoing_hit_at)?;
-                    let mut controller = checked_lock(&inner.controller)?;
+                    let mut slot = checked_lock(&inner.controller)?;
                     let mut status = checked_lock(&inner.status)?;
                     if !matches!(
                         status.phase,
@@ -985,7 +1109,9 @@ impl LiveCaptureService {
                     let should_stop = status.phase == LiveCapturePhase::Stopping;
                     *state = CombatState::default();
                     *source = CaptureQualitySource::Live;
-                    *controller = ready_controller;
+                    slot.generation = slot.generation.wrapping_add(1);
+                    slot.controller = ready_controller;
+                    slot.last_raw_capture = None;
                     *idle_timer = None;
                     if !should_stop {
                         *status = LiveCaptureStatus {
@@ -1014,13 +1140,7 @@ impl LiveCaptureService {
             }
             Err(error) => {
                 delivery_permit.cancel();
-                let restored = self.checked(|inner| {
-                    *checked_lock(&inner.controller)? = controller;
-                    Ok(())
-                });
-                if restored.is_ok() {
-                    self.record_start_failure(error.code);
-                }
+                self.record_start_failure(error.code);
             }
         }
     }
@@ -1038,18 +1158,32 @@ impl LiveCaptureService {
     }
 
     fn finish_stop(&self) {
-        let mut controller = match self.checked_guard(&self.0.controller) {
-            Ok(mut controller) => std::mem::take(&mut *controller),
+        let taken = match self.checked_guard(&self.0.controller) {
+            Ok(mut slot) => {
+                if slot.controller.is_running() {
+                    Some((slot.generation, std::mem::take(&mut slot.controller)))
+                } else {
+                    if let Some(raw_capture) = slot.controller.take_last_raw_capture() {
+                        slot.last_raw_capture = Some(raw_capture);
+                    }
+                    None
+                }
+            }
             Err(_) => return,
         };
 
-        if controller.is_running() {
+        if let Some((generation, mut controller)) = taken {
             if let Err(error) = controller.stop() {
                 let restored = self.checked(|inner| {
-                    *checked_lock(&inner.controller)? = controller;
-                    Ok(())
+                    let mut slot = checked_lock(&inner.controller)?;
+                    if slot.generation == generation && !slot.controller.is_running() {
+                        slot.controller = controller;
+                        Ok(true)
+                    } else {
+                        Ok(false)
+                    }
                 });
-                if restored.is_ok() {
+                if matches!(restored, Ok(true)) {
                     self.record_start_failure(error.code);
                 }
                 return;
@@ -1057,11 +1191,12 @@ impl LiveCaptureService {
             if self.0.integrity_failed.load(Ordering::Acquire) {
                 return;
             }
-            let mut slot = match self.checked_guard(&self.0.controller) {
-                Ok(slot) => slot,
-                Err(_) => return,
-            };
-            *slot = controller;
+            if let Some(raw_capture) = controller.take_last_raw_capture() {
+                let Ok(mut slot) = self.checked_guard(&self.0.controller) else {
+                    return;
+                };
+                slot.record_stopped_raw_capture(generation, raw_capture);
+            }
             return;
         }
 
@@ -1139,7 +1274,8 @@ impl LiveCaptureInner {
     }
 
     fn take_failure_producers(&self) -> FailureProducers {
-        let controller = std::mem::take(&mut *self.controller.lock().expect("controller lock"));
+        let controller =
+            std::mem::take(&mut self.controller.lock().expect("controller lock").controller);
         let replay = self.replay.lock().expect("replay lock").take();
         FailureProducers { controller, replay }
     }
@@ -1407,12 +1543,21 @@ impl LiveCaptureInner {
                 true
             }
             CoreSignal::CaptureStopped => {
-                let mut controller = {
+                let taken = {
                     let mut slot = checked_lock(&self.controller)?;
-                    std::mem::take(&mut *slot)
+                    if slot.controller.is_running() {
+                        Some((slot.generation, std::mem::take(&mut slot.controller)))
+                    } else {
+                        None
+                    }
                 };
-                controller.capture_stopped();
-                *checked_lock(&self.controller)? = controller;
+                if let Some((generation, mut controller)) = taken {
+                    controller.capture_stopped();
+                    if let Some(raw_capture) = controller.take_last_raw_capture() {
+                        let mut slot = checked_lock(&self.controller)?;
+                        slot.record_stopped_raw_capture(generation, raw_capture);
+                    }
+                }
                 let replay = checked_lock(&self.replay)?.take();
                 if let Some(replay) = replay {
                     let _ = replay.thread.join();
@@ -1462,8 +1607,8 @@ impl Drop for LiveCaptureInner {
             Err(error) => error.into_inner().take(),
         };
         let controller = match self.controller.get_mut() {
-            Ok(controller) => std::mem::take(controller),
-            Err(error) => std::mem::take(error.into_inner()),
+            Ok(slot) => std::mem::take(&mut slot.controller),
+            Err(error) => std::mem::take(&mut error.into_inner().controller),
         };
         let producers = FailureProducers { controller, replay };
         if dropping_on_event_worker {
@@ -1894,7 +2039,7 @@ mod tests {
         }
         let service = LiveCaptureService::new(LiveCaptureResources::default());
         service
-            .restore_session(state, CaptureQualitySource::Live)
+            .restore_session_if_idle(state, CaptureQualitySource::Live)
             .expect("install retained maximum fixture");
 
         let initial = service
@@ -3350,7 +3495,7 @@ mod tests {
         assert!(project(&service, |state| state.hits.is_empty()));
 
         service
-            .restore_session(previous, CaptureQualitySource::PcapngReplay)
+            .restore_session_if_idle(previous, CaptureQualitySource::PcapngReplay)
             .expect("healthy capture restore");
         assert_eq!(project(&service, |state| state.total_damage), 321.0);
         assert_eq!(
@@ -3396,7 +3541,7 @@ mod tests {
         };
         state.push_hit(*hit);
         service
-            .restore_session(state, CaptureQualitySource::JsonReplay)
+            .restore_session_if_idle(state, CaptureQualitySource::JsonReplay)
             .expect("healthy capture restore");
 
         let (snapshot, source) = service
@@ -3503,5 +3648,130 @@ mod tests {
             stop.load(Ordering::Acquire),
             "dropping the service must cancel the replay owner without self-join"
         );
+    }
+
+    #[test]
+    fn finish_stop_preserves_last_raw_capture_and_ignores_stale_generation() {
+        let service = LiveCaptureService::new(LiveCaptureResources::default());
+        let expected_dir = PathBuf::from("natural-stop-preserved");
+        let preserved = RawCaptureBuffer::new(Some(&expected_dir));
+        let expected_path = preserved.snapshot().path.expect("raw capture path");
+        {
+            let mut slot = service.0.controller.lock().expect("controller lock");
+            slot.generation = 2;
+            slot.last_raw_capture = Some(preserved);
+        }
+        *service.0.status.lock().expect("status lock") = LiveCaptureStatus {
+            phase: LiveCapturePhase::Stopping,
+            issue: None,
+        };
+
+        // Natural stop already cleared active capture before finish_stop ran.
+        service.finish_stop();
+
+        assert_eq!(service.status().phase, LiveCapturePhase::Stopped);
+        let snapshot = service
+            .raw_capture_snapshot()
+            .expect("raw snapshot query")
+            .expect("last raw capture must remain available");
+        assert_eq!(snapshot.path.as_deref(), Some(expected_path.as_path()));
+
+        // A stale generation from an older capture must not overwrite the newer capture's buffer.
+        let stale = RawCaptureBuffer::new(Some(Path::new("stale-generation")));
+        service
+            .0
+            .controller
+            .lock()
+            .expect("controller lock")
+            .record_stopped_raw_capture(1, stale);
+        let after_stale = service
+            .raw_capture_snapshot()
+            .expect("raw snapshot query")
+            .expect("newer raw capture must stay intact");
+        assert_eq!(after_stale.path.as_deref(), Some(expected_path.as_path()));
+    }
+
+    #[test]
+    fn restore_session_if_idle_rejects_active_or_non_empty_sessions_atomically() {
+        let service = LiveCaptureService::new(LiveCaptureResources::default());
+        let mut saved = CombatState::default();
+        saved.push_hit(match hit(123.0) {
+            EngineEvent::Hit(hit) => *hit,
+            _ => unreachable!("test helper returns a hit"),
+        });
+
+        *service.0.status.lock().expect("status lock") = LiveCaptureStatus {
+            phase: LiveCapturePhase::Running,
+            issue: None,
+        };
+        assert_eq!(
+            service.restore_session_if_idle(saved.clone(), CaptureQualitySource::Live),
+            Err(RestoreSessionError::Busy)
+        );
+
+        *service.0.status.lock().expect("status lock") = LiveCaptureStatus {
+            phase: LiveCapturePhase::Stopped,
+            issue: None,
+        };
+        service
+            .0
+            .state
+            .lock()
+            .expect("state lock")
+            .push_hit(match hit(50.0) {
+                EngineEvent::Hit(hit) => *hit,
+                _ => unreachable!("test helper returns a hit"),
+            });
+        assert_eq!(
+            service.restore_session_if_idle(saved.clone(), CaptureQualitySource::Live),
+            Err(RestoreSessionError::NewData)
+        );
+
+        service.reset_session().expect("reset session");
+        assert_eq!(
+            service.restore_session_if_idle(saved, CaptureQualitySource::Plugin),
+            Ok(())
+        );
+        assert_eq!(
+            service.quality_source().expect("source"),
+            CaptureQualitySource::Plugin
+        );
+        assert_eq!(
+            service.with_state(|s| s.total_damage).expect("damage"),
+            123.0
+        );
+    }
+
+    #[test]
+    fn shutdown_stops_active_replay_and_is_idempotent() {
+        let service = LiveCaptureService::new(LiveCaptureResources::default());
+        service
+            .ensure_event_worker()
+            .expect("event worker should start");
+        let stop = Arc::new(AtomicBool::new(false));
+        let worker_stop = Arc::clone(&stop);
+        let thread = thread::Builder::new()
+            .name("nte-test-shutdown-replay".to_owned())
+            .spawn(move || {
+                while !worker_stop.load(Ordering::Acquire) {
+                    thread::sleep(Duration::from_millis(1));
+                }
+            })
+            .expect("test replay thread");
+        *service.0.replay.lock().expect("replay lock") = Some(ReplayTask {
+            stop: Arc::clone(&stop),
+            thread,
+        });
+        *service.0.status.lock().expect("status lock") = LiveCaptureStatus {
+            phase: LiveCapturePhase::Running,
+            issue: None,
+        };
+
+        service.shutdown();
+        service.shutdown();
+
+        assert!(stop.load(Ordering::Acquire));
+        assert_eq!(service.status().phase, LiveCapturePhase::Stopped);
+        assert!(service.0.replay.lock().expect("replay lock").is_none());
     }
 }

@@ -78,15 +78,7 @@ pub fn run_from_args() -> Result<(), InstallUpdateError> {
     run_transaction(&transaction_path)
 }
 
-pub fn updater_log_path_from_args() -> Option<PathBuf> {
-    let mut arguments = std::env::args_os().skip(1);
-    (arguments.next().as_deref() == Some(std::ffi::OsStr::new("--apply")))
-        .then(|| arguments.next().map(PathBuf::from))
-        .flatten()
-        .map(|path| path.with_extension("log"))
-}
-
-pub fn append_updater_log(path: &Path, message: &str) {
+fn append_updater_log(path: &Path, message: &str) {
     if let Some(parent) = path.parent() {
         let _ = fs::create_dir_all(parent);
     }
@@ -96,22 +88,47 @@ pub fn append_updater_log(path: &Path, message: &str) {
 }
 
 fn run_transaction(transaction_path: &Path) -> Result<(), InstallUpdateError> {
-    let transaction = read_transaction(transaction_path)?;
     let updater_exe = std::env::current_exe().map_err(InstallUpdateError::File)?;
-    let validated = ValidatedTransaction::new(transaction_path, transaction, &updater_exe)?;
+    run_transaction_with_updater(transaction_path, &updater_exe)
+}
+
+fn run_transaction_with_updater(
+    transaction_path: &Path,
+    updater_exe: &Path,
+) -> Result<(), InstallUpdateError> {
+    let transaction = read_transaction(transaction_path)?;
+    // Anchor the transaction path under `<install_dir>/.update/transactions/` BEFORE
+    // creating or appending any log file so unvalidated CLI paths never touch disk.
+    let validated = ValidatedTransaction::new(transaction_path, transaction, updater_exe)?;
+    match apply_validated_transaction(&validated, transaction_path) {
+        Ok(()) => {
+            append_updater_log(&validated.log_path, "update completed");
+            Ok(())
+        }
+        Err(error) => {
+            append_updater_log(&validated.log_path, &format!("update failed: {error}"));
+            Err(error)
+        }
+    }
+}
+
+fn apply_validated_transaction(
+    validated: &ValidatedTransaction,
+    transaction_path: &Path,
+) -> Result<(), InstallUpdateError> {
     wait_for_process_exit(validated.transaction.parent_pid)?;
-    let applied = match install_files(&validated) {
+    let applied = match install_files(validated) {
         Ok(applied) => applied,
         Err(error) => {
-            let _ = launch_application(&validated, false);
+            let _ = launch_application(validated, false);
             return Err(error);
         }
     };
-    let mut child = match launch_application(&validated, true) {
+    let mut child = match launch_application(validated, true) {
         Ok(child) => child,
         Err(error) => {
-            rollback_files(&validated, &applied)?;
-            launch_application(&validated, false).map_err(InstallUpdateError::File)?;
+            rollback_files(validated, &applied)?;
+            launch_application(validated, false).map_err(InstallUpdateError::File)?;
             return Err(InstallUpdateError::File(error));
         }
     };
@@ -124,8 +141,8 @@ fn run_transaction(transaction_path: &Path) -> Result<(), InstallUpdateError> {
         Err(health_error) => {
             let _ = child.kill();
             let _ = child.wait();
-            rollback_files(&validated, &applied)?;
-            launch_application(&validated, false).map_err(InstallUpdateError::File)?;
+            rollback_files(validated, &applied)?;
+            launch_application(validated, false).map_err(InstallUpdateError::File)?;
             Err(health_error)
         }
     }
@@ -155,6 +172,7 @@ fn read_transaction(path: &Path) -> Result<UpdateTransaction, InstallUpdateError
 struct ValidatedTransaction {
     transaction: UpdateTransaction,
     backup_dir: PathBuf,
+    log_path: PathBuf,
 }
 
 impl ValidatedTransaction {
@@ -263,9 +281,13 @@ impl ValidatedTransaction {
         transaction.install_dir = install_dir;
         transaction.staging_dir = staging_dir;
         let backup_dir = managed_root.join("backup").join(&transaction.id);
+        let log_path = managed_root
+            .join("transactions")
+            .join(format!("{}.log", transaction.id));
         Ok(Self {
             transaction,
             backup_dir,
+            log_path,
         })
     }
 }
@@ -622,6 +644,43 @@ mod tests {
             Err(InstallUpdateError::InvalidTransaction(_))
         ));
 
+        fs::remove_dir_all(root).expect("test directory should be removed");
+    }
+
+    #[test]
+    fn run_transaction_does_not_create_log_for_unanchored_transaction_path() {
+        let root = unique_test_dir("unanchored-log");
+        let install_dir = root.join("app");
+        let outside_dir = root.join("outside");
+        let tx_id = "app-0.4.0-aabbccddeeff";
+        let staging_dir = install_dir.join(".update").join("staging").join(tx_id);
+        let health_dir = install_dir.join(".update").join("health");
+        fs::create_dir_all(&staging_dir).unwrap();
+        fs::create_dir_all(&outside_dir).unwrap();
+
+        let updater_exe = staging_dir.join("nte-updater.exe");
+        fs::write(&updater_exe, b"updater").unwrap();
+        fs::write(staging_dir.join("nte-dps-tool.exe"), b"app").unwrap();
+
+        let unanchored_tx = outside_dir.join(format!("{tx_id}.json"));
+        let transaction = UpdateTransaction {
+            schema: UPDATE_SCHEMA_VERSION,
+            id: tx_id.to_owned(),
+            parent_pid: std::process::id(),
+            install_dir: install_dir.clone(),
+            staging_dir,
+            health_marker: health_dir.join(format!("{tx_id}.ok")),
+            files: vec![PathBuf::from("nte-dps-tool.exe")],
+        };
+        fs::write(&unanchored_tx, serde_json::to_vec(&transaction).unwrap()).unwrap();
+
+        let error = run_transaction_with_updater(&unanchored_tx, &updater_exe)
+            .expect_err("unanchored transaction path must fail before logging");
+        assert!(matches!(error, InstallUpdateError::InvalidTransaction(_)));
+        assert!(
+            !unanchored_tx.with_extension("log").exists(),
+            "updater must not write a log next to an unanchored transaction path"
+        );
         fs::remove_dir_all(root).expect("test directory should be removed");
     }
 }

@@ -5,11 +5,13 @@ export function FormRow({
   description,
   children,
   inline = false,
+  htmlFor,
 }: {
   label: ReactNode;
   description?: ReactNode;
   children: ReactNode;
   inline?: boolean;
+  htmlFor?: string;
 }) {
   const id = useId();
   return (
@@ -27,9 +29,19 @@ export function FormRow({
         }
       >
         <div>
-          <div className="ui-form-label" id={`${id}-label`}>
-            {label}
-          </div>
+          {htmlFor ? (
+            <label
+              className="ui-form-label cursor-pointer"
+              htmlFor={htmlFor}
+              id={`${id}-label`}
+            >
+              {label}
+            </label>
+          ) : (
+            <div className="ui-form-label" id={`${id}-label`}>
+              {label}
+            </div>
+          )}
           {description ? (
             <p className="ui-form-description" id={`${id}-description`}>
               {description}

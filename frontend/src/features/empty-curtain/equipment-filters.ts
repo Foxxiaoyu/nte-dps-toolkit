@@ -3,9 +3,9 @@ import type { EmptyCurtainItemSnapshot } from "@/lib/tauri/generated/EmptyCurtai
 export type KnownEquipmentQuality = "blue" | "purple" | "orange";
 
 export const EQUIPMENT_QUALITY_COLORS: Record<KnownEquipmentQuality, string> = {
-  blue: "#0ea5e9",
-  purple: "#8b5cf6",
-  orange: "#f59e0b",
+  blue: "var(--equipment-quality-blue)",
+  purple: "var(--equipment-quality-purple)",
+  orange: "var(--equipment-quality-orange)",
 };
 
 export interface EquipmentFilters {

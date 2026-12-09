@@ -30,35 +30,47 @@ pub(crate) fn show(
     state: &AppState,
     kind: MainDpsDetailKind,
 ) -> Result<(), CommandError> {
-    let (size, position) = state.main_dps_detail_window_geometry(kind);
-    if let Some([width, height]) = size
-        && width.is_finite()
-        && height.is_finite()
-    {
-        window
-            .set_size(LogicalSize::new(f64::from(width), f64::from(height)))
-            .map_err(window_error)?;
-    }
-    if let Some([x, y]) = position
-        && x.is_finite()
-        && y.is_finite()
-    {
-        window
-            .set_position(LogicalPosition::new(f64::from(x), f64::from(y)))
-            .map_err(window_error)?;
-        window_position::ensure_window_reachable(window).map_err(|error| {
-            log::error!("restore combat details window position failed: {error}");
-            CommandError::window_operation_failed()
-        })?;
-    } else {
-        window.center().map_err(window_error)?;
+    if !window.is_visible().unwrap_or(false) {
+        let (size, position) = state.main_dps_detail_window_geometry(kind);
+        if let Some([width, height]) = size
+            && width.is_finite()
+            && height.is_finite()
+        {
+            window
+                .set_size(LogicalSize::new(f64::from(width), f64::from(height)))
+                .map_err(window_error)?;
+        }
+        if let Some([x, y]) = position
+            && x.is_finite()
+            && y.is_finite()
+        {
+            window
+                .set_position(LogicalPosition::new(f64::from(x), f64::from(y)))
+                .map_err(window_error)?;
+            window_position::ensure_window_reachable(window).map_err(|error| {
+                log::error!("restore combat details window position failed: {error}");
+                CommandError::window_operation_failed()
+            })?;
+        } else {
+            window.center().map_err(window_error)?;
+        }
     }
     window.show().map_err(window_error)?;
+    state.set_combat_details_visible(kind, true);
     window.unminimize().map_err(window_error)?;
     window.set_focus().map_err(window_error)?;
     window
         .emit(COMBAT_DETAILS_CHANGED_EVENT, ())
         .map_err(window_error)
+}
+
+pub(crate) fn hide(
+    window: &WebviewWindow,
+    state: &AppState,
+    kind: MainDpsDetailKind,
+) -> Result<(), tauri::Error> {
+    state.set_combat_details_visible(kind, false);
+    window.hide()
 }
 
 pub(crate) fn initialize(
@@ -90,7 +102,11 @@ pub(crate) fn initialize(
 
     let close_window = window.clone();
     let event_window = window.clone();
+    let visibility_state = state.clone();
     window.on_window_event(move |event| match event {
+        WindowEvent::Focused(true) => {
+            visibility_state.set_combat_details_visible(kind, true);
+        }
         WindowEvent::Moved(_)
         | WindowEvent::Resized(_)
         | WindowEvent::ScaleFactorChanged { .. } => {
@@ -118,11 +134,13 @@ pub(crate) fn initialize(
         }
         WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
+            visibility_state.set_combat_details_visible(kind, false);
             if let Err(error) = close_window.hide() {
                 log::error!("hide combat details window failed: {error}");
             }
         }
         WindowEvent::Destroyed => {
+            visibility_state.set_combat_details_visible(kind, false);
             let _ = sender.send(DebouncedEvent::Shutdown);
         }
         _ => {}

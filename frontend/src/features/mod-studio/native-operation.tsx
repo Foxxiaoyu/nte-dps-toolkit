@@ -33,11 +33,13 @@ export function NativeResponse({ result }: { result: ReleaseResult }) {
 export function OperationConfirmation({
   message,
   pending,
+  destructive = true,
   cancel,
   confirm,
 }: {
   message: string | null;
   pending: boolean;
+  destructive?: boolean;
   cancel: () => void;
   confirm: () => void;
 }) {
@@ -62,7 +64,11 @@ export function OperationConfirmation({
             >
               {t("Cancel")}
             </Button>
-            <Button disabled={pending} onClick={confirm}>
+            <Button
+              variant={destructive ? "destructive" : "default"}
+              disabled={pending}
+              onClick={confirm}
+            >
               {t("Confirm")}
             </Button>
           </div>

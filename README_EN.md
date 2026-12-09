@@ -95,7 +95,7 @@ Plugin components are downloaded separately from the Mod Market, not bundled in 
 
 Plugin mode does not use Npcap. Connection failures do not silently switch back to packet capture; start capture again after changing data sources. Plugin timing deducts available authoritative pause intervals. When clock data is unavailable, the app shows degraded status and uses wall time. Saved history retains its original timing basis.
 
-Proxy mode has an uninstall action that requires the game to be closed. It checks deployment ownership before removing files, retaining toolkit settings, downloaded components and unrelated files. Files whose ownership cannot be verified are not blindly deleted. See [plugin modes and deployment](docs/PLUGIN_MODES.md) for details in Chinese.
+Proxy mode has an uninstall action that requires the game to be closed. It checks deployment ownership before removing files, retaining toolkit settings, downloaded components and unrelated files. Files whose ownership cannot be verified are not blindly deleted.
 
 > Native plugins load into the game process, and some features interact with the game. Their technical and risk boundaries differ from passive capture. Follow the game's rules and decide whether to use them; the project does not guarantee that any mode is risk-free or exempt from game enforcement.
 
@@ -174,7 +174,7 @@ pnpm --dir frontend tauri:build --no-bundle --ci
 cargo build --release --bin nte-updater --features desktop
 ```
 
-The desktop executable is written to `src-tauri/target/release/nte-dps-tool.exe`; the update helper is written to `target/release/nte-updater.exe`. For external resources, append `--features external_resources` to the Tauri build command and keep `res/` beside the app.
+The desktop executable is written to `target/release/nte-dps-tool.exe`; the update helper is written to `target/release/nte-updater.exe`. For external resources, append `--features external_resources` to the Tauri build command and keep `res/` beside the app.
 
 The desktop stack is **Tauri 2 + React + TypeScript**, with Rust providing shared parsing and application logic. See the [frontend guide](frontend/README.md) for development entry points and [AGENTS.md](AGENTS.md) for contribution rules and verification requirements.
 
@@ -192,7 +192,7 @@ Integration resources: [English protocol](docs/CLI_PROTOCOL.md) · [中文协议
 
 ### Release builds
 
-The GitHub Actions **Build** workflow runs manually only, not on pushes or pull requests. Select a branch under **Actions → Build → Run workflow**. Runs on `master` publish a Release according to the workflow; other branches produce build artifacts only. Release maintainers must configure the update-channel variables described in the [workflow](.github/workflows/build.yml) and provide [release notes](docs/releases/) for the package version.
+The GitHub Actions **Build** workflow runs `quality-checks` automatically on pull requests and pushes to `master`; release builds (`windows-release`) run manually under **Actions → Build → Run workflow**. Manual runs on `master` publish a Release according to the workflow; other branches produce build artifacts only. Release maintainers must configure the update-channel variables described in the [workflow](.github/workflows/build.yml) and provide [release notes](docs/releases/) for the package version.
 
 ## Contributing and licensing
 

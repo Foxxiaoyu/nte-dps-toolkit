@@ -37,7 +37,7 @@ export function ActionNotice({
   return (
     <section
       className={cn(
-        "motion-action-notice flex items-center gap-2 rounded-xl border bg-background/95 shadow-lg backdrop-blur",
+        "motion-action-notice flex items-center gap-2 rounded-xl border bg-background/95 shadow-xl backdrop-blur",
         compact ? "px-2.5 py-1.5 text-xs" : "px-4 py-2.5 text-sm",
         status === "success" && "border-success/35",
         status === "error" && "border-destructive/35",

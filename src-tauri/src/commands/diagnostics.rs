@@ -47,18 +47,32 @@ pub(crate) async fn run_diagnostics(
 
 #[tauri::command]
 pub(crate) async fn import_diagnostics_pcapng(
+    replace_current: Option<bool>,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<DiagnosticsActionResult, CommandError> {
-    import_capture(state, window, CaptureReplayKind::Pcapng).await
+    import_capture(
+        state,
+        window,
+        CaptureReplayKind::Pcapng,
+        replace_current.unwrap_or(false),
+    )
+    .await
 }
 
 #[tauri::command]
 pub(crate) async fn import_diagnostics_json(
+    replace_current: Option<bool>,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<DiagnosticsActionResult, CommandError> {
-    import_capture(state, window, CaptureReplayKind::Json).await
+    import_capture(
+        state,
+        window,
+        CaptureReplayKind::Json,
+        replace_current.unwrap_or(false),
+    )
+    .await
 }
 
 #[tauri::command]
@@ -184,10 +198,12 @@ async fn import_capture(
     state: State<'_, AppState>,
     window: WebviewWindow,
     kind: CaptureReplayKind,
+    replace_current: bool,
 ) -> Result<DiagnosticsActionResult, CommandError> {
     console::validate_window(&window)?;
+    preflight_diagnostics_import(state.inner(), replace_current)?;
     let reservation = state
-        .begin_replay_import(false)
+        .begin_replay_import(replace_current)
         .map_err(replay_import_error)?;
 
     #[cfg(windows)]
@@ -208,7 +224,7 @@ async fn import_capture(
         match selection {
             DialogOutcome::Selected(path) => tauri::async_runtime::spawn_blocking(move || {
                 reservation
-                    .start(kind, path, false)
+                    .start(kind, path, replace_current)
                     .map_err(replay_import_error)?;
                 Ok(DiagnosticsActionResult {
                     performed: true,
@@ -226,9 +242,23 @@ async fn import_capture(
 
     #[cfg(not(windows))]
     {
-        let _ = (state, kind, reservation);
+        let _ = (state, kind, reservation, replace_current);
         Err(file_dialog_error())
     }
+}
+
+fn preflight_diagnostics_import(
+    state: &AppState,
+    replace_current: bool,
+) -> Result<(), CommandError> {
+    ensure_inactive(state)?;
+    if state.session_has_data()? && !replace_current {
+        return Err(CommandError::new(
+            "confirmation_required",
+            "Confirm replacing the current session before continuing",
+        ));
+    }
+    Ok(())
 }
 
 fn ensure_inactive(state: &AppState) -> Result<(), CommandError> {
@@ -311,5 +341,23 @@ mod tests {
         assert_eq!(error.code, "replay_file_too_large");
         assert_eq!(error.message_key, "Failed to start capture replay");
         assert!(error.message_arguments.is_empty());
+    }
+
+    #[test]
+    fn diagnostics_import_preflight_requires_confirmation_only_for_unconfirmed_stopped_data() {
+        let state = AppState::default();
+        assert!(preflight_diagnostics_import(&state, false).is_ok());
+
+        let mut combat = nte_dps_tool::engine::model::CombatState::default();
+        combat.abyss.floor = Some(12);
+        state.restore_live_state_for_test(
+            combat,
+            nte_dps_tool::engine::model::CaptureQualitySource::Live,
+        );
+
+        let err = preflight_diagnostics_import(&state, false)
+            .expect_err("existing stopped session must require confirmation");
+        assert_eq!(err.code, "confirmation_required");
+        assert!(preflight_diagnostics_import(&state, true).is_ok());
     }
 }

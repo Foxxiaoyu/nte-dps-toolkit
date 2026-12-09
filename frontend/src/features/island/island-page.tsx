@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cleanupAsyncRegistration } from "@/lib/async-cleanup";
 import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import { MOTION_DURATION, waitForMotion } from "@/lib/motion";
-import { toCommandError } from "@/lib/tauri/command-error";
+import { formatCommandError } from "@/lib/tauri/command-error";
 import type { IslandSnapshot } from "@/lib/tauri/generated/IslandSnapshot";
 import { islandClient } from "@/lib/tauri/island-client";
 import { cn } from "@/lib/utils";
@@ -21,8 +21,11 @@ export function IslandPage() {
   const [snapshot, setSnapshot] = useState<IslandSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exiting, setExiting] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [undoPending, setUndoPending] = useState(false);
   const dismissing = useRef<string | null>(null);
+  const remainingMsRef = useRef(0);
+  const timerStartedAtRef = useRef(0);
 
   const serial = useRef(0);
   const currentNotice = useRef<string | null>(null);
@@ -42,8 +45,7 @@ export function IslandPage() {
         .then((next) => acceptSnapshot(next, ticket))
         .catch((value) => {
           if (ticket !== serial.current) return;
-          const error = toCommandError(value);
-          setError(tf(error.messageKey, error.messageArguments));
+          setError(formatCommandError(value));
         });
     };
     refresh();
@@ -51,8 +53,7 @@ export function IslandPage() {
       islandClient.subscribe(refresh),
       (value) => {
         if (serial.current < 0) return;
-        const error = toCommandError(value);
-        setError(tf(error.messageKey, error.messageArguments));
+        setError(formatCommandError(value));
       },
     );
     return () => {
@@ -81,8 +82,7 @@ export function IslandPage() {
         acceptSnapshot(await islandClient.dismiss(noticeId), ticket);
       } catch (value) {
         if (ticket !== serial.current) return;
-        const commandError = toCommandError(value);
-        setError(tf(commandError.messageKey, commandError.messageArguments));
+        setError(formatCommandError(value));
         setExiting(false);
       } finally {
         if (dismissing.current === noticeId) dismissing.current = null;
@@ -93,19 +93,23 @@ export function IslandPage() {
 
   useEffect(() => {
     setExiting(false);
+    setHovered(false);
     setUndoPending(false);
     setError(null);
-  }, [snapshot?.notice?.id]);
+    remainingMsRef.current = Math.max(250, snapshot?.notice?.remainingMs ?? 0);
+  }, [snapshot?.notice?.id, snapshot?.notice?.remainingMs]);
 
   useEffect(() => {
     const notice = snapshot?.notice;
-    if (notice === null || notice === undefined) return;
+    if (notice === null || notice === undefined || hovered || exiting) return;
+    const delay = Math.max(250, remainingMsRef.current);
+    timerStartedAtRef.current = Date.now();
     const timer = window.setTimeout(
       () => void dismissWithMotion(notice.id),
-      Math.max(250, notice.remainingMs),
+      delay,
     );
     return () => window.clearTimeout(timer);
-  }, [dismissWithMotion, snapshot?.notice]);
+  }, [dismissWithMotion, exiting, hovered, snapshot?.notice]);
 
   const notice = snapshot?.notice;
   if (notice === null || notice === undefined) return null;
@@ -128,8 +132,20 @@ export function IslandPage() {
         )}
         data-tone={notice.tone}
         data-exiting={exiting}
+        data-paused={hovered}
         aria-live="polite"
         role="status"
+        onPointerEnter={() => {
+          if (timerStartedAtRef.current > 0) {
+            const elapsed = Date.now() - timerStartedAtRef.current;
+            remainingMsRef.current = Math.max(
+              400,
+              remainingMsRef.current - elapsed,
+            );
+          }
+          setHovered(true);
+        }}
+        onPointerLeave={() => setHovered(false)}
         style={
           {
             "--island-duration": `${Math.max(250, notice.remainingMs)}ms`,
@@ -163,10 +179,7 @@ export function IslandPage() {
                 .then((next) => acceptSnapshot(next, ticket))
                 .catch((value) => {
                   if (ticket !== serial.current) return;
-                  const commandError = toCommandError(value);
-                  setError(
-                    tf(commandError.messageKey, commandError.messageArguments),
-                  );
+                  setError(formatCommandError(value));
                   setUndoPending(false);
                 });
             }}
@@ -175,8 +188,9 @@ export function IslandPage() {
           </Button>
         ) : null}
         <button
+          type="button"
           aria-label={t("Close")}
-          className="rounded-full p-1 text-foreground/65 transition-[color,background-color,transform] hover:bg-foreground/10 hover:text-foreground active:scale-90"
+          className="rounded-full p-1 text-foreground/65 outline-none transition-[color,background-color,transform] hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-90"
           disabled={exiting}
           onClick={() => void dismissWithMotion(notice.id)}
         >

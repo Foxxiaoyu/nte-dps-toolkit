@@ -2,13 +2,16 @@ use std::collections::BTreeMap;
 
 use nte_dps_tool::engine::{
     abyss_data::{
-        AbyssFloor, AbyssMonsterEntry, AbyssRecommendedElements, AbyssSeason, AbyssStarThreshold,
+        AbyssBuff, AbyssFloor, AbyssMonsterEntry, AbyssRecommendedElements, AbyssRoute,
+        AbyssRouteMeta, AbyssSeason, AbyssStarThreshold, AbyssTimerMode,
     },
     model::{TeamDps, TeamDpsMember},
 };
 use nte_dps_tool::storage::abyss_remote::LoadedAbyssDataset;
 use serde::Serialize;
 use ts_rs::TS;
+
+use crate::team_import_service::ImportedTeams;
 
 #[derive(Clone, Debug, Serialize, TS)]
 #[ts(export)]
@@ -28,9 +31,31 @@ pub(crate) struct AbyssValuesSnapshot {
 #[derive(Clone, Debug, Serialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
+pub(crate) struct AbyssBuffSnapshot {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AbyssRouteMetaSnapshot {
+    pub route: AbyssRoute,
+    pub name: Option<String>,
+    pub max_seconds: Option<f64>,
+    pub star_thresholds: Vec<AbyssStarThresholdSnapshot>,
+    pub recommended_elements: Vec<String>,
+    pub buff: Option<AbyssBuffSnapshot>,
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct AbyssSeasonSnapshot {
     pub season: u32,
     pub name: Option<String>,
+    pub buff: Option<AbyssBuffSnapshot>,
     pub floors: Vec<AbyssFloorSnapshot>,
 }
 
@@ -45,8 +70,10 @@ pub(crate) struct AbyssFloorSnapshot {
     pub monster_count: u32,
     pub wave_count: usize,
     pub max_seconds: Option<f64>,
+    pub timer_mode: AbyssTimerMode,
     pub star_thresholds: Vec<AbyssStarThresholdSnapshot>,
     pub recommended_elements: AbyssRecommendedElementsSnapshot,
+    pub routes: Vec<AbyssRouteMetaSnapshot>,
     pub monsters: Vec<AbyssMonsterSnapshot>,
 }
 
@@ -63,6 +90,7 @@ pub(crate) struct AbyssStarThresholdSnapshot {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AbyssRecommendedElementsSnapshot {
     pub first_half: Vec<String>,
+    pub middle: Vec<String>,
     pub second_half: Vec<String>,
 }
 
@@ -77,7 +105,7 @@ pub(crate) struct AbyssMonsterSnapshot {
     pub name: String,
     pub count: u32,
     pub level: Option<u32>,
-    pub half: Option<u32>,
+    pub route: Option<AbyssRoute>,
     pub wave: Option<u32>,
     pub is_boss: bool,
     pub hp_max_base: f64,
@@ -89,6 +117,7 @@ pub(crate) struct AbyssMonsterSnapshot {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AbyssPredictionTeamsSnapshot {
     pub upper: Option<AbyssTeamSnapshot>,
+    pub middle: Option<AbyssTeamSnapshot>,
     pub lower: Option<AbyssTeamSnapshot>,
 }
 
@@ -97,6 +126,7 @@ pub(crate) struct AbyssPredictionTeamsSnapshot {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AbyssCurrentTeamAvailabilitySnapshot {
     pub upper: bool,
+    pub middle: bool,
     pub lower: bool,
 }
 
@@ -120,8 +150,8 @@ pub(crate) struct AbyssTeamMemberSnapshot {
 impl AbyssValuesSnapshot {
     pub(crate) fn new(
         loaded: LoadedAbyssDataset,
-        teams: (Option<TeamDps>, Option<TeamDps>),
-        current_team_available: [bool; 2],
+        teams: ImportedTeams,
+        current_team_available: [bool; 3],
     ) -> Self {
         let LoadedAbyssDataset {
             dataset,
@@ -156,8 +186,36 @@ impl AbyssValuesSnapshot {
             teams: AbyssPredictionTeamsSnapshot::from(teams),
             current_team_available: AbyssCurrentTeamAvailabilitySnapshot {
                 upper: current_team_available[0],
-                lower: current_team_available[1],
+                middle: current_team_available[1],
+                lower: current_team_available[2],
             },
+        }
+    }
+}
+
+impl From<AbyssBuff> for AbyssBuffSnapshot {
+    fn from(buff: AbyssBuff) -> Self {
+        Self {
+            id: buff.id,
+            name: buff.name,
+            description: buff.description,
+        }
+    }
+}
+
+impl From<AbyssRouteMeta> for AbyssRouteMetaSnapshot {
+    fn from(meta: AbyssRouteMeta) -> Self {
+        Self {
+            route: meta.route,
+            name: meta.name,
+            max_seconds: meta.max_seconds,
+            star_thresholds: meta
+                .star_thresholds
+                .into_iter()
+                .map(AbyssStarThresholdSnapshot::from)
+                .collect(),
+            recommended_elements: meta.recommended_elements,
+            buff: meta.buff.map(AbyssBuffSnapshot::from),
         }
     }
 }
@@ -167,6 +225,7 @@ impl From<AbyssSeason> for AbyssSeasonSnapshot {
         Self {
             season: season.season,
             name: season.name,
+            buff: season.buff.map(AbyssBuffSnapshot::from),
             floors: season
                 .floors
                 .into_iter()
@@ -188,12 +247,18 @@ impl From<AbyssFloor> for AbyssFloorSnapshot {
             monster_count,
             wave_count,
             max_seconds: floor.max_seconds,
+            timer_mode: floor.timer_mode,
             star_thresholds: floor
                 .star_thresholds
                 .into_iter()
                 .map(AbyssStarThresholdSnapshot::from)
                 .collect(),
             recommended_elements: floor.recommended_elements.into(),
+            routes: floor
+                .routes
+                .into_iter()
+                .map(AbyssRouteMetaSnapshot::from)
+                .collect(),
             monsters: floor
                 .monsters
                 .into_iter()
@@ -216,6 +281,7 @@ impl From<AbyssRecommendedElements> for AbyssRecommendedElementsSnapshot {
     fn from(elements: AbyssRecommendedElements) -> Self {
         Self {
             first_half: elements.first_half,
+            middle: elements.middle,
             second_half: elements.second_half,
         }
     }
@@ -231,7 +297,7 @@ impl From<AbyssMonsterEntry> for AbyssMonsterSnapshot {
             name: monster.name,
             count: monster.count,
             level: monster.level,
-            half: monster.half,
+            route: monster.route,
             wave: monster.wave,
             is_boss: monster.is_boss,
             hp_max_base: monster.stats.hp_max_base,
@@ -240,11 +306,12 @@ impl From<AbyssMonsterEntry> for AbyssMonsterSnapshot {
     }
 }
 
-impl From<(Option<TeamDps>, Option<TeamDps>)> for AbyssPredictionTeamsSnapshot {
-    fn from(teams: (Option<TeamDps>, Option<TeamDps>)) -> Self {
+impl From<ImportedTeams> for AbyssPredictionTeamsSnapshot {
+    fn from(teams: ImportedTeams) -> Self {
         Self {
-            upper: teams.0.map(AbyssTeamSnapshot::from),
-            lower: teams.1.map(AbyssTeamSnapshot::from),
+            upper: teams.upper.map(AbyssTeamSnapshot::from),
+            middle: teams.middle.map(AbyssTeamSnapshot::from),
+            lower: teams.lower.map(AbyssTeamSnapshot::from),
         }
     }
 }

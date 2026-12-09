@@ -5,6 +5,7 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useEffectEvent,
   useState,
 } from "react";
 import { flushSync } from "react-dom";
@@ -31,9 +32,12 @@ import { diagnosticsClient } from "@/lib/tauri/diagnostics-client";
 import { historyClient } from "@/lib/tauri/history-client";
 import { mainDpsClient } from "@/lib/tauri/main-dps-client";
 import type { InterfaceSettingsSnapshot } from "@/lib/tauri/generated/InterfaceSettingsSnapshot";
-import { toCommandError } from "@/lib/tauri/command-error";
+import { formatCommandError, toCommandError } from "@/lib/tauri/command-error";
 import { settingsClient } from "@/lib/tauri/settings-client";
-import { subscribeConsoleNavigate } from "@/lib/tauri/window-events";
+import {
+  subscribeConsoleCommandPaletteOpen,
+  subscribeConsoleNavigate,
+} from "@/lib/tauri/window-events";
 
 import { ConsoleCommandPalette } from "./console-command-palette";
 import type { ConsoleCommandAction } from "./console-command-palette-model";
@@ -195,19 +199,49 @@ export function ConsolePage() {
     [activePage, navigateTo],
   );
 
+  const handleConsoleNavigate = useEffectEvent((payload: string) => {
+    if (isConsolePageId(payload)) navigateTo(payload);
+  });
+
+  const handleCommandPaletteOpen = useEffectEvent(() => {
+    setCommandPaletteOpen(true);
+  });
+
+  const handleDroppedReplay = useEffectEvent((path: string) => {
+    void importDroppedReplay(path, false);
+  });
+
+  const handleWindowKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    const shortcut = resolveConsoleShortcut({
+      key: event.key,
+      ctrlKey: event.ctrlKey,
+      altKey: event.altKey,
+      shiftKey: event.shiftKey,
+      repeat: event.repeat,
+      editable: isEditableKeyboardTarget(event.target),
+    });
+    if (shortcut === null) return;
+    event.preventDefault();
+    if (shortcut === "command-palette") setCommandPaletteOpen((open) => !open);
+    else navigateRelative(shortcut === "previous-page" ? -1 : 1);
+  });
+
   useEffect(() => {
-    return cleanupAsyncRegistration(
-      subscribeConsoleNavigate((payload) => {
-        if (isConsolePageId(payload)) navigateTo(payload);
-      }),
+    const cleanupNavigate = cleanupAsyncRegistration(
+      subscribeConsoleNavigate((payload) => handleConsoleNavigate(payload)),
     );
-  }, [navigateTo]);
+    const cleanupPalette = cleanupAsyncRegistration(
+      subscribeConsoleCommandPaletteOpen(() => handleCommandPaletteOpen()),
+    );
+    return () => {
+      cleanupNavigate();
+      cleanupPalette();
+    };
+  }, []);
 
   useEffect(() => {
     return cleanupAsyncRegistration(
-      mainDpsClient.subscribeReplayDrops((path) => {
-        void importDroppedReplay(path, false);
-      }),
+      mainDpsClient.subscribeReplayDrops((path) => handleDroppedReplay(path)),
     );
   }, []);
 
@@ -219,7 +253,7 @@ export function ConsolePage() {
         if (active) setAlwaysOnTop(enabled);
       })
       .catch((error) => {
-        if (active) setCommandError(commandErrorMessage(error));
+        if (active) setCommandError(formatCommandError(error));
       });
     return () => {
       active = false;
@@ -227,24 +261,10 @@ export function ConsolePage() {
   }, []);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      const shortcut = resolveConsoleShortcut({
-        key: event.key,
-        ctrlKey: event.ctrlKey,
-        altKey: event.altKey,
-        shiftKey: event.shiftKey,
-        repeat: event.repeat,
-        editable: isEditableKeyboardTarget(event.target),
-      });
-      if (shortcut === null) return;
-      event.preventDefault();
-      if (shortcut === "command-palette")
-        setCommandPaletteOpen((open) => !open);
-      else navigateRelative(shortcut === "previous-page" ? -1 : 1);
-    };
+    const onKeyDown = (event: KeyboardEvent) => handleWindowKeyDown(event);
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigateRelative]);
+  }, []);
 
   const toggleSidebar = () => {
     setSidebarCollapsed((collapsed) => {
@@ -348,7 +368,7 @@ export function ConsolePage() {
             return;
         }
       } catch (error) {
-        setCommandError(commandErrorMessage(error));
+        setCommandError(formatCommandError(error));
       }
     },
     [navigateTo],
@@ -358,14 +378,14 @@ export function ConsolePage() {
     <div className="desktop-window-shell">
       <DesktopTitlebar
         alwaysOnTop={alwaysOnTop}
-        onError={(error) => setCommandError(commandErrorMessage(error))}
+        onError={(error) => setCommandError(formatCommandError(error))}
         onAlwaysOnTopChange={async () => {
           await consoleControlClient.execute("toggle-pin");
           setAlwaysOnTop(await desktopWindowClient.isAlwaysOnTop());
         }}
         status={
           <button
-            className="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-[color,background-color,transform] duration-(--motion-duration-fast) ease-(--motion-ease-standard) hover:bg-muted hover:text-foreground active:scale-[0.97]"
+            className="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-[color,background-color,transform] duration-(--motion-duration-fast) ease-(--motion-ease-standard) outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
             onClick={() => setCommandPaletteOpen(true)}
             title={`${t("Command palette")} / Ctrl+K`}
             type="button"
@@ -383,6 +403,7 @@ export function ConsolePage() {
           favoritePages={favoritePages}
           onFavoriteChange={updateFavoritePage}
           onNavigate={navigateTo}
+          onOpenAbyss={() => void executeCommand({ kind: "open-abyss" })}
           onToggle={toggleSidebar}
         />
         {commandError !== null && (
@@ -439,7 +460,10 @@ export function ConsolePage() {
                 >
                   {t("Cancel")}
                 </AlertDialogClose>
-                <Button onClick={() => void confirmReplayImport()}>
+                <Button
+                  variant="destructive"
+                  onClick={() => void confirmReplayImport()}
+                >
                   {t("Import")}
                 </Button>
               </div>
@@ -460,7 +484,7 @@ export function ConsolePage() {
         setReplayConfirmation({ kind: "path", path });
         return;
       }
-      setCommandError(commandErrorMessage(parsed));
+      setCommandError(formatCommandError(parsed));
     }
   }
 
@@ -476,7 +500,7 @@ export function ConsolePage() {
     try {
       await mainDpsClient.importReplay(pending.replayKind, true);
     } catch (error) {
-      setCommandError(commandErrorMessage(toCommandError(error)));
+      setCommandError(formatCommandError(error));
     }
   }
 }
@@ -502,16 +526,4 @@ async function updateInterface(
     islandOffsetX: current.islandOffsetX,
   });
   applySettingsPresentation(snapshot.interface);
-}
-
-function commandErrorMessage(error: unknown): string {
-  if (typeof error === "object" && error !== null) {
-    if ("messageKey" in error && typeof error.messageKey === "string") {
-      return t(error.messageKey);
-    }
-    if ("message" in error && typeof error.message === "string") {
-      return error.message;
-    }
-  }
-  return t("Operation failed");
 }

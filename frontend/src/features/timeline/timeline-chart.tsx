@@ -73,6 +73,7 @@ export function TimelineChart({
   const [contextMenu, setContextMenu] = useState<TimelineContextMenu | null>(
     null,
   );
+  const [themeRevision, setThemeRevision] = useState(0);
   const effectiveZoom = useMemo(
     () => clampTimelineZoom(zoom, snapshot.duration),
     [snapshot.duration, zoom],
@@ -123,7 +124,17 @@ export function TimelineChart({
     update();
     const observer = new ResizeObserver(update);
     observer.observe(container);
-    return () => observer.disconnect();
+    const themeObserver = new MutationObserver(() =>
+      setThemeRevision((value) => value + 1),
+    );
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme-preset", "data-accent"],
+    });
+    return () => {
+      observer.disconnect();
+      themeObserver.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -155,7 +166,7 @@ export function TimelineChart({
       drawChart(context, snapshot, model, hoveredBucketIndex, userMarkers);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [hoveredBucketIndex, model, size, snapshot, userMarkers]);
+  }, [hoveredBucketIndex, model, size, snapshot, themeRevision, userMarkers]);
 
   useCloseOnWindowBlur(contextMenu !== null, () => setContextMenu(null));
 
@@ -547,7 +558,7 @@ function drawChart(
   context.lineWidth = 1;
   context.strokeStyle = color(border, 0.75);
   context.fillStyle = muted;
-  context.font = "12px ui-monospace, monospace";
+  context.font = '12px ui-monospace, "Microsoft YaHei UI", monospace';
   context.textAlign = "right";
   context.textBaseline = "middle";
   for (let step = 0; step <= 4; step += 1) {

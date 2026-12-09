@@ -19,8 +19,10 @@ pnpm build
 pnpm tauri:dev
 ```
 
-Run these commands from this directory. See `../AGENTS.md` for the current
-architecture boundaries and manual Windows validation checklist.
+Run these commands from this directory. See [AGENTS.md](AGENTS.md) for UI and
+frontend engineering rules, and [../AGENTS.md](../AGENTS.md) for repository-wide
+architecture boundaries and verification commands (windows, HUD, and live
+capture still require manual Windows verification).
 
 ## Rust types and client state
 
@@ -35,7 +37,8 @@ cargo test --features tauri_frontend --lib export_bindings
 ```
 
 Shared client state uses Zustand stores (`useFrontendLanguage`,
-`useSettingsPresentation`, `useCharacterAvatarCatalog`). Drag reordering uses
+`useSettingsPresentation`, `useCharacterAvatarCatalog`,
+`usePluginFormCatalog`). Drag reordering uses
 dnd-kit and animation uses Motion; `WindowMotionBoundary` provides the
 `MotionConfig` that follows the reduce-motion setting.
 
@@ -58,7 +61,7 @@ dnd-kit and animation uses Motion; `WindowMotionBoundary` provides the
 
 配色使用固定 Radix Colors 3.0.0 sRGB 值，直接映射到现有 shadcn 语义令牌，
 不新增运行时依赖。正文/说明/标题统一为 14/12/20px，关键统计允许 24px；
-默认边框为 0.5px，高对比度模式为 1px。游戏提供的角色/属性颜色保留领域含义。
+默认边框为 1px（HiDPI `>= 1.5dppx` 为 0.5px），高对比度模式为 1px。游戏提供的角色/属性颜色保留领域含义。
 设置页按“界面、HUD、采集与数据”分组，切换时保留已挂载的表单草稿；
 加载、失败及操作错误仍由原来的 `useSettings` 路径处理。
 
@@ -82,7 +85,7 @@ dnd-kit and animation uses Motion; `WindowMotionBoundary` provides the
 ## Browser UI preview
 
 Run `pnpm dev --host 127.0.0.1 --port 5178 --strictPort` and open
-`http://127.0.0.1:5178/ui-preview.html?theme=light` in the Codex browser.
+`http://127.0.0.1:5178/ui-preview.html?theme=light` in a browser.
 The preview uses the production Console components with synthetic data from
 `dev/fixtures.ts`. Its banner identifies the simulation. Native actions such as
 capture, saving files and controlling plugins are unavailable. This does not
@@ -101,8 +104,8 @@ inset workspace and metric hierarchy; the implementation uses existing project
 components without adding dependencies.
 
 Plugin controls preview: `ui-preview.html?theme=light&plugin=unavailable` or
-`plugin=connected` (synthetic values) and `plugin=packet`. Select Mod Workshop
-in the real console navigation. Native actions remain unavailable. Use
+`plugin=connected` (synthetic JSON Forms values) and `plugin=packet`. Select
+Mod Studio in the real console navigation. Native actions remain unavailable. Use
 `view=data-source&plugin=packet` for the homepage source selector and
 `loading=loader` for the managed Loader layout. Mode/loading changes affect only
 preview fixtures; Loader startup and file operations remain unavailable.
@@ -183,17 +186,13 @@ operation-failed toast, and recovery clears only the background error it owns.
 ## Managed plugin components
 
 The homepage shows an explicit current-mode label and checked selection. Mod
-Workshop offers a manual game-directory picker for proxy deployment, with an
+Studio offers a manual game-directory picker for proxy deployment, with an
 explicit reset to automatic detection. It has no host logging-level editor. The Mod Market
 owns `mods/game`, `mods/tools` and `mods/driver` next to the executable; see
 catalog schema 6 in `../src/core/mod_market.rs` for conservative proxy deployment.
-The public component set includes Training instead of Performance. Training exposes
-only status, operation status and the in-game Tab wooden dummy wheel (400/403/410).
-Combat also exposes frame-rate unlock and quick ultimate (122–126). Controls check
-the loaded provider and advertised capabilities; removed training-room commands
-are never sent.
-Host and generic plugin management only checks status, loads and unloads; plugin
-feature controls retain their existing confirmations and runtime capability checks.
+Host and generic plugin management only checks status, loads and unloads; plugin-specific
+controls are delivered dynamically via the JSON Forms contract below rather than
+hardcoded command tables in Rust or React.
 
 ## 插件界面
 
@@ -208,7 +207,7 @@ schema、uischema、初始 data、翻译和动作绑定由原生插件提供；T
 Tauri/Rust 只暴露 get_plugin_form 和 invoke_plugin_form_action 两个通用入口。
 动作以宿主会话和 serviceOwner 绑定，确认及记录期间限制在 Rust 重查，宿主在最终分派时核对实例。
 无效描述不回退到旧硬编码页面；刷新可重新读取，失败的操作不会自动重试。
-协议与插件示例见 ../UETools-NTE/docs/toolkit_interface.md。
+协议头文件见 `../UETools-NTE/include/nte/toolkit_protocol.h`（私有原生工作区）。
 
 ## dev 功能
 

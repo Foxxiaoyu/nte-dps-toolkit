@@ -1,6 +1,7 @@
 use std::{
+    cell::RefCell,
     sync::{
-        Arc, Mutex, OnceLock,
+        Arc, Mutex,
         atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
         mpsc::{self, Receiver, Sender},
     },
@@ -10,6 +11,7 @@ use std::{
 
 use windows_sys::Win32::{
     Foundation::{GetLastError, LPARAM, LRESULT, WPARAM},
+    System::Threading::GetCurrentThreadId,
     UI::{
         Input::KeyboardAndMouse::{
             GetAsyncKeyState, VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_F1, VK_F2, VK_F3, VK_F4,
@@ -17,8 +19,10 @@ use windows_sys::Win32::{
             VK_MENU, VK_NEXT, VK_PRIOR, VK_RIGHT, VK_SHIFT, VK_SPACE, VK_UP,
         },
         WindowsAndMessaging::{
-            CallNextHookEx, KBDLLHOOKSTRUCT, MSG, PM_REMOVE, PeekMessageW, SetWindowsHookExW,
-            UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
+            CallNextHookEx, DispatchMessageW, GetMessageW, KBDLLHOOKSTRUCT, MSG, PM_NOREMOVE,
+            PeekMessageW, PostThreadMessageW, SetWindowsHookExW, TranslateMessage,
+            UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_QUIT, WM_SYSKEYDOWN,
+            WM_SYSKEYUP,
         },
     },
 };
@@ -33,34 +37,26 @@ pub enum PassthroughHotkeyEvent {
     HookInstallFailed { error: u32 },
 }
 
-#[derive(Default)]
-struct HookState {
-    sender: Option<Sender<PassthroughHotkeyEvent>>,
-    instance_id: u64,
-}
+const GLOBAL_ACTION_SLOTS: [GlobalHotkeyAction; 4] = [
+    GlobalHotkeyAction::ToggleCapture,
+    GlobalHotkeyAction::ResetSession,
+    GlobalHotkeyAction::ToggleHud,
+    GlobalHotkeyAction::NewRound,
+];
 
-static HOOK_STATE: OnceLock<Mutex<HookState>> = OnceLock::new();
-static HOOK_INSTANCE_COUNTER: AtomicU64 = AtomicU64::new(1);
 static CONFIGURED_BINDING: AtomicU32 = AtomicU32::new(VK_HOME as u32);
 static CONFIGURED_KEY_DOWN: AtomicBool = AtomicBool::new(false);
 static GLOBAL_KEY_DOWN: AtomicU64 = AtomicU64::new(0);
-static GLOBAL_HOTKEYS: OnceLock<Mutex<GlobalHotkeys>> = OnceLock::new();
+static GLOBAL_HOTKEYS_ENABLED: AtomicBool = AtomicBool::new(false);
+static GLOBAL_BINDINGS: [AtomicU32; 4] = [const { AtomicU32::new(0) }; 4];
+
+thread_local! {
+    static HOOK_SENDER: RefCell<Option<Sender<PassthroughHotkeyEvent>>> = const { RefCell::new(None) };
+}
 
 fn reset_pressed_key_state() {
     CONFIGURED_KEY_DOWN.store(false, Ordering::Release);
     GLOBAL_KEY_DOWN.store(0, Ordering::Release);
-}
-
-fn lock_hotkey_state(state: &Mutex<HookState>) -> std::sync::MutexGuard<'_, HookState> {
-    state.lock().expect("hotkey state lock")
-}
-
-fn hook_sender_for_event(state: &Mutex<HookState>) -> Option<Sender<PassthroughHotkeyEvent>> {
-    lock_hotkey_state(state).sender.clone()
-}
-
-fn lock_global_hotkeys(hotkeys: &Mutex<GlobalHotkeys>) -> std::sync::MutexGuard<'_, GlobalHotkeys> {
-    hotkeys.lock().expect("global hotkeys lock")
 }
 
 fn hotkey_virtual_key(key: HotkeyKey) -> u32 {
@@ -153,13 +149,6 @@ fn async_key_down(virtual_key: u32) -> bool {
     unsafe { GetAsyncKeyState(virtual_key as i32) < 0 }
 }
 
-fn binding_matches(binding: HotkeyBinding, virtual_key: u32) -> bool {
-    hotkey_virtual_key(binding.key) == virtual_key
-        && binding.ctrl == async_key_down(VK_CONTROL as u32)
-        && binding.alt == async_key_down(VK_MENU as u32)
-        && binding.shift == async_key_down(VK_SHIFT as u32)
-}
-
 const CTRL_BINDING_MASK: u32 = 1 << 16;
 const ALT_BINDING_MASK: u32 = 1 << 17;
 const SHIFT_BINDING_MASK: u32 = 1 << 18;
@@ -173,32 +162,49 @@ fn encode_binding(binding: HotkeyBinding) -> u32 {
 }
 
 fn encoded_binding_matches(encoded: u32, virtual_key: u32) -> bool {
-    (encoded & VIRTUAL_KEY_MASK) == virtual_key
+    encoded != 0
+        && (encoded & VIRTUAL_KEY_MASK) == virtual_key
         && (encoded & CTRL_BINDING_MASK != 0) == async_key_down(VK_CONTROL as u32)
         && (encoded & ALT_BINDING_MASK != 0) == async_key_down(VK_MENU as u32)
         && (encoded & SHIFT_BINDING_MASK != 0) == async_key_down(VK_SHIFT as u32)
 }
 
+fn store_global_hotkeys(global_hotkeys: GlobalHotkeys) {
+    let sanitized = global_hotkeys.sanitized();
+    GLOBAL_HOTKEYS_ENABLED.store(false, Ordering::Release);
+    for (slot, action) in GLOBAL_BINDINGS.iter().zip(GLOBAL_ACTION_SLOTS) {
+        let encoded = sanitized.binding(action).map_or(0, encode_binding);
+        slot.store(encoded, Ordering::Release);
+    }
+    GLOBAL_HOTKEYS_ENABLED.store(sanitized.enabled, Ordering::Release);
+}
+
 fn matching_global_action(virtual_key: u32) -> Option<GlobalHotkeyAction> {
-    let hotkeys =
-        *lock_global_hotkeys(GLOBAL_HOTKEYS.get_or_init(|| Mutex::new(GlobalHotkeys::default())));
-    hotkeys.enabled.then_some(())?;
-    GlobalHotkeyAction::all().iter().copied().find(|action| {
-        hotkeys
-            .binding(*action)
-            .is_some_and(|binding| binding_matches(binding, virtual_key))
-    })
+    if !GLOBAL_HOTKEYS_ENABLED.load(Ordering::Acquire) {
+        return None;
+    }
+    for (slot, action) in GLOBAL_BINDINGS.iter().zip(GLOBAL_ACTION_SLOTS) {
+        let encoded = slot.load(Ordering::Acquire);
+        if encoded_binding_matches(encoded, virtual_key) {
+            return Some(action);
+        }
+    }
+    None
 }
 
 fn send_event(event: PassthroughHotkeyEvent) {
-    let sender = HOOK_STATE.get().and_then(hook_sender_for_event);
-    if let Some(sender) = sender {
-        let _ = sender.send(event);
-    }
+    let _ = HOOK_SENDER.try_with(|cell| {
+        if let Ok(guard) = cell.try_borrow()
+            && let Some(sender) = guard.as_ref()
+        {
+            let _ = sender.send(event);
+        }
+    });
 }
 
 // SAFETY: Windows calls this function with the WH_KEYBOARD_LL hook ABI and hook-owned
-// parameters. The body forwards every event and only dereferences l_param for code >= 0.
+// parameters. The body is lock-free and panic-free, forwards every event, and only
+// dereferences l_param for code >= 0.
 unsafe extern "system" fn low_level_keyboard_proc(
     code: i32,
     w_param: WPARAM,
@@ -241,9 +247,9 @@ unsafe extern "system" fn low_level_keyboard_proc(
 }
 
 pub struct PassthroughHotkeyHandle {
-    instance_id: u64,
     stop: Arc<AtomicBool>,
-    thread: Option<thread::JoinHandle<()>>,
+    worker_thread_id: Arc<AtomicU32>,
+    thread: Mutex<Option<thread::JoinHandle<()>>>,
 }
 
 impl PassthroughHotkeyHandle {
@@ -251,24 +257,35 @@ impl PassthroughHotkeyHandle {
         hotkey: HotkeyBinding,
         global_hotkeys: GlobalHotkeys,
     ) -> Result<(Self, Receiver<PassthroughHotkeyEvent>), String> {
-        let instance_id = HOOK_INSTANCE_COUNTER.fetch_add(1, Ordering::Relaxed);
         let (sender, receiver) = mpsc::channel();
-        CONFIGURED_BINDING.store(encode_binding(hotkey), Ordering::Release);
-        CONFIGURED_KEY_DOWN.store(false, Ordering::Release);
-        GLOBAL_KEY_DOWN.store(0, Ordering::Release);
         Self::set_configuration(hotkey, global_hotkeys);
-        {
-            let state = HOOK_STATE.get_or_init(|| Mutex::new(HookState::default()));
-            let mut state = lock_hotkey_state(state);
-            state.sender = Some(sender);
-            state.instance_id = instance_id;
-        }
 
         let stop = Arc::new(AtomicBool::new(false));
         let worker_stop = Arc::clone(&stop);
+        let worker_thread_id = Arc::new(AtomicU32::new(0));
+        let published_thread_id = Arc::clone(&worker_thread_id);
         let worker = thread::Builder::new()
             .name("hud-passthrough-hotkey".to_owned())
             .spawn(move || {
+                // SAFETY: MSG is a plain old data Windows structure and zero is a valid initial state.
+                let mut message = unsafe { std::mem::zeroed::<MSG>() };
+                // Ensure the thread message queue exists before publishing our thread ID
+                // so a concurrent `shutdown()` PostThreadMessageW(WM_QUIT) is never lost.
+                // SAFETY: `message` points to valid writable storage; PM_NOREMOVE creates the queue.
+                unsafe {
+                    PeekMessageW(&mut message, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
+                }
+                // SAFETY: GetCurrentThreadId has no preconditions or pointer arguments.
+                let tid = unsafe { GetCurrentThreadId() };
+                published_thread_id.store(tid, Ordering::Release);
+                if worker_stop.load(Ordering::Acquire) {
+                    return;
+                }
+
+                HOOK_SENDER.with(|cell| {
+                    *cell.borrow_mut() = Some(sender);
+                });
+
                 // SAFETY: Installs a process-local low-level keyboard hook with a static callback.
                 let hook = unsafe {
                     SetWindowsHookExW(
@@ -282,36 +299,43 @@ impl PassthroughHotkeyHandle {
                     // SAFETY: GetLastError reads the calling thread's last Windows error code.
                     let error = unsafe { GetLastError() };
                     send_event(PassthroughHotkeyEvent::HookInstallFailed { error });
+                    HOOK_SENDER.with(|cell| {
+                        *cell.borrow_mut() = None;
+                    });
                     return;
                 }
                 send_event(PassthroughHotkeyEvent::HookInstalled);
 
-                // SAFETY: MSG is a plain old data Windows structure and zero is a valid initial state.
-                let mut message = unsafe { std::mem::zeroed::<MSG>() };
                 while !worker_stop.load(Ordering::Acquire) {
-                    // SAFETY: message points to valid storage; PM_REMOVE drains this thread's queue.
-                    while unsafe {
-                        PeekMessageW(&mut message, std::ptr::null_mut(), 0, 0, PM_REMOVE)
-                    } != 0
-                    {}
-                    thread::sleep(Duration::from_millis(8));
+                    // Blocking GetMessageW delivers WH_KEYBOARD_LL callbacks immediately with
+                    // zero polling latency until shutdown posts WM_QUIT to this thread.
+                    // SAFETY: `message` points to valid writable storage owned by this thread.
+                    let status = unsafe { GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) };
+                    if status <= 0 {
+                        break;
+                    }
+                    // SAFETY: `message` was initialized by GetMessageW on this thread.
+                    unsafe {
+                        TranslateMessage(&message);
+                        DispatchMessageW(&message);
+                    }
                 }
 
                 // SAFETY: hook was returned by SetWindowsHookExW on this thread and is released once.
                 unsafe {
                     UnhookWindowsHookEx(hook);
                 }
+                HOOK_SENDER.with(|cell| {
+                    *cell.borrow_mut() = None;
+                });
             })
-            .map_err(|error| {
-                clear_sender(instance_id);
-                error.to_string()
-            })?;
+            .map_err(|error| error.to_string())?;
 
         Ok((
             Self {
-                instance_id,
                 stop,
-                thread: Some(worker),
+                worker_thread_id,
+                thread: Mutex::new(Some(worker)),
             },
             receiver,
         ))
@@ -319,33 +343,37 @@ impl PassthroughHotkeyHandle {
 
     pub fn set_configuration(hotkey: HotkeyBinding, global_hotkeys: GlobalHotkeys) {
         CONFIGURED_BINDING.store(encode_binding(hotkey), Ordering::Release);
-        let mut configured = lock_global_hotkeys(
-            GLOBAL_HOTKEYS.get_or_init(|| Mutex::new(GlobalHotkeys::default())),
-        );
-        *configured = global_hotkeys.sanitized();
+        store_global_hotkeys(global_hotkeys);
+        reset_pressed_key_state();
+    }
+
+    /// Signals the hook thread with `WM_QUIT` and joins it so `UnhookWindowsHookEx`
+    /// completes before process exit. Idempotent and safe to call via `&self`.
+    pub fn shutdown(&self) {
+        self.stop.store(true, Ordering::Release);
+        let worker = self.thread.lock().ok().and_then(|mut guard| guard.take());
+        let Some(worker) = worker else {
+            return;
+        };
+        while !worker.is_finished() {
+            let tid = self.worker_thread_id.load(Ordering::Acquire);
+            if tid != 0 {
+                // SAFETY: `tid` is the live Win32 thread ID whose message queue was created
+                // prior to publication; WM_QUIT wakes its blocking GetMessageW loop.
+                if unsafe { PostThreadMessageW(tid, WM_QUIT, 0, 0) } != 0 {
+                    break;
+                }
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+        let _ = worker.join();
         reset_pressed_key_state();
     }
 }
 
 impl Drop for PassthroughHotkeyHandle {
     fn drop(&mut self) {
-        self.stop.store(true, Ordering::Release);
-        if let Some(worker) = self.thread.take() {
-            let _ = worker.join();
-        }
-        CONFIGURED_KEY_DOWN.store(false, Ordering::Release);
-        GLOBAL_KEY_DOWN.store(0, Ordering::Release);
-        clear_sender(self.instance_id);
-    }
-}
-
-fn clear_sender(instance_id: u64) {
-    let Some(state) = HOOK_STATE.get() else {
-        return;
-    };
-    let mut state = lock_hotkey_state(state);
-    if state.instance_id == instance_id {
-        state.sender = None;
+        self.shutdown();
     }
 }
 
@@ -376,5 +404,24 @@ mod tests {
         assert_ne!(encoded & CTRL_BINDING_MASK, 0);
         assert_eq!(encoded & ALT_BINDING_MASK, 0);
         assert_ne!(encoded & SHIFT_BINDING_MASK, 0);
+    }
+
+    #[test]
+    fn start_and_shutdown_stops_blocking_hook_loop_cleanly() {
+        let (handle, receiver) = PassthroughHotkeyHandle::start(
+            HotkeyBinding::new(false, false, false, HotkeyKey::Home),
+            GlobalHotkeys::default(),
+        )
+        .expect("hook thread should start");
+        let first = receiver
+            .recv_timeout(Duration::from_secs(2))
+            .expect("hook thread should report installation status");
+        assert!(matches!(
+            first,
+            PassthroughHotkeyEvent::HookInstalled
+                | PassthroughHotkeyEvent::HookInstallFailed { .. }
+        ));
+        handle.shutdown();
+        handle.shutdown();
     }
 }

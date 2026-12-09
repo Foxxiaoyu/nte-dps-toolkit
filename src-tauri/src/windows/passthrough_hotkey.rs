@@ -1,6 +1,6 @@
 use std::{
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicBool, Ordering},
         mpsc::{Receiver, RecvTimeoutError},
     },
@@ -22,8 +22,8 @@ const HOTKEY_EVENT_POLL_INTERVAL: Duration = Duration::from_millis(50);
 
 pub(crate) struct HudPassthroughHotkeyRuntime {
     stop: Arc<AtomicBool>,
-    dispatcher: Option<thread::JoinHandle<()>>,
-    _listener: PassthroughHotkeyHandle,
+    dispatcher: Mutex<Option<thread::JoinHandle<()>>>,
+    listener: PassthroughHotkeyHandle,
 }
 
 impl HudPassthroughHotkeyRuntime {
@@ -39,18 +39,28 @@ impl HudPassthroughHotkeyRuntime {
 
         Ok(Self {
             stop,
-            dispatcher: Some(dispatcher),
-            _listener: listener,
+            dispatcher: Mutex::new(Some(dispatcher)),
+            listener,
         })
+    }
+
+    pub(crate) fn shutdown(&self) {
+        self.stop.store(true, Ordering::Release);
+        self.listener.shutdown();
+        if let Some(dispatcher) = self
+            .dispatcher
+            .lock()
+            .ok()
+            .and_then(|mut guard| guard.take())
+        {
+            let _ = dispatcher.join();
+        }
     }
 }
 
 impl Drop for HudPassthroughHotkeyRuntime {
     fn drop(&mut self) {
-        self.stop.store(true, Ordering::Release);
-        if let Some(dispatcher) = self.dispatcher.take() {
-            let _ = dispatcher.join();
-        }
+        self.shutdown();
     }
 }
 
@@ -71,19 +81,8 @@ fn run_dispatcher(
                 restore_editing_after_hook_failure(&app, &state);
             }
             Ok(PassthroughHotkeyEvent::Toggle) => {
-                if let Some(main_window) = app.get_webview_window(main_dps::MAIN_DPS_WINDOW_LABEL)
-                    && main_window.is_visible().unwrap_or(false)
-                {
-                    if let Err(error) = main_dps::toggle_passthrough(&main_window, &state) {
-                        log::error!("toggle main DPS passthrough from hotkey failed: {error:?}");
-                    }
-                    continue;
-                }
-                let Some(window) = app.get_webview_window(hud::HUD_WINDOW_LABEL) else {
-                    continue;
-                };
-                if let Err(error) = hud::toggle_passthrough(&window, &state) {
-                    log::error!("toggle HUD passthrough from hotkey failed: {error:?}");
+                if let Err(error) = crate::windows::toggle_overlay_passthrough(&app, &state) {
+                    log::error!("toggle overlay passthrough from hotkey failed: {error:?}");
                 }
             }
             Ok(PassthroughHotkeyEvent::GlobalAction(action)) => {
@@ -136,7 +135,7 @@ fn dispatch_global_action(app: &AppHandle, state: &AppState, action: GlobalHotke
                 LiveCapturePhase::Idle | LiveCapturePhase::Stopped | LiveCapturePhase::Failed
             ) && has_data
             {
-                request_main_confirmation(app, "start");
+                request_main_confirmation(app, state, "start");
                 return;
             }
             let result = match phase {
@@ -160,7 +159,7 @@ fn dispatch_global_action(app: &AppHandle, state: &AppState, action: GlobalHotke
                 }
             };
             if active {
-                request_main_confirmation(app, "reset");
+                request_main_confirmation(app, state, "reset");
             } else {
                 let undo_token = match state.reset_session_with_undo() {
                     Ok(undo_token) => undo_token,
@@ -178,13 +177,13 @@ fn dispatch_global_action(app: &AppHandle, state: &AppState, action: GlobalHotke
             };
             match window.is_visible() {
                 Ok(true) => {
-                    if let Err(error) = window.hide() {
-                        log::error!("hide HUD from global hotkey failed: {error}");
+                    if let Err(error) = crate::windows::hide_hud_overlay(app, state) {
+                        log::error!("hide HUD from global hotkey failed: {error:?}");
                     }
                 }
                 Ok(false) => {
-                    if let Err(error) = window.show() {
-                        log::error!("show HUD from global hotkey failed: {error}");
+                    if let Err(error) = crate::windows::show_hud_overlay(app, state, false, true) {
+                        log::error!("show HUD from global hotkey failed: {error:?}");
                     }
                 }
                 Err(error) => {
@@ -203,7 +202,10 @@ fn dispatch_global_action(app: &AppHandle, state: &AppState, action: GlobalHotke
     }
 }
 
-fn request_main_confirmation(app: &AppHandle, action: &'static str) {
+fn request_main_confirmation(app: &AppHandle, state: &AppState, action: &'static str) {
+    if let Err(error) = crate::windows::unlock_all_overlays_passthrough(app, state) {
+        log::error!("disable overlay passthrough before confirmation modal failed: {error:?}");
+    }
     let Some(window) = app.get_webview_window(main_dps::MAIN_DPS_WINDOW_LABEL) else {
         return;
     };
@@ -222,16 +224,8 @@ fn restore_editing_after_hook_failure(app: &AppHandle, state: &AppState) {
     if !state.passthrough() {
         return;
     }
-    if let Some(window) = app.get_webview_window(main_dps::MAIN_DPS_WINDOW_LABEL)
-        && window.is_visible().unwrap_or(false)
-    {
-        if let Err(error) = main_dps::set_passthrough(&window, state, false) {
-            log::error!("restore main DPS editing after hotkey hook failure failed: {error:?}");
-        }
-    } else if let Some(window) = app.get_webview_window(hud::HUD_WINDOW_LABEL)
-        && let Err(error) = hud::set_passthrough(&window, state, false)
-    {
-        log::error!("restore HUD editing after hotkey hook failure failed: {error:?}");
+    if let Err(error) = crate::windows::unlock_all_overlays_passthrough(app, state) {
+        log::error!("restore overlay editing after hotkey hook failure failed: {error:?}");
     }
 }
 

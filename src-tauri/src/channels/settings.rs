@@ -37,9 +37,6 @@ pub(crate) fn subscribe_settings(
             let install_blocker = state.update_install_blocked_message_key();
             let runtime_projection_changed =
                 update_runtime_projection_changed(last_install_blocker.as_ref(), &install_blocker);
-            if install_blocker_changed(last_install_blocker.as_ref(), &install_blocker) {
-                state.notify_update_install_blocker_changed();
-            }
             last_install_blocker = Some(install_blocker);
             let combat_clock_health = state.combat_clock_health().ok();
             let combat_clock_changed =
@@ -84,13 +81,6 @@ fn combat_clock_projection_changed(
     previous != Some(current)
 }
 
-fn install_blocker_changed(
-    previous: Option<&Result<Option<&'static str>, UpdateActionError>>,
-    current: &Result<Option<&'static str>, UpdateActionError>,
-) -> bool {
-    matches!((previous, current), (Some(Ok(previous)), Ok(current)) if previous != current)
-}
-
 fn update_runtime_projection_changed(
     previous: Option<&Result<Option<&'static str>, UpdateActionError>>,
     current: &Result<Option<&'static str>, UpdateActionError>,
@@ -110,18 +100,21 @@ mod tests {
     }
 
     #[test]
-    fn settings_stream_advances_when_the_runtime_install_blocker_changes() {
-        assert!(!install_blocker_changed(None, &Ok(None)));
-        assert!(!install_blocker_changed(Some(&Ok(None)), &Ok(None)));
-        assert!(install_blocker_changed(
+    fn settings_stream_reprojects_when_the_runtime_install_blocker_changes() {
+        assert!(!update_runtime_projection_changed(None, &Ok(None)));
+        assert!(!update_runtime_projection_changed(
+            Some(&Ok(None)),
+            &Ok(None)
+        ));
+        assert!(update_runtime_projection_changed(
             Some(&Ok(None)),
             &Ok(Some("capture"))
         ));
-        assert!(!install_blocker_changed(
+        assert!(!update_runtime_projection_changed(
             Some(&Ok(Some("capture"))),
             &Ok(Some("capture"))
         ));
-        assert!(install_blocker_changed(
+        assert!(update_runtime_projection_changed(
             Some(&Ok(Some("capture"))),
             &Ok(None)
         ));
@@ -148,11 +141,10 @@ mod tests {
     }
 
     #[test]
-    fn unavailable_update_runtime_reprojects_without_bumping_the_blocker_revision() {
+    fn unavailable_update_runtime_reprojects_purely() {
         let healthy = Ok(Some("capture"));
         let unavailable = Err(UpdateActionError::RuntimeUnavailable);
 
-        assert!(!install_blocker_changed(Some(&healthy), &unavailable));
         assert!(update_runtime_projection_changed(
             Some(&healthy),
             &unavailable

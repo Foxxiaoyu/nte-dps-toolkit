@@ -38,11 +38,19 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useHudModuleSortable } from "@/hooks/use-hud-module-sortable";
 import { t, tf } from "@/lib/i18n";
 import type { HudModule } from "@/lib/tauri/generated/HudModule";
 import type { SettingsSnapshot } from "@/lib/tauri/generated/SettingsSnapshot";
-import { type CommandError } from "@/lib/tauri/command-error";
+import {
+  formatCommandError,
+  type CommandError,
+} from "@/lib/tauri/command-error";
 import { cn } from "@/lib/utils";
 
 import {
@@ -428,7 +436,7 @@ function HudModuleOrderRow({
         ref={sortable.handleRef}
         type="button"
         className={cn(
-          "grid size-6 shrink-0 touch-none cursor-grab place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing disabled:cursor-default disabled:opacity-40",
+          "grid size-6 shrink-0 touch-none cursor-grab place-items-center rounded text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-default disabled:opacity-40",
           sortable.dragging && "cursor-grabbing",
         )}
         disabled={disabled}
@@ -438,24 +446,38 @@ function HudModuleOrderRow({
         <GripVertical className="size-4" aria-hidden="true" />
       </button>
       <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        disabled={disabled || first}
-        aria-label={tf("Move {0} up", [label])}
-        onClick={() => onMoveAdjacent("up")}
-      >
-        <ArrowUp aria-hidden="true" />
-      </Button>
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        disabled={disabled || last}
-        aria-label={tf("Move {0} down", [label])}
-        onClick={() => onMoveAdjacent("down")}
-      >
-        <ArrowDown aria-hidden="true" />
-      </Button>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              disabled={disabled || first}
+              aria-label={tf("Move {0} up", [label])}
+              onClick={() => onMoveAdjacent("up")}
+            >
+              <ArrowUp aria-hidden="true" />
+            </Button>
+          }
+        />
+        <TooltipContent>{tf("Move {0} up", [label])}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              disabled={disabled || last}
+              aria-label={tf("Move {0} down", [label])}
+              onClick={() => onMoveAdjacent("down")}
+            >
+              <ArrowDown aria-hidden="true" />
+            </Button>
+          }
+        />
+        <TooltipContent>{tf("Move {0} down", [label])}</TooltipContent>
+      </Tooltip>
       <Switch
         size="sm"
         checked={visible}
@@ -493,9 +515,7 @@ function SettingsError({
     <Alert variant="destructive">
       <TriangleAlert aria-hidden="true" />
       <AlertTitle>{t("Settings could not be loaded")}</AlertTitle>
-      <AlertDescription>
-        {tf(error.messageKey, error.messageArguments)}
-      </AlertDescription>
+      <AlertDescription>{formatCommandError(error)}</AlertDescription>
       <AlertAction>
         <Button size="sm" variant="outline" onClick={() => void onRetry()}>
           {t("Retry")}
@@ -516,7 +536,7 @@ function MutationError({
     <FloatingActionNotice
       status="error"
       message={t("Setting was not saved")}
-      detail={tf(error.messageKey, error.messageArguments)}
+      detail={formatCommandError(error)}
       onDismiss={onDismiss}
     />
   );

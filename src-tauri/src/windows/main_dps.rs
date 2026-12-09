@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use tauri::{
     AppHandle, LogicalPosition, LogicalSize, Manager, Position, Size, State, WebviewWindow,
     WindowEvent, webview::PageLoadEvent,
@@ -12,13 +14,14 @@ use crate::{
         console::CONSOLE_WINDOW_LABEL,
         hud::HUD_WINDOW_LABEL,
         island::ISLAND_WINDOW_LABEL,
-        window_position,
+        window_position::{self, DebouncedEvent, WindowPersistenceRuntime},
     },
 };
 
 pub(crate) const MAIN_DPS_WINDOW_LABEL: &str = "main-dps";
 pub(crate) const MAIN_DPS_CONFIRMATION_EVENT: &str = "main-dps-confirmation-requested";
 pub(crate) const UPDATE_AVAILABLE_EVENT: &str = "update-available";
+const GEOMETRY_SAVE_DEBOUNCE: Duration = Duration::from_millis(180);
 const LEGACY_TAURI_MAIN_DPS_DEFAULT_SIZE: [f32; 2] = [670.0, 692.0];
 const COMPACT_TAURI_MAIN_DPS_DEFAULT_SIZE: [f32; 2] = [670.0, 560.0];
 // Windows moves minimized top-level windows to a large negative sentinel position.
@@ -38,28 +41,17 @@ pub(crate) fn validate_window(window: &WebviewWindow) -> Result<(), CommandError
     }
 }
 
-pub(crate) fn set_passthrough(
+pub(crate) fn apply_passthrough_locked(
     window: &WebviewWindow,
     state: &AppState,
     enabled: bool,
 ) -> Result<(), CommandError> {
-    if enabled && !state.passthrough_hotkey_ready() {
-        return Err(CommandError::passthrough_hotkey_unavailable());
-    }
     window.set_ignore_cursor_events(enabled).map_err(|error| {
         log::error!("set main DPS cursor passthrough failed: {error}");
         CommandError::window_operation_failed()
     })?;
-    state.set_passthrough(enabled);
     reassert_opacity(window, state, "passthrough change");
     Ok(())
-}
-
-pub(crate) fn toggle_passthrough(
-    window: &WebviewWindow,
-    state: &AppState,
-) -> Result<(), CommandError> {
-    set_passthrough(window, state, !state.passthrough())
 }
 
 pub(crate) fn set_opacity(window: &WebviewWindow, opacity: f32) -> Result<(), CommandError> {
@@ -120,7 +112,18 @@ pub(crate) fn show_main_dps_when_ready(
     Ok(())
 }
 
-pub(crate) fn initialize(window: &WebviewWindow, app: AppHandle, state: AppState) {
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct MainDpsGeometry {
+    size: Option<[f32; 2]>,
+    position: Option<[f32; 2]>,
+}
+
+pub(crate) fn initialize(
+    window: &WebviewWindow,
+    app: AppHandle,
+    state: AppState,
+    persistence: &WindowPersistenceRuntime,
+) -> Result<(), String> {
     let webview = window.as_ref().clone();
     if let Err(error) = webview.set_auto_resize(true) {
         log::warn!("enable native main DPS WebView auto-resize failed: {error}");
@@ -129,29 +132,57 @@ pub(crate) fn initialize(window: &WebviewWindow, app: AppHandle, state: AppState
         log::warn!("restore main DPS geometry failed: {error}");
     }
     reassert_opacity(window, &state, "startup restore");
+
+    let persistence_state = state.clone();
+    let sender = persistence.spawn_debounced(
+        "tauri-main-dps-geometry-save",
+        GEOMETRY_SAVE_DEBOUNCE,
+        move |geometry: MainDpsGeometry| {
+            if let Err(error) =
+                persistence_state.set_main_window_geometry(geometry.size, geometry.position)
+            {
+                log::error!("persist main DPS geometry failed: {error}");
+            }
+        },
+    )?;
+
     let event_window = window.clone();
     window.on_window_event(move |event| {
         if native_window_event_may_reset_opacity(event) {
             reassert_opacity(&event_window, &state, "native window event");
         }
-        if matches!(event, WindowEvent::CloseRequested { .. }) {
-            persist_geometry(&event_window, &state);
-            for label in [
-                HUD_WINDOW_LABEL,
-                CONSOLE_WINDOW_LABEL,
-                ABYSS_VALUES_WINDOW_LABEL,
-                CHARACTER_DETAILS_WINDOW_LABEL,
-                TEAM_DETAILS_WINDOW_LABEL,
-                ISLAND_WINDOW_LABEL,
-            ] {
-                if let Some(owned) = app.get_webview_window(label)
-                    && let Err(error) = owned.destroy()
-                {
-                    log::error!("destroy main DPS owned window {label} failed: {error}");
+        match event {
+            WindowEvent::Moved(_)
+            | WindowEvent::Resized(_)
+            | WindowEvent::ScaleFactorChanged { .. } => {
+                if let Some(geometry) = current_geometry(&event_window) {
+                    let _ = sender.send(DebouncedEvent::Changed(geometry));
                 }
             }
+            WindowEvent::CloseRequested { .. } => {
+                persist_geometry(&event_window, &state);
+                for label in [
+                    HUD_WINDOW_LABEL,
+                    CONSOLE_WINDOW_LABEL,
+                    ABYSS_VALUES_WINDOW_LABEL,
+                    CHARACTER_DETAILS_WINDOW_LABEL,
+                    TEAM_DETAILS_WINDOW_LABEL,
+                    ISLAND_WINDOW_LABEL,
+                ] {
+                    if let Some(owned) = app.get_webview_window(label)
+                        && let Err(error) = owned.destroy()
+                    {
+                        log::error!("destroy main DPS owned window {label} failed: {error}");
+                    }
+                }
+            }
+            WindowEvent::Destroyed => {
+                let _ = sender.send(DebouncedEvent::Shutdown);
+            }
+            _ => {}
         }
     });
+    Ok(())
 }
 
 fn restore_geometry(window: &WebviewWindow, state: &AppState) -> Result<(), String> {
@@ -197,11 +228,11 @@ fn migrate_legacy_default_size(size: [f32; 2]) -> [f32; 2] {
     }
 }
 
-fn persist_geometry(window: &WebviewWindow, state: &AppState) {
+fn current_geometry(window: &WebviewWindow) -> Option<MainDpsGeometry> {
     let minimized = window.is_minimized().unwrap_or(false);
     let maximized = window.is_maximized().unwrap_or(false);
     if !should_persist_geometry(minimized, maximized) {
-        return;
+        return None;
     }
     let scale = window.scale_factor().unwrap_or(1.0).max(f64::EPSILON);
     let size = window.inner_size().ok().map(|value| {
@@ -220,7 +251,14 @@ fn persist_geometry(window: &WebviewWindow, state: &AppState) {
             ]
         })
         .and_then(|position| restorable_main_window_position(Some(position)));
-    if let Err(error) = state.set_main_window_geometry(size, position) {
+    (size.is_some() || position.is_some()).then_some(MainDpsGeometry { size, position })
+}
+
+fn persist_geometry(window: &WebviewWindow, state: &AppState) {
+    let Some(geometry) = current_geometry(window) else {
+        return;
+    };
+    if let Err(error) = state.set_main_window_geometry(geometry.size, geometry.position) {
         log::error!("persist main DPS geometry failed: {error}");
     }
 }

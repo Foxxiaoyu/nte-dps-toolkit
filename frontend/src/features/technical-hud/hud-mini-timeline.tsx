@@ -210,16 +210,24 @@ function drawTimeline(
   context.lineCap = "round";
   context.lineJoin = "round";
 
+  const styles = getComputedStyle(canvas);
+  const baseline =
+    styles.getPropertyValue("--hud-timeline-baseline").trim() ||
+    styles.getPropertyValue("--border").trim();
+  const halo =
+    styles.getPropertyValue("--hud-timeline-halo").trim() ||
+    styles.getPropertyValue("--background").trim();
+
   context.beginPath();
   context.moveTo(0, model.baselineY);
   context.lineTo(model.width, model.baselineY);
-  context.strokeStyle = "rgb(255 255 255 / 22%)";
+  context.strokeStyle = baseline;
   context.lineWidth = 1;
   context.stroke();
 
   if (model.points.length > 0) {
-    strokeTimeline(context, model, "rgb(0 0 0 / 78%)", 3.5);
-    const accent = getComputedStyle(canvas).color;
+    strokeTimeline(context, model, halo, 3.5);
+    const accent = styles.color;
     strokeTimeline(context, model, accent, 1.5);
   }
 

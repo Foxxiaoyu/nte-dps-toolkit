@@ -1,6 +1,7 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 const MAX_REMOTE_JSON_NODES: usize = 500_000;
@@ -11,6 +12,56 @@ const MAX_REMOTE_SUMMARY_ROWS: usize = 10_000;
 const MAX_REMOTE_SEASON_NAMES: usize = 32;
 const MAX_REMOTE_DATASET_MONSTERS: usize = 20_000;
 
+#[derive(
+    Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize,
+)]
+#[cfg_attr(feature = "tauri_frontend", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum AbyssRoute {
+    #[default]
+    First,
+    Middle,
+    Second,
+}
+
+impl AbyssRoute {
+    fn pack_key_segment(self) -> &'static str {
+        match self {
+            Self::First => "0",
+            Self::Middle => "middle",
+            Self::Second => "1",
+        }
+    }
+}
+
+#[derive(
+    Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize,
+)]
+#[cfg_attr(feature = "tauri_frontend", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "snake_case")]
+pub enum AbyssTimerMode {
+    #[default]
+    Shared,
+    Independent,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AbyssBuff {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct AbyssRouteMeta {
+    pub route: AbyssRoute,
+    pub name: Option<String>,
+    pub max_seconds: Option<f64>,
+    pub star_thresholds: Vec<AbyssStarThreshold>,
+    pub recommended_elements: Vec<String>,
+    pub buff: Option<AbyssBuff>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct AbyssMonsterDataset {
     pub seasons: Vec<AbyssSeason>,
@@ -20,6 +71,7 @@ pub struct AbyssMonsterDataset {
 pub struct AbyssSeason {
     pub season: u32,
     pub name: Option<String>,
+    pub buff: Option<AbyssBuff>,
     pub floors: Vec<AbyssFloor>,
 }
 
@@ -31,8 +83,10 @@ pub struct AbyssFloor {
     pub name: Option<String>,
     pub monsters: Vec<AbyssMonsterEntry>,
     pub max_seconds: Option<f64>,
+    pub timer_mode: AbyssTimerMode,
     pub star_thresholds: Vec<AbyssStarThreshold>,
     pub recommended_elements: AbyssRecommendedElements,
+    pub routes: Vec<AbyssRouteMeta>,
 }
 
 /// A clear-time cutoff sourced from `AbyssCloneLevelDataTable`'s
@@ -46,7 +100,18 @@ pub struct AbyssStarThreshold {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct AbyssRecommendedElements {
     pub first_half: Vec<String>,
+    pub middle: Vec<String>,
     pub second_half: Vec<String>,
+}
+
+impl AbyssRecommendedElements {
+    fn for_route(&self, route: AbyssRoute) -> Vec<String> {
+        match route {
+            AbyssRoute::First => self.first_half.clone(),
+            AbyssRoute::Middle => self.middle.clone(),
+            AbyssRoute::Second => self.second_half.clone(),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -58,7 +123,7 @@ pub struct AbyssMonsterEntry {
     pub name: String,
     pub count: u32,
     pub level: Option<u32>,
-    pub half: Option<u32>,
+    pub route: Option<AbyssRoute>,
     pub wave: Option<u32>,
     pub is_boss: bool,
     pub stats: AbyssMonsterStats,
@@ -129,15 +194,15 @@ impl AbyssFloor {
     }
 }
 
-/// Per-floor metadata that is repeated across every wave/route row of a
-/// summary floor (level name, clear-time budget, star thresholds, recommended
-/// element types) and only needs to be captured once per (season, floor).
+/// Per-floor metadata captured across wave/route rows of a summary floor.
 #[derive(Clone, Debug, Default)]
 struct FloorMeta {
     name: Option<String>,
     max_seconds: Option<f64>,
+    independent_route_timers: bool,
     star_thresholds: Vec<AbyssStarThreshold>,
     recommended_elements: AbyssRecommendedElements,
+    routes: BTreeMap<AbyssRoute, AbyssRouteMeta>,
 }
 
 fn build_dataset_from_summary(
@@ -148,6 +213,7 @@ fn build_dataset_from_summary(
 ) -> AbyssMonsterDataset {
     let mut floors = HashMap::<(u32, u32), Vec<AbyssMonsterEntry>>::new();
     let mut floor_meta = HashMap::<(u32, u32), FloorMeta>::new();
+    let mut season_buffs = HashMap::<u32, AbyssBuff>::new();
 
     for row in summary_rows {
         let Some(abyss_key) = string(row, "abyss") else {
@@ -159,10 +225,17 @@ fn build_dataset_from_summary(
         let Some(floor) = u32_value(row, "level_id") else {
             continue;
         };
-        floor_meta
+        if let Some(buff) = parse_abyss_buff(row.get("season_buff")) {
+            season_buffs.entry(season).or_insert(buff);
+        }
+        let meta = floor_meta
             .entry((season, floor))
             .or_insert_with(|| floor_meta_from_row(row));
-        let half = string(row, "route").and_then(parse_abyss_route_half);
+        update_floor_meta(meta, row);
+        let route = string(row, "route").and_then(parse_abyss_route);
+        if let Some(route_kind) = route {
+            update_route_meta(meta, route_kind, row);
+        }
         let wave = u32_value(row, "wave");
         let monster_pool_id = string(row, "monster_pool_id").map(str::to_owned);
         let Some(monsters) = row.get("monsters").and_then(Value::as_array) else {
@@ -192,7 +265,7 @@ fn build_dataset_from_summary(
             let pack_id = match &monster_pool_id {
                 Some(pool) => format!(
                     "{pool}:{}:{}:{attribute_id}:{index}",
-                    half.map_or_else(|| "-".to_owned(), |value| value.to_string()),
+                    route.map_or("-", AbyssRoute::pack_key_segment),
                     wave.map_or_else(|| "-".to_owned(), |value| value.to_string())
                 ),
                 None => attribute_id.to_owned(),
@@ -208,7 +281,7 @@ fn build_dataset_from_summary(
                     name,
                     count,
                     level: u32_value(monster, "level"),
-                    half,
+                    route,
                     wave,
                     is_boss: bool_value(monster, "is_boss"),
                     stats,
@@ -216,7 +289,7 @@ fn build_dataset_from_summary(
         }
     }
 
-    build_dataset(floors, floor_meta, season_names)
+    build_dataset(floors, floor_meta, season_names, &season_buffs)
 }
 
 fn floor_meta_from_row(row: &Value) -> FloorMeta {
@@ -224,8 +297,102 @@ fn floor_meta_from_row(row: &Value) -> FloorMeta {
         .filter(|value| !value.trim().is_empty())
         .map(str::to_owned);
     let max_seconds = f64_value(row, "max_seconds");
-    let star_thresholds = row
-        .get("star_thresholds")
+    let independent_route_timers = bool_value(row, "independent_route_timers");
+    let star_thresholds = parse_star_thresholds(row);
+    let recommended_elements = parse_recommended_elements(row);
+    FloorMeta {
+        name,
+        max_seconds,
+        independent_route_timers,
+        star_thresholds,
+        recommended_elements,
+        routes: BTreeMap::new(),
+    }
+}
+
+fn update_floor_meta(meta: &mut FloorMeta, row: &Value) {
+    if meta.name.is_none() {
+        meta.name = string(row, "level_name")
+            .filter(|value| !value.trim().is_empty())
+            .map(str::to_owned);
+    }
+    if meta.max_seconds.is_none() {
+        meta.max_seconds = f64_value(row, "max_seconds");
+    }
+    if bool_value(row, "independent_route_timers") {
+        meta.independent_route_timers = true;
+    }
+    if meta.star_thresholds.is_empty() {
+        let thresholds = parse_star_thresholds(row);
+        if !thresholds.is_empty() {
+            meta.star_thresholds = thresholds;
+        }
+    }
+    let recommended_elements = parse_recommended_elements(row);
+    if meta.recommended_elements.first_half.is_empty()
+        && !recommended_elements.first_half.is_empty()
+    {
+        meta.recommended_elements.first_half = recommended_elements.first_half;
+    }
+    if meta.recommended_elements.middle.is_empty() && !recommended_elements.middle.is_empty() {
+        meta.recommended_elements.middle = recommended_elements.middle;
+    }
+    if meta.recommended_elements.second_half.is_empty()
+        && !recommended_elements.second_half.is_empty()
+    {
+        meta.recommended_elements.second_half = recommended_elements.second_half;
+    }
+}
+
+fn update_route_meta(meta: &mut FloorMeta, route: AbyssRoute, row: &Value) {
+    let recommended_elements = parse_recommended_elements(row);
+    let route_elements = {
+        let from_row = recommended_elements.for_route(route);
+        if from_row.is_empty() {
+            meta.recommended_elements.for_route(route)
+        } else {
+            from_row
+        }
+    };
+    let row_max_seconds = f64_value(row, "max_seconds");
+    let row_star_thresholds = parse_star_thresholds(row);
+    let entry = meta.routes.entry(route).or_insert_with(|| AbyssRouteMeta {
+        route,
+        name: None,
+        max_seconds: row_max_seconds.or(meta.max_seconds),
+        star_thresholds: if row_star_thresholds.is_empty() {
+            meta.star_thresholds.clone()
+        } else {
+            row_star_thresholds.clone()
+        },
+        recommended_elements: route_elements.clone(),
+        buff: None,
+    });
+    if entry.name.is_none() {
+        entry.name = string(row, "route_name")
+            .filter(|value| !value.trim().is_empty())
+            .map(str::to_owned);
+    }
+    if entry.max_seconds.is_none() {
+        entry.max_seconds = row_max_seconds.or(meta.max_seconds);
+    }
+    if entry.star_thresholds.is_empty() {
+        if !row_star_thresholds.is_empty() {
+            entry.star_thresholds = row_star_thresholds;
+        } else if !meta.star_thresholds.is_empty() {
+            entry.star_thresholds = meta.star_thresholds.clone();
+        }
+    }
+    if entry.buff.is_none() {
+        entry.buff = parse_abyss_buff(row.get("route_buff"));
+    }
+    if entry.recommended_elements.is_empty() && !route_elements.is_empty() {
+        entry.recommended_elements = route_elements;
+    }
+}
+
+fn parse_star_thresholds(row: &Value) -> Vec<AbyssStarThreshold> {
+    row.get("star_thresholds")
         .and_then(Value::as_array)
         .map(|entries| {
             entries
@@ -238,26 +405,55 @@ fn floor_meta_from_row(row: &Value) -> FloorMeta {
                 })
                 .collect()
         })
-        .unwrap_or_default();
-    let recommended_elements = row
-        .get("recommended_elements")
+        .unwrap_or_default()
+}
+
+fn parse_recommended_elements(row: &Value) -> AbyssRecommendedElements {
+    row.get("recommended_elements")
         .map(|value| AbyssRecommendedElements {
             first_half: string_array(value, "first_half"),
+            middle: string_array(value, "middle"),
             second_half: string_array(value, "second_half"),
         })
-        .unwrap_or_default();
-    FloorMeta {
-        name,
-        max_seconds,
-        star_thresholds,
-        recommended_elements,
+        .unwrap_or_default()
+}
+
+fn parse_abyss_buff(value: Option<&Value>) -> Option<AbyssBuff> {
+    let object = value?.as_object()?;
+    let id = object
+        .get("id")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim();
+    let name = object
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim();
+    let description = object
+        .get("description")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim();
+    if name.is_empty() && description.is_empty() {
+        return None;
     }
+    Some(AbyssBuff {
+        id: id.to_owned(),
+        name: if name.is_empty() {
+            id.to_owned()
+        } else {
+            name.to_owned()
+        },
+        description: description.to_owned(),
+    })
 }
 
 fn build_dataset(
     floors: HashMap<(u32, u32), Vec<AbyssMonsterEntry>>,
     floor_meta: HashMap<(u32, u32), FloorMeta>,
     season_names: &HashMap<u32, String>,
+    season_buffs: &HashMap<u32, AbyssBuff>,
 ) -> AbyssMonsterDataset {
     let mut grouped = HashMap::<u32, Vec<AbyssFloor>>::new();
     for ((season, floor), mut monsters) in floors {
@@ -265,21 +461,27 @@ fn build_dataset(
             continue;
         }
         monsters.sort_by(|left, right| {
-            left.half
-                .cmp(&right.half)
+            left.route
+                .cmp(&right.route)
                 .then_with(|| left.wave.cmp(&right.wave))
                 .then_with(|| left.monster_pool_id.cmp(&right.monster_pool_id))
                 .then_with(|| left.name.cmp(&right.name))
                 .then_with(|| left.pack_id.cmp(&right.pack_id))
         });
-        let season_name = season_names
-            .get(&season)
-            .cloned()
-            .or_else(|| (season == 0).then(|| "通用配置".to_owned()));
+        let season_name = season_names.get(&season).cloned();
         let meta = floor_meta
             .get(&(season, floor))
             .cloned()
             .unwrap_or_default();
+        let routes: Vec<AbyssRouteMeta> = meta.routes.into_values().collect();
+        let timer_mode = if meta.independent_route_timers
+            || routes.len() >= 3
+            || routes.iter().any(|item| item.route == AbyssRoute::Middle)
+        {
+            AbyssTimerMode::Independent
+        } else {
+            AbyssTimerMode::Shared
+        };
         grouped.entry(season).or_default().push(AbyssFloor {
             season,
             season_name,
@@ -287,8 +489,10 @@ fn build_dataset(
             name: meta.name,
             monsters,
             max_seconds: meta.max_seconds,
+            timer_mode,
             star_thresholds: meta.star_thresholds,
             recommended_elements: meta.recommended_elements,
+            routes,
         });
     }
 
@@ -298,10 +502,8 @@ fn build_dataset(
             floors.sort_by_key(|floor| floor.floor);
             AbyssSeason {
                 season,
-                name: season_names
-                    .get(&season)
-                    .cloned()
-                    .or_else(|| (season == 0).then(|| "通用配置".to_owned())),
+                name: season_names.get(&season).cloned(),
+                buff: season_buffs.get(&season).cloned(),
                 floors,
             }
         })
@@ -552,11 +754,13 @@ fn parse_abyss_group(value: &str) -> Option<u32> {
     })
 }
 
-fn parse_abyss_route_half(value: &str) -> Option<u32> {
+fn parse_abyss_route(value: &str) -> Option<AbyssRoute> {
     if value.ends_with("FirstHalf") {
-        Some(0)
+        Some(AbyssRoute::First)
+    } else if value.ends_with("Middle") {
+        Some(AbyssRoute::Middle)
     } else if value.ends_with("SecondHalf") {
-        Some(1)
+        Some(AbyssRoute::Second)
     } else {
         None
     }
@@ -660,9 +864,9 @@ fn number(row: &Value, key: &str) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::{
-        build_dataset_from_summary, build_static_index, lookup_static_monster,
-        parse_abyss_attribute_monster_id, parse_abyss_group, parse_abyss_route_half,
-        parse_abyss_season_names,
+        AbyssBuff, AbyssRoute, build_dataset_from_summary, build_static_index,
+        lookup_static_monster, parse_abyss_attribute_monster_id, parse_abyss_group,
+        parse_abyss_route, parse_abyss_season_names,
     };
     use serde_json::json;
     use std::collections::HashMap;
@@ -729,12 +933,16 @@ mod tests {
         assert_eq!(parse_abyss_group("Abyss_Common"), Some(0));
         assert_eq!(parse_abyss_group("Abyss_4"), Some(4));
         assert_eq!(
-            parse_abyss_route_half("EAbyssFightStage::FirstHalf"),
-            Some(0)
+            parse_abyss_route("EAbyssFightStage::FirstHalf"),
+            Some(AbyssRoute::First)
         );
         assert_eq!(
-            parse_abyss_route_half("EAbyssFightStage::SecondHalf"),
-            Some(1)
+            parse_abyss_route("EAbyssCloneCharacterPosition::Middle"),
+            Some(AbyssRoute::Middle)
+        );
+        assert_eq!(
+            parse_abyss_route("EAbyssFightStage::SecondHalf"),
+            Some(AbyssRoute::Second)
         );
         assert_eq!(
             parse_abyss_attribute_monster_id("Abyss_Common_2_mon_35_Blue_BP").as_deref(),
@@ -806,12 +1014,13 @@ mod tests {
             .expect("summary monster should exist");
         assert_eq!(monster.count, 2);
         assert_eq!(monster.level, Some(46));
-        assert_eq!(monster.half, Some(0));
+        assert_eq!(monster.route, Some(AbyssRoute::First));
         assert_eq!(monster.wave, Some(1));
         assert_eq!(monster.monster_id, "mon_35_Blue_BP");
         assert_eq!(monster.stats.hp_max_base, 1000.0);
 
         assert_eq!(floor.max_seconds, Some(600.0));
+        assert_eq!(floor.timer_mode, super::AbyssTimerMode::Shared);
         assert_eq!(
             floor.star_thresholds,
             vec![
@@ -833,8 +1042,253 @@ mod tests {
             floor.recommended_elements,
             super::AbyssRecommendedElements {
                 first_half: vec!["光".to_owned(), "咒".to_owned()],
+                middle: Vec::new(),
                 second_half: Vec::new(),
             }
+        );
+        assert_eq!(floor.routes.len(), 1);
+        assert_eq!(floor.routes[0].route, AbyssRoute::First);
+        assert_eq!(floor.routes[0].max_seconds, Some(600.0));
+        assert_eq!(
+            floor.routes[0].recommended_elements,
+            vec!["光".to_owned(), "咒".to_owned()]
+        );
+    }
+
+    #[test]
+    fn builds_three_stage_floor_with_middle_route_and_buffs() {
+        let summary_rows = vec![
+            json!({
+                "abyss": "Abyss_17",
+                "level_id": 12,
+                "level_name": "终点站",
+                "route": "EAbyssCloneCharacterPosition::SecondHalf",
+                "route_name": "终点站 下行线",
+                "wave": 1,
+                "monster_pool_id": "Abyss_17_12_2_1",
+                "max_seconds": 300.0,
+                "star_thresholds": [
+                    {"stars": 1, "seconds": 300.0},
+                    {"stars": 2, "seconds": 210.0},
+                    {"stars": 3, "seconds": 150.0}
+                ],
+                "recommended_elements": {
+                    "first_half": ["咒", "暗"],
+                    "middle": ["咒", "魂"],
+                    "second_half": ["暗", "魂"]
+                },
+                "season_buff": {
+                    "id": "abyss_17_buff_01",
+                    "name": "万籁终焉",
+                    "description": "极轨终结伤害提高30%。"
+                },
+                "route_buff": {
+                    "id": "abyss_17_buff_01",
+                    "name": "万籁终焉",
+                    "description": "极轨终结伤害提高30%。"
+                },
+                "monsters": [{
+                    "attribute_id": "Abyss_17_12_2_1_boss_33_BP",
+                    "name": "囿巢鸟",
+                    "count": 1,
+                    "level": 90,
+                    "is_boss": true
+                }]
+            }),
+            json!({
+                "abyss": "Abyss_17",
+                "level_id": 12,
+                "level_name": "终点站",
+                "route": "EAbyssCloneCharacterPosition::Middle",
+                "route_name": "终点站 中行线",
+                "wave": 1,
+                "monster_pool_id": "Abyss_17_12_1_1",
+                "max_seconds": 300.0,
+                "star_thresholds": [
+                    {"stars": 1, "seconds": 300.0},
+                    {"stars": 2, "seconds": 210.0},
+                    {"stars": 3, "seconds": 150.0}
+                ],
+                "recommended_elements": {
+                    "first_half": ["咒", "暗"],
+                    "middle": ["咒", "魂"],
+                    "second_half": ["暗", "魂"]
+                },
+                "route_buff": {
+                    "id": "abyss_15_buff_01",
+                    "name": "众生回唱",
+                    "description": "召唤物伤害提高15%。"
+                },
+                "monsters": [{
+                    "attribute_id": "Abyss_17_12_1_1_mon_051_BP",
+                    "name": "桀桀熊",
+                    "count": 1,
+                    "level": 90,
+                    "is_boss": true
+                }]
+            }),
+            json!({
+                "abyss": "Abyss_17",
+                "level_id": 12,
+                "level_name": "终点站",
+                "route": "EAbyssCloneCharacterPosition::FirstHalf",
+                "route_name": "终点站 上行线",
+                "wave": 1,
+                "monster_pool_id": "Abyss_17_12_0_1",
+                "max_seconds": 300.0,
+                "star_thresholds": [
+                    {"stars": 1, "seconds": 300.0},
+                    {"stars": 2, "seconds": 210.0},
+                    {"stars": 3, "seconds": 150.0}
+                ],
+                "recommended_elements": {
+                    "first_half": ["咒", "暗"],
+                    "middle": ["咒", "魂"],
+                    "second_half": ["暗", "魂"]
+                },
+                "route_buff": {
+                    "id": "abyss_13_buff_01",
+                    "name": "万象交辉",
+                    "description": "全队无视敌人25%全属性异能抗性。"
+                },
+                "monsters": [{
+                    "attribute_id": "Abyss_17_12_0_1_mon_012_2_BP",
+                    "name": "波普",
+                    "count": 1,
+                    "level": 90,
+                    "is_boss": true
+                }]
+            }),
+        ];
+        let pack_rows = HashMap::from([
+            (
+                "Abyss_17_12_0_1_mon_012_2_BP".to_owned(),
+                json!({"HPMaxBase": 2_730_933.0}),
+            ),
+            (
+                "Abyss_17_12_1_1_mon_051_BP".to_owned(),
+                json!({"HPMaxBase": 3_823_304.0}),
+            ),
+            (
+                "Abyss_17_12_2_1_boss_33_BP".to_owned(),
+                json!({"HPMaxBase": 5_461_864.0}),
+            ),
+        ]);
+        let dataset = build_dataset_from_summary(
+            &summary_rows,
+            &pack_rows,
+            &HashMap::new(),
+            &HashMap::from([(17, "缄默环线".to_owned())]),
+        );
+
+        let season = dataset.season(17).expect("season 17");
+        assert_eq!(
+            season.buff,
+            Some(AbyssBuff {
+                id: "abyss_17_buff_01".to_owned(),
+                name: "万籁终焉".to_owned(),
+                description: "极轨终结伤害提高30%。".to_owned(),
+            })
+        );
+        let floor = dataset.floor(17, 12).expect("floor 12");
+        assert_eq!(floor.timer_mode, super::AbyssTimerMode::Independent);
+        assert_eq!(
+            floor
+                .routes
+                .iter()
+                .map(|route| route.route)
+                .collect::<Vec<_>>(),
+            vec![AbyssRoute::First, AbyssRoute::Middle, AbyssRoute::Second]
+        );
+        assert_eq!(
+            floor
+                .monsters
+                .iter()
+                .map(|monster| monster.name.as_str())
+                .collect::<Vec<_>>(),
+            vec!["波普", "桀桀熊", "囿巢鸟"]
+        );
+        assert_eq!(
+            floor.routes[1].buff.as_ref().map(|buff| buff.name.as_str()),
+            Some("众生回唱")
+        );
+        assert_eq!(floor.routes[1].recommended_elements, vec!["咒", "魂"]);
+        assert_eq!(floor.routes[2].max_seconds, Some(300.0));
+    }
+
+    #[test]
+    fn backfills_floor_and_route_metadata_from_subsequent_rows() {
+        let summary_rows = vec![
+            json!({
+                "abyss": "Abyss_18",
+                "level_id": 10,
+                "route": "EAbyssFightStage::FirstHalf",
+                "wave": 1,
+                "monster_pool_id": "Abyss_18_10_0_1",
+                "monsters": [{
+                    "attribute_id": "Abyss_18_10_0_1_mon_1_BP",
+                    "name": "先锋",
+                    "count": 1
+                }]
+            }),
+            json!({
+                "abyss": "Abyss_18",
+                "level_id": 10,
+                "level_name": "第十层",
+                "route": "EAbyssFightStage::FirstHalf",
+                "route_name": "上半",
+                "wave": 2,
+                "monster_pool_id": "Abyss_18_10_0_2",
+                "max_seconds": 420.0,
+                "star_thresholds": [
+                    {"stars": 1, "seconds": 420.0},
+                    {"stars": 3, "seconds": 180.0}
+                ],
+                "recommended_elements": {
+                    "first_half": ["光"]
+                },
+                "route_buff": {
+                    "id": "buff_18",
+                    "name": "余晖",
+                    "description": "攻击提高20%。"
+                },
+                "monsters": [{
+                    "attribute_id": "Abyss_18_10_0_2_boss_1_BP",
+                    "name": "首领",
+                    "count": 1,
+                    "is_boss": true
+                }]
+            }),
+        ];
+        let pack_rows = HashMap::from([
+            (
+                "Abyss_18_10_0_1_mon_1_BP".to_owned(),
+                json!({"HPMaxBase": 1_000.0}),
+            ),
+            (
+                "Abyss_18_10_0_2_boss_1_BP".to_owned(),
+                json!({"HPMaxBase": 5_000.0}),
+            ),
+        ]);
+        let dataset = build_dataset_from_summary(
+            &summary_rows,
+            &pack_rows,
+            &HashMap::new(),
+            &HashMap::from([(18, "测试期".to_owned())]),
+        );
+
+        let floor = dataset.floor(18, 10).expect("floor 10");
+        assert_eq!(floor.name.as_deref(), Some("第十层"));
+        assert_eq!(floor.max_seconds, Some(420.0));
+        assert_eq!(floor.star_thresholds.len(), 2);
+        assert_eq!(floor.routes.len(), 1);
+        assert_eq!(floor.routes[0].name.as_deref(), Some("上半"));
+        assert_eq!(floor.routes[0].max_seconds, Some(420.0));
+        assert_eq!(floor.routes[0].star_thresholds.len(), 2);
+        assert_eq!(floor.routes[0].recommended_elements, vec!["光"]);
+        assert_eq!(
+            floor.routes[0].buff.as_ref().map(|buff| buff.name.as_str()),
+            Some("余晖")
         );
     }
 

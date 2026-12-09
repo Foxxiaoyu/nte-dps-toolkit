@@ -22,10 +22,11 @@ export function OnboardingOverlay({
   onboarding: MainDpsSnapshot["onboarding"];
   pending: boolean;
   onStep(step: number): void;
-  onFinish(hudPreset: HudPreset): void;
+  onFinish(hudPreset: HudPreset | null): void;
 }) {
   const [hudPreset, setHudPreset] = useState<HudPreset>("standard");
   const finish = () => onFinish(hudPreset);
+  const skip = () => onFinish(null);
   const step = Math.min(3, onboarding.step);
   const titles = [
     "Welcome to NTE DPS TOOL",
@@ -80,11 +81,26 @@ export function OnboardingOverlay({
                       ])
                     : t("Capture devices are unavailable.")}
                 </p>
-                <p>
-                  {t(
-                    "Automatic adapter selection remains the recommended default; manual selection is available in Settings.",
-                  )}
-                </p>
+                {onboarding.captureDevicesAvailable ? (
+                  <p>
+                    {t(
+                      "Automatic adapter selection remains the recommended default; manual selection is available in Settings.",
+                    )}
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-warning">
+                      {t(
+                        "Confirm Npcap is fully installed, and try running as administrator",
+                      )}
+                    </p>
+                    <p>
+                      {t(
+                        "You can also switch to Plugin mode from the home page data source selector.",
+                      )}
+                    </p>
+                  </>
+                )}
               </div>
             ) : step === 2 ? (
               <div className="space-y-3">
@@ -99,7 +115,7 @@ export function OnboardingOverlay({
                 {!onboarding.passthroughHotkeyReady ? (
                   <p className="text-warning">
                     {t(
-                      "The recovery hotkey is not currently available; keep the Console open before enabling passthrough.",
+                      "The recovery hotkey is currently unavailable, so mouse passthrough is disabled until it recovers. Check for hotkey conflicts or try running as administrator.",
                     )}
                   </p>
                 ) : null}
@@ -110,8 +126,10 @@ export function OnboardingOverlay({
                   (preset) => (
                     <button
                       key={preset}
+                      type="button"
+                      aria-pressed={hudPreset === preset}
                       className={cn(
-                        "rounded-xl border p-3 text-left",
+                        "rounded-xl border p-3 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring",
                         hudPreset === preset && "border-primary bg-primary/10",
                       )}
                       onClick={() => setHudPreset(preset)}
@@ -141,7 +159,7 @@ export function OnboardingOverlay({
             )}
           </div>
           <div className="mt-6 flex items-center justify-between gap-2">
-            <Button variant="ghost" disabled={pending} onClick={finish}>
+            <Button variant="ghost" disabled={pending} onClick={skip}>
               {t("Skip")}
             </Button>
             <div className="flex gap-2">

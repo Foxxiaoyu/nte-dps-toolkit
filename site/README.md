@@ -19,5 +19,6 @@ pwsh -NoProfile -File scripts/build_site.ps1 -OutputDirectory target/site
 pwsh -NoProfile -File scripts/test_site_build.ps1
 ```
 
-该测试会在临时目录重建站点，逐个比较 13 个生成图片与 canonical source 的
-SHA-256，并确认仓库不再跟踪 `site/assets/img/` 副本。
+该测试会在临时目录重建站点，确认 `index.html`、`robots.txt`、`sitemap.xml` 与
+`assets/img/app-icon.png` 均已生成、`index.html` 中的本地资源引用有效，且
+`assets/img/` 下的输出资源数量与 `images/` 源文件加站点图标一致。

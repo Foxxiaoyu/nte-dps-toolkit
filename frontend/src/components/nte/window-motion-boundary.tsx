@@ -25,23 +25,39 @@ export function WindowMotionBoundary({ children }: { children: ReactNode }) {
   const { reduceMotion } = useSettingsPresentation();
   const [phase, setPhase] = useState<"enter" | "idle" | "exit">("enter");
   const transitioning = useRef(false);
+  const enterTimer = useRef<number | null>(null);
+
+  const clearEnterTimer = useCallback(() => {
+    if (enterTimer.current !== null) {
+      window.clearTimeout(enterTimer.current);
+      enterTimer.current = null;
+    }
+  }, []);
 
   const playEnter = useCallback(() => {
+    clearEnterTimer();
     setPhase("enter");
-    window.setTimeout(() => setPhase("idle"), MOTION_DURATION.slow);
-  }, []);
+    enterTimer.current = window.setTimeout(() => {
+      enterTimer.current = null;
+      setPhase("idle");
+    }, MOTION_DURATION.slow);
+  }, [clearEnterTimer]);
 
   useEffect(() => {
     playEnter();
     const currentWindowLabel = getCurrentWindow().label;
-    return cleanupAsyncRegistration(
+    const cleanup = cleanupAsyncRegistration(
       listen<string>(WINDOW_MOTION_ENTER_EVENT, (event) => {
         if (event.payload === currentWindowLabel) {
           playEnter();
         }
       }),
     );
-  }, [playEnter]);
+    return () => {
+      clearEnterTimer();
+      cleanup();
+    };
+  }, [clearEnterTimer, playEnter]);
 
   const transitionToWindow = useCallback(
     async (action: () => Promise<unknown>) => {

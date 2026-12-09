@@ -56,12 +56,17 @@ impl AppState {
             .map_err(ReplayImportError::into_core)?;
         if result.is_ok() {
             self.return_main_presentation_to_live();
+            self.bump_settings_revision();
         }
         result
     }
 
     pub(crate) fn request_capture_stop(&self) -> Result<(), CoreError> {
-        self.0.live_capture.request_stop()
+        let result = self.0.live_capture.request_stop();
+        if result.is_ok() {
+            self.bump_settings_revision();
+        }
+        result
     }
 
     pub(crate) fn stop_active_capture_and_wait(&self, timeout: Duration) -> Result<(), CoreError> {
@@ -168,21 +173,9 @@ impl AppState {
 
     pub(crate) fn undo_session_reset(&self, token: &str) -> Result<(), SessionUndoError> {
         self.0.session_undo.ensure_available()?;
-        if self
-            .is_capture_or_replay_active()
-            .map_err(|_| SessionUndoError::StateUnavailable)?
-        {
-            return Err(SessionUndoError::Busy);
-        }
-        if self
-            .session_has_data()
-            .map_err(|_| SessionUndoError::StateUnavailable)?
-        {
-            return Err(SessionUndoError::NewData);
-        }
         let entry = self.0.session_undo.entry_for_restore(token)?;
         self.restore_session_undo_entry(&entry, |state, source| {
-            self.0.live_capture.restore_session(state, source)
+            self.0.live_capture.restore_session_if_idle(state, source)
         })?;
         if !self.0.session_undo.consume_matching(token)? {
             return Err(SessionUndoError::RuntimeUnavailable);
@@ -193,13 +186,14 @@ impl AppState {
     pub(super) fn restore_session_undo_entry(
         &self,
         entry: &SessionUndoEntry,
-        restore: impl FnOnce(CombatState, CaptureQualitySource) -> Result<(), CoreError>,
+        restore: impl FnOnce(CombatState, CaptureQualitySource) -> Result<(), RestoreSessionError>,
     ) -> Result<(), SessionUndoError> {
         let restore_state = entry.state.clone();
-        if restore(restore_state, entry.quality_source).is_err() {
-            return Err(SessionUndoError::StateUnavailable);
-        }
-        Ok(())
+        restore(restore_state, entry.quality_source).map_err(|error| match error {
+            RestoreSessionError::Busy => SessionUndoError::Busy,
+            RestoreSessionError::NewData => SessionUndoError::NewData,
+            RestoreSessionError::StateUnavailable => SessionUndoError::StateUnavailable,
+        })
     }
 
     pub(crate) fn live_capture_resources(&self) -> LiveCaptureResources {

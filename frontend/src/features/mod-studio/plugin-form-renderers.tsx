@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useId, useMemo, useState } from "react";
 import {
   JsonForms,
   JsonFormsDispatch,
@@ -14,6 +14,7 @@ import {
   rankWith,
   uiTypeIs,
   type ControlProps,
+  type JsonFormsCore,
   type JsonSchema,
   type Layout,
   type LayoutProps,
@@ -26,7 +27,309 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PluginForm } from "@/lib/tauri/generated/PluginForm";
-import { t } from "@/lib/i18n";
+import { t, tf } from "@/lib/i18n";
+
+type DeclarativeValidationError = NonNullable<JsonFormsCore["errors"]>[number];
+type JsonFormsAjv = NonNullable<JsonFormsCore["ajv"]>;
+
+function jsonValueEquals(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (
+    typeof left !== "object" ||
+    typeof right !== "object" ||
+    left === null ||
+    right === null
+  ) {
+    return false;
+  }
+  if (Array.isArray(left) !== Array.isArray(right)) return false;
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return (
+      left.length === right.length &&
+      left.every((item, index) => jsonValueEquals(item, right[index]))
+    );
+  }
+  const leftKeys = Object.keys(left as Record<string, unknown>);
+  const rightKeys = Object.keys(right as Record<string, unknown>);
+  return (
+    leftKeys.length === rightKeys.length &&
+    leftKeys.every(
+      (key) =>
+        Object.hasOwn(right, key) &&
+        jsonValueEquals(
+          (left as Record<string, unknown>)[key],
+          (right as Record<string, unknown>)[key],
+        ),
+    )
+  );
+}
+
+function matchesSchemaType(type: string, value: unknown): boolean {
+  switch (type) {
+    case "null":
+      return value === null;
+    case "boolean":
+      return typeof value === "boolean";
+    case "string":
+      return typeof value === "string";
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "integer":
+      return typeof value === "number" && Number.isInteger(value);
+    case "array":
+      return Array.isArray(value);
+    case "object":
+      return (
+        typeof value === "object" && value !== null && !Array.isArray(value)
+      );
+    default:
+      return true;
+  }
+}
+
+/**
+ * Pure-JS JSON Schema evaluator used for JsonForms rule conditions and field
+ * validation so AJV never invokes `new Function()` (CSP without `unsafe-eval`).
+ */
+function matchesJsonSchema(schema: unknown, value: unknown): boolean {
+  if (typeof schema === "boolean") return schema;
+  if (typeof schema !== "object" || schema === null) return true;
+  const node = schema as JsonSchema & {
+    const?: unknown;
+    exclusiveMinimum?: number;
+    exclusiveMaximum?: number;
+    not?: JsonSchema;
+  };
+  if (node.type !== undefined) {
+    const allowed = Array.isArray(node.type) ? node.type : [node.type];
+    if (!allowed.some((item) => matchesSchemaType(item, value))) return false;
+  }
+  if ("const" in node && !jsonValueEquals(value, node.const)) return false;
+  if (
+    Array.isArray(node.enum) &&
+    !node.enum.some((item) => jsonValueEquals(value, item))
+  ) {
+    return false;
+  }
+  if (typeof value === "number") {
+    if (node.minimum !== undefined && value < node.minimum) return false;
+    if (node.maximum !== undefined && value > node.maximum) return false;
+    if (
+      typeof node.exclusiveMinimum === "number" &&
+      value <= node.exclusiveMinimum
+    ) {
+      return false;
+    }
+    if (
+      typeof node.exclusiveMaximum === "number" &&
+      value >= node.exclusiveMaximum
+    ) {
+      return false;
+    }
+  }
+  if (typeof value === "string") {
+    if (node.minLength !== undefined && value.length < node.minLength) {
+      return false;
+    }
+    if (node.maxLength !== undefined && value.length > node.maxLength) {
+      return false;
+    }
+  }
+  if (Array.isArray(value)) {
+    if (node.minItems !== undefined && value.length < node.minItems) {
+      return false;
+    }
+    if (node.maxItems !== undefined && value.length > node.maxItems) {
+      return false;
+    }
+  }
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    const record = value as Record<string, unknown>;
+    if (
+      Array.isArray(node.required) &&
+      node.required.some((key) => record[key] === undefined)
+    ) {
+      return false;
+    }
+    if (node.properties) {
+      for (const [key, propSchema] of Object.entries(node.properties)) {
+        if (
+          record[key] !== undefined &&
+          !matchesJsonSchema(propSchema, record[key])
+        ) {
+          return false;
+        }
+      }
+    }
+  }
+  if (node.not !== undefined && matchesJsonSchema(node.not, value)) {
+    return false;
+  }
+  if (
+    Array.isArray(node.allOf) &&
+    !node.allOf.every((item) => matchesJsonSchema(item, value))
+  ) {
+    return false;
+  }
+  if (
+    Array.isArray(node.anyOf) &&
+    !node.anyOf.some((item) => matchesJsonSchema(item, value))
+  ) {
+    return false;
+  }
+  if (
+    Array.isArray(node.oneOf) &&
+    node.oneOf.filter((item) => matchesJsonSchema(item, value)).length !== 1
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function collectDeclarativeErrors(
+  schema: JsonSchema | undefined,
+  value: unknown,
+  instancePath: string,
+  errors: DeclarativeValidationError[],
+): void {
+  if (!schema || typeof schema !== "object") return;
+  const pushError = (
+    path: string,
+    keyword: string,
+    message: string,
+    parentSchema: JsonSchema = schema,
+  ) => {
+    errors.push({
+      instancePath: path,
+      schemaPath: `#/${keyword}`,
+      keyword,
+      params: {},
+      message,
+      parentSchema,
+    });
+  };
+  if (value === undefined || value === null) return;
+
+  if (schema.type === "integer") {
+    if (typeof value !== "number" || !Number.isInteger(value)) {
+      pushError(instancePath, "type", t("Must be an integer"));
+      return;
+    }
+  } else if (schema.type === "number") {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      pushError(instancePath, "type", t("Invalid value"));
+      return;
+    }
+  }
+
+  if (typeof value === "number") {
+    if (schema.minimum !== undefined && value < schema.minimum) {
+      pushError(
+        instancePath,
+        "minimum",
+        tf("Value must be at least {}", [String(schema.minimum)]),
+      );
+    }
+    if (schema.maximum !== undefined && value > schema.maximum) {
+      pushError(
+        instancePath,
+        "maximum",
+        tf("Value must be at most {}", [String(schema.maximum)]),
+      );
+    }
+  }
+
+  if (schema.type === "string" && typeof value === "string") {
+    if (schema.minLength !== undefined && value.length < schema.minLength) {
+      pushError(instancePath, "minLength", t("Required"));
+    }
+    if (schema.maxLength !== undefined && value.length > schema.maxLength) {
+      pushError(instancePath, "maxLength", t("Invalid value"));
+    }
+  }
+
+  if (
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    (schema.type === "object" || schema.properties || schema.required)
+  ) {
+    const record = value as Record<string, unknown>;
+    if (Array.isArray(schema.required)) {
+      for (const key of schema.required) {
+        const propValue = record[key];
+        const missing =
+          propValue === undefined || propValue === null || propValue === "";
+        if (missing) {
+          pushError(
+            `${instancePath}/${key}`,
+            "required",
+            t("Required"),
+            schema.properties?.[key] ?? schema,
+          );
+        }
+      }
+    }
+    if (schema.properties) {
+      for (const [key, propSchema] of Object.entries(schema.properties)) {
+        collectDeclarativeErrors(
+          propSchema,
+          record[key],
+          `${instancePath}/${key}`,
+          errors,
+        );
+      }
+    }
+  }
+
+  if (Array.isArray(value) && schema.items && !Array.isArray(schema.items)) {
+    const itemSchema = schema.items as JsonSchema;
+    for (let index = 0; index < value.length; index += 1) {
+      collectDeclarativeErrors(
+        itemSchema,
+        value[index],
+        `${instancePath}/${index}`,
+        errors,
+      );
+    }
+  }
+}
+
+function validatePluginFormData(
+  schema: JsonSchema,
+  data: unknown,
+): DeclarativeValidationError[] {
+  const errors: DeclarativeValidationError[] = [];
+  collectDeclarativeErrors(schema, data, "", errors);
+  return errors;
+}
+
+const CSP_SAFE_AJV: JsonFormsAjv = {
+  errors: null,
+  validate(schema: unknown, data: unknown): boolean {
+    return matchesJsonSchema(schema, data);
+  },
+  compile(schema: unknown) {
+    const validateFn = ((data: unknown) => {
+      const ok = matchesJsonSchema(schema, data);
+      validateFn.errors = ok
+        ? null
+        : [
+            {
+              instancePath: "",
+              schemaPath: "#",
+              keyword: "type",
+              params: {},
+              message: "Invalid value",
+            },
+          ];
+      return ok;
+    }) as ((data: unknown) => boolean) & {
+      errors: DeclarativeValidationError[] | null;
+    };
+    validateFn.errors = null;
+    return validateFn;
+  },
+} as unknown as JsonFormsAjv;
 
 const Actions = createContext<{
   form: PluginForm;
@@ -93,7 +396,9 @@ const ButtonRenderer = withJsonFormsLayoutProps(
     if (!visible || !action || (action.dev && !import.meta.env.DEV))
       return null;
     const invalid =
-      uischema.options?.validate && (jsonforms.core?.errors?.length ?? 0) > 0;
+      uischema.options?.validate &&
+      ((jsonforms.core?.errors?.length ?? 0) > 0 ||
+        (jsonforms.core?.additionalErrors?.length ?? 0) > 0);
     return (
       <Button
         variant={uischema.options?.primary ? "default" : "outline"}
@@ -121,6 +426,7 @@ const ControlRenderer = withJsonFormsControlProps((props: ControlProps) => {
   } = props;
   const { form, capturing, translate, invoke } = useActions();
   const jsonforms = useJsonForms();
+  const controlId = useId();
   if (!visible) return null;
   if (schema.type === "object")
     return (
@@ -192,6 +498,7 @@ const ControlRenderer = withJsonFormsControlProps((props: ControlProps) => {
     const selected = choices.findIndex((item) => item.value === data);
     input = (
       <NativeSelect
+        id={controlId}
         aria-label={translate(label)}
         aria-invalid={Boolean(errors) || undefined}
         disabled={!enabled}
@@ -216,6 +523,7 @@ const ControlRenderer = withJsonFormsControlProps((props: ControlProps) => {
   } else if (schema.type === "boolean") {
     input = (
       <Switch
+        id={controlId}
         aria-label={translate(label)}
         aria-invalid={Boolean(errors) || undefined}
         disabled={
@@ -243,10 +551,13 @@ const ControlRenderer = withJsonFormsControlProps((props: ControlProps) => {
   } else if (schema.type === "number" || schema.type === "integer") {
     input = (
       <NumericSchemaInput
+        id={controlId}
         label={translate(label)}
         invalid={Boolean(errors)}
         disabled={!enabled}
         integer={schema.type === "integer"}
+        min={schema.minimum}
+        max={schema.maximum}
         value={data}
         onCommit={(next) => handleChange(path, next)}
       />
@@ -254,6 +565,7 @@ const ControlRenderer = withJsonFormsControlProps((props: ControlProps) => {
   } else {
     input = (
       <Input
+        id={controlId}
         aria-label={translate(label)}
         aria-invalid={Boolean(errors) || undefined}
         disabled={!enabled}
@@ -265,6 +577,7 @@ const ControlRenderer = withJsonFormsControlProps((props: ControlProps) => {
   }
   return (
     <FormRow
+      htmlFor={controlId}
       inline={schema.type === "boolean"}
       label={translate(label)}
       description={
@@ -293,17 +606,23 @@ const renderers = [
 ];
 
 function NumericSchemaInput({
+  id,
   label,
   invalid,
   disabled,
   integer,
+  min,
+  max,
   value,
   onCommit,
 }: {
+  id: string;
   label: string;
   invalid: boolean;
   disabled: boolean;
   integer: boolean;
+  min?: number;
+  max?: number;
   value: unknown;
   onCommit: (next: number | undefined) => void;
 }) {
@@ -312,11 +631,14 @@ function NumericSchemaInput({
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <Input
+      id={id}
       aria-label={label}
       aria-invalid={invalid || undefined}
       disabled={disabled}
       type="number"
       step={integer ? 1 : "any"}
+      min={min}
+      max={max}
       value={draft ?? externalText}
       onChange={(event) => {
         const raw = event.target.value;
@@ -355,13 +677,21 @@ export function PluginFormRenderer({
   invoke: (id: string, data?: unknown) => void;
   onChange: (data: unknown) => void;
 }) {
+  const schema = form.schema as JsonSchema;
+  const additionalErrors = useMemo(
+    () => validatePluginFormData(schema, data),
+    [schema, data],
+  );
   return (
     <Actions.Provider value={{ form, capturing, translate, invoke }}>
       <JsonForms
-        schema={form.schema as JsonSchema}
+        schema={schema}
         uischema={form.uischema as UISchemaElement}
         data={data}
         renderers={renderers}
+        ajv={CSP_SAFE_AJV}
+        validationMode="NoValidation"
+        additionalErrors={additionalErrors}
         readonly={disabled}
         onChange={({ data }) => onChange(data)}
       />

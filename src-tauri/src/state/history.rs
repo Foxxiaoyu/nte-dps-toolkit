@@ -443,9 +443,9 @@ impl AppState {
     pub(crate) fn set_history_prediction_team(
         &self,
         team: TeamDps,
-        upper: bool,
+        route: nte_dps_tool::engine::abyss_data::AbyssRoute,
     ) -> Result<bool, TeamImportError> {
-        let outcome = self.0.team_import.replace_half(upper, team, || {
+        let outcome = self.0.team_import.replace_route(route, team, || {
             self.publish_settings_effects(SettingsMutationEffects::SETTINGS);
         })?;
         Ok(outcome.changed)

@@ -47,7 +47,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { t, tf } from "@/lib/i18n";
+import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import { useCharacterAvatar } from "@/hooks/use-character-avatar";
 import { characterAccent } from "@/lib/character-color";
 import {
@@ -86,11 +86,14 @@ const HUD_ROLE_COLORS = [
 ] as const;
 
 export function TechnicalHudPage() {
+  useFrontendLanguage();
   const presentation = useSettingsPresentation();
   const {
     state,
     actionNotice,
+    actionError,
     clearActionNotice,
+    clearActionError,
     refresh,
     reset,
     setPassthrough,
@@ -118,7 +121,18 @@ export function TechnicalHudPage() {
 
   return (
     <main className="relative h-screen overflow-hidden select-none">
-      {!presentation.islandNotifications &&
+      {actionError !== null && (
+        <div className="pointer-events-none absolute inset-x-1 top-1 z-50">
+          <ActionNotice
+            compact
+            status="error"
+            message={tf(actionError.messageKey, actionError.messageArguments)}
+            onDismiss={clearActionError}
+          />
+        </div>
+      )}
+      {actionError === null &&
+        !presentation.islandNotifications &&
         actionNotice !== null &&
         isTechnicalActionNoticeWorthy(actionNotice.action) && (
           <div className="pointer-events-none absolute inset-x-1 top-1 z-50">
@@ -1101,6 +1115,8 @@ function HudCharacterRow({
       : `${t("Character")} ${projectedName}`;
   const catalogAvatar = useCharacterAvatar(character.characterId);
   const avatar = character.previewLabelSuffix === null ? catalogAvatar : null;
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
+  const showAvatar = avatar !== null && failedAvatar !== avatar;
 
   return (
     <div
@@ -1114,13 +1130,13 @@ function HudCharacterRow({
           title={name}
         >
           <span aria-hidden="true">{name.slice(0, 1)}</span>
-          {avatar ? (
+          {showAvatar ? (
             <img
               className="absolute inset-0 size-full object-cover"
               src={avatar}
               alt=""
               draggable={false}
-              onError={(event) => event.currentTarget.remove()}
+              onError={() => setFailedAvatar(avatar)}
             />
           ) : null}
         </span>

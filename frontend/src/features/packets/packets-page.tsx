@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Radio,
   RefreshCw,
+  RotateCcw,
   Search,
   TriangleAlert,
 } from "lucide-react";
@@ -35,7 +36,10 @@ import { t, tf } from "@/lib/i18n";
 import type { LiveCapturePhase } from "@/lib/tauri/generated/LiveCapturePhase";
 import type { PacketSnapshot } from "@/lib/tauri/generated/PacketSnapshot";
 import type { PacketsSnapshot } from "@/lib/tauri/generated/PacketsSnapshot";
-import { type CommandError } from "@/lib/tauri/command-error";
+import {
+  formatCommandError,
+  type CommandError,
+} from "@/lib/tauri/command-error";
 import { cn } from "@/lib/utils";
 
 import {
@@ -152,7 +156,14 @@ export function PacketsPage() {
           <PacketsLoadError error={state.error} onRetry={retry} />
         ) : null}
         {contentKind === "empty" ? <PacketsEmpty /> : null}
-        {contentKind === "filtered-empty" ? <PacketsFilteredEmpty /> : null}
+        {contentKind === "filtered-empty" ? (
+          <PacketsFilteredEmpty
+            onClear={() => {
+              setQuery("");
+              setHitsOnly(false);
+            }}
+          />
+        ) : null}
         {contentKind === "list" ? (
           <div className="packet-list mx-auto w-full max-w-[1800px] divide-y">
             {filteredPackets.map((packet) => (
@@ -298,7 +309,7 @@ function PacketsLoadError({
       <Alert variant="destructive">
         <TriangleAlert className="size-4" aria-hidden="true" />
         <AlertTitle>{t("Packet data could not be loaded")}</AlertTitle>
-        <AlertDescription>{t(error.messageKey)}</AlertDescription>
+        <AlertDescription>{formatCommandError(error)}</AlertDescription>
         <AlertAction>
           <Button size="sm" variant="outline" onClick={onRetry}>
             <RefreshCw className="size-3.5" aria-hidden="true" />
@@ -326,7 +337,7 @@ function PacketsEmpty() {
   );
 }
 
-function PacketsFilteredEmpty() {
+function PacketsFilteredEmpty({ onClear }: { onClear: () => void }) {
   return (
     <Empty className="min-h-full border-0">
       <EmptyHeader>
@@ -338,6 +349,10 @@ function PacketsFilteredEmpty() {
           {t("Clear the search or show packets without hits.")}
         </EmptyDescription>
       </EmptyHeader>
+      <Button variant="outline" size="sm" onClick={onClear}>
+        <RotateCcw aria-hidden="true" />
+        {t("Clear Filters")}
+      </Button>
     </Empty>
   );
 }
@@ -353,7 +368,7 @@ function PacketsStreamError({
     <FloatingActionNotice
       status="error"
       message={t("Packet stream was interrupted")}
-      detail={t(error.messageKey)}
+      detail={formatCommandError(error)}
       onDismiss={onDismiss}
     />
   );

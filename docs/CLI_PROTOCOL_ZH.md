@@ -93,6 +93,7 @@ Core 领域错误使用 code `-32000`、message `Core error`，并提供稳定�
 - `SYSTEM_PROBE_FAILED`
 - `CAPTURE_ALREADY_RUNNING`
 - `CAPTURE_NOT_RUNNING`
+- `CAPTURE_STATE_UNAVAILABLE`
 - `INVENTORY_NOT_READY`
 - `MODS_PLUGIN_UNAVAILABLE`
 - `MODS_PLUGIN_BUSY`
@@ -241,7 +242,7 @@ Core 领域错误使用 code `-32000`、message `Core error`，并提供稳定�
 装备方法通过本机 `UETools-NTE` Toolkit 捕获与装备桥接管道调用（protocol v1，
 `equipment.execute.v1` / `inventory.snapshot.v1`）。Core 不负责注入或加载插件；
 与当前客户端匹配的 Toolkit 插件必须已经由 `HTGame.exe` 加载。GUI 用户可在关闭游戏后，
-从“控制台 → 插件”经过定时风险确认来安装或管理插件；stdio Core 本身始终
+从“控制台 → Mod 工坊”经过定时风险确认来安装或管理插件；stdio Core 本身始终
 不会修改游戏目录。角色与装备 UID 都使用背包
 快照返回的 `{"slot":1,"serial":2}` 结构；两个分量都必须非零，且都不能为
 `4294967295`（`u32::MAX`）。驱动块行列从 1 开始，且必须同时位于 `1..5`。
@@ -365,7 +366,7 @@ Core 只保留有界命中窗口。更早记录被裁剪后，`complete` 变为 
 }
 ```
 
-`scope` 可取 `all`、`upper`、`lower`。`bucket_seconds` 必填且必须是 0.2～10 的有限数值。响应复用 Core 权威时间线投影，包含角色、时间桶、桶内分角色 DPS、标记、时停区间和简化曲线段；时间线区间沿用战报中可空 `pause_type_mask` 的语义，同时携带契约版本 5、共享 battle generation，并在底层逐击数据已裁剪时返回 `complete:false`。
+`scope` 可取 `all`、`upper`、`lower`。`bucket_seconds` 必填且必须是 0.2～10 的有限数值。响应复用 Core 权威时间线投影，包含角色、时间桶、桶内分角色 DPS、标记、时停区间和简化曲线段；时间线区间沿用战报中可空 `pause_type_mask` 的语义，同时携带契约版本 6、共享 battle generation，并在底层逐击数据已裁剪时返回 `complete:false`。
 
 Core 会在分配时间线前检查响应预算，最多输出 10,000 个桶和总计 100,000 个桶内角色行。超过任一预算会返回 `BATTLE_TIMELINE_TOO_LARGE`；客户端可以增大 `bucket_seconds` 或只查询深渊某一半。
 

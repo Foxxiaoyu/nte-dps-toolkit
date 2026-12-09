@@ -28,6 +28,9 @@ pub(super) const PAGE_BYTES: usize = 262_144;
 pub const MAX_BLOB_BYTES: usize = 32 * 1024 * 1024;
 const REQUEST: usize = 40;
 const RESPONSE: usize = 584;
+const MUTEX_MODIFY_STATE: u32 = 0x0001;
+const MUTEX_LOCK_ACCESS: u32 = SYNCHRONIZATION_SYNCHRONIZE | MUTEX_MODIFY_STATE;
+const LOCK_WAIT_SLICE_MS: u128 = 50;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -121,24 +124,36 @@ impl Handle {
             Ok(Self(raw))
         }
     }
-    fn lock(&self, deadline: Instant) -> Result<MutexGuard<'_>, ToolkitError> {
-        let ms = deadline
-            .saturating_duration_since(Instant::now())
-            .as_millis()
-            .min(100) as u32;
-        // SAFETY: Owned live mutex handle; waits are bounded and never hold a Rust state lock.
-        match unsafe { WaitForSingleObject(self.0, ms) } {
-            WAIT_OBJECT_0 => Ok(MutexGuard(self)),
-            WAIT_ABANDONED => {
-                // SAFETY: `WAIT_ABANDONED` transfers ownership of the mutex to this thread,
-                // so releasing it immediately restores unlock state before returning the error.
-                unsafe {
-                    ReleaseMutex(self.0);
-                }
-                Err(ToolkitError::InvalidProtocol)
+    fn lock(
+        &self,
+        deadline: Instant,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<MutexGuard<'_>, ToolkitError> {
+        loop {
+            if cancelled() {
+                return Err(ToolkitError::Cancelled);
             }
-            WAIT_TIMEOUT => Err(ToolkitError::Busy),
-            _ => Err(ToolkitError::Unavailable),
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            let ms = remaining.as_millis().min(LOCK_WAIT_SLICE_MS) as u32;
+            // SAFETY: Owned live mutex handle; waits are bounded in short slices so
+            // cancellation is checked promptly while honoring the full caller deadline.
+            match unsafe { WaitForSingleObject(self.0, ms) } {
+                WAIT_OBJECT_0 => return Ok(MutexGuard(self)),
+                WAIT_ABANDONED => {
+                    // SAFETY: `WAIT_ABANDONED` transfers ownership of the mutex to this thread,
+                    // so releasing it immediately restores unlock state before returning the error.
+                    unsafe {
+                        ReleaseMutex(self.0);
+                    }
+                    return Err(ToolkitError::InvalidProtocol);
+                }
+                WAIT_TIMEOUT => {
+                    if Instant::now() >= deadline {
+                        return Err(ToolkitError::Busy);
+                    }
+                }
+                _ => return Err(ToolkitError::Unavailable),
+            }
         }
     }
 }
@@ -193,7 +208,7 @@ impl ToolkitClient {
         // returned handle/view is owned by RAII even on partial initialization.
         unsafe {
             let gate = Handle::new(OpenMutexW(
-                0x100001,
+                MUTEX_LOCK_ACCESS,
                 0,
                 wide(&format!("{prefix}.gate")).as_ptr(),
             ))?;
@@ -245,7 +260,7 @@ impl ToolkitClient {
             {
                 let _gate = result
                     .gate
-                    .lock(Instant::now() + Duration::from_millis(100))?;
+                    .lock(Instant::now() + Duration::from_millis(100), &|| false)?;
                 result.validate()?;
             }
             Ok(result)
@@ -336,7 +351,7 @@ impl ToolkitClient {
         }
         let id;
         {
-            let _gate = self.gate.lock(deadline)?;
+            let _gate = self.gate.lock(deadline, cancelled)?;
             self.validate()?;
             if !matches!(self.u32(32), 0 | 3) {
                 return Err(ToolkitError::Busy);
@@ -363,7 +378,7 @@ impl ToolkitClient {
                 return Err(ToolkitError::Cancelled);
             }
             {
-                let _gate = self.gate.lock(deadline)?;
+                let _gate = self.gate.lock(deadline, cancelled)?;
                 self.validate()?;
                 if self.u32(32) == 3 {
                     if self.u64(RESPONSE) != id {
@@ -439,7 +454,7 @@ impl ToolkitClient {
             return Err(ToolkitError::InvalidProtocol);
         }
         let deadline = Instant::now() + Duration::from_secs(5);
-        let _client = self.client.lock(deadline)?;
+        let _client = self.client.lock(deadline, cancelled)?;
         let first = self.exchange(
             command,
             argument,

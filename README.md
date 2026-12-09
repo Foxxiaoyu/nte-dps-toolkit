@@ -95,7 +95,7 @@ NTE DPS Toolkit 是面向 **Neverness to Everness（异环）** 的 Windows 桌�
 
 插件模式不使用 Npcap。连接失败时不会自动切回抓包；切换数据来源后需要重新开始采集。插件计时会扣除可用的权威暂停区间，时钟不可用时显示降级状态并使用现实时间；历史记录保留保存时的计时口径。
 
-代理模式提供卸载入口，需要先关闭游戏。卸载会核验部署文件归属，保留工具设置、已下载组件和无关文件；无法核验的文件不会直接删除。更多说明见[插件模式与部署](docs/PLUGIN_MODES.md)。
+代理模式提供卸载入口，需要先关闭游戏。卸载会核验部署文件归属，保留工具设置、已下载组件和无关文件；无法核验的文件不会直接删除。
 
 > 原生插件会加载到游戏进程，部分功能会与游戏交互，其技术与风险边界不同于被动抓包。请遵守游戏规则，自行判断是否使用；本项目不承诺任何模式绝对安全或不会受到游戏处罚。
 
@@ -174,7 +174,7 @@ pnpm --dir frontend tauri:build --no-bundle --ci
 cargo build --release --bin nte-updater --features desktop
 ```
 
-桌面程序输出到 `src-tauri/target/release/nte-dps-tool.exe`，更新助手输出到 `target/release/nte-updater.exe`。需要外置资源时，给 Tauri 构建命令追加 `--features external_resources`，并在程序旁保留 `res/`。
+桌面程序输出到 `target/release/nte-dps-tool.exe`，更新助手输出到 `target/release/nte-updater.exe`。需要外置资源时，给 Tauri 构建命令追加 `--features external_resources`，并在程序旁保留 `res/`。
 
 桌面技术栈为 **Tauri 2 + React + TypeScript**，共享解析和业务逻辑由 Rust 提供。开发入口见[前端说明](frontend/README.md)，贡献约定与按影响选择的验证命令见 [AGENTS.md](AGENTS.md)。
 
@@ -192,7 +192,7 @@ cargo build --release --bin nte-core --no-default-features --features cli
 
 ### 发布构建
 
-GitHub Actions 的 **Build** 工作流仅支持手动运行，不会因 push 或 Pull Request 自动触发。在仓库 **Actions → Build → Run workflow** 中选择分支；在 `master` 上执行会按工作流发布 Release，其他分支只生成构建产物。发布维护者需按[工作流配置](.github/workflows/build.yml)准备更新渠道变量及对应版本的[发布说明](docs/releases/)。
+GitHub Actions 的 **Build** 工作流会在 Pull Request 及向 `master` 推送时自动运行 `quality-checks` 质量门禁；发布构建（`windows-release`）需在仓库 **Actions → Build → Run workflow** 中手动触发并选择分支。在 `master` 上手动运行会按工作流发布 Release，其他分支只生成构建产物。发布维护者需按[工作流配置](.github/workflows/build.yml)准备更新渠道变量及对应版本的[发布说明](docs/releases/)。
 
 ## 贡献与许可
 

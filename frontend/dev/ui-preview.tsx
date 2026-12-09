@@ -4,6 +4,8 @@ import frontendPackage from "../package.json";
 // Development-only entry; excluded from production Vite inputs.
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { PacketsSnapshot } from "@/lib/tauri/generated/PacketsSnapshot";
+import type { PluginFormSnapshot } from "@/lib/tauri/generated/PluginFormSnapshot";
+import type { ReleaseResult } from "@/lib/tauri/generated/ReleaseResult";
 import type { SettingsSnapshot } from "@/lib/tauri/generated/SettingsSnapshot";
 import type { SkillsSnapshot } from "@/lib/tauri/generated/SkillsSnapshot";
 import type { TimelineSnapshot } from "@/lib/tauri/generated/TimelineSnapshot";
@@ -87,6 +89,145 @@ const previewSkills: SkillsSnapshot = {
   ),
 };
 let generation = BigInt(settings.generation);
+const previewPluginForms: Record<string, PluginFormSnapshot> = {
+  "NTE_PluginCombat.dll": {
+    owner: "1",
+    form: {
+      version: 1,
+      title: "Combat",
+      schema: {
+        type: "object",
+        properties: {
+          frameRateUnlock: { type: "boolean", title: "Unlock frame rate" },
+          quickUltimate: { type: "boolean", title: "Quick ultimate" },
+        },
+      },
+      uischema: {
+        type: "Group",
+        label: "Combat controls",
+        elements: [
+          {
+            type: "Control",
+            scope: "#/properties/frameRateUnlock",
+            options: { action: "frameRateUnlock" },
+          },
+          {
+            type: "Control",
+            scope: "#/properties/quickUltimate",
+            options: { action: "quickUltimate" },
+          },
+        ],
+      },
+      data: { frameRateUnlock: false, quickUltimate: false },
+      translations: {
+        "zh-CN": {
+          Combat: "战斗插件",
+          "Combat controls": "战斗控制",
+          "Unlock frame rate": "解锁帧率",
+          "Quick ultimate": "快速大招",
+        },
+      },
+      actions: [
+        {
+          id: "frameRateUnlock",
+          label: "Unlock frame rate",
+          confirmation: null,
+          requiresIdle: false,
+          dev: false,
+        },
+        {
+          id: "quickUltimate",
+          label: "Quick ultimate",
+          confirmation: null,
+          requiresIdle: false,
+          dev: false,
+        },
+      ],
+    },
+  },
+  "NTE_PluginUser.dll": {
+    owner: "2",
+    form: {
+      version: 1,
+      title: "User",
+      schema: {
+        type: "object",
+        properties: {
+          hideUid: { type: "boolean", title: "Hide UID" },
+        },
+      },
+      uischema: {
+        type: "Group",
+        label: "User controls",
+        elements: [
+          {
+            type: "Control",
+            scope: "#/properties/hideUid",
+            options: { action: "hideUid" },
+          },
+        ],
+      },
+      data: { hideUid: false },
+      translations: {
+        "zh-CN": {
+          User: "角色与背包插件",
+          "User controls": "显示控制",
+          "Hide UID": "隐藏 UID",
+        },
+      },
+      actions: [
+        {
+          id: "hideUid",
+          label: "Hide UID",
+          confirmation: null,
+          requiresIdle: false,
+          dev: false,
+        },
+      ],
+    },
+  },
+  "NTE_PluginTraining.dll": {
+    owner: "3",
+    form: {
+      version: 1,
+      title: "Training",
+      schema: {
+        type: "object",
+        properties: {
+          dummyWheel: { type: "boolean", title: "Tab wooden dummy wheel" },
+        },
+      },
+      uischema: {
+        type: "Group",
+        label: "Training controls",
+        elements: [
+          {
+            type: "Control",
+            scope: "#/properties/dummyWheel",
+            options: { action: "dummyWheel" },
+          },
+        ],
+      },
+      data: { dummyWheel: true },
+      translations: {
+        "zh-CN": {
+          Training: "训练插件",
+          "Training controls": "训练控制",
+          "Tab wooden dummy wheel": "Tab 木桩轮盘",
+        },
+      },
+      actions: [
+        {
+          id: "dummyWheel",
+          label: "Tab wooden dummy wheel",
+          confirmation: null,
+          requiresIdle: false,
+          dev: false,
+        },
+      ],
+    },
+  },
+};
 mockWindows("console");
 mockIPC(
   (command, args) => {
@@ -148,19 +289,63 @@ mockIPC(
           },
         ],
       };
+    if (command === "get_plugin_form" && params.get("plugin") === "connected") {
+      if (payload.expectedIdentity !== "123:456") {
+        throw {
+          code: "plugin_session_changed",
+          messageKey: "The plugin host session changed. Refresh and retry.",
+          messageArguments: [],
+        };
+      }
+      const entry = previewPluginForms[String(payload.file)];
+      if (!entry) {
+        throw {
+          code: "plugin_unsupported",
+          messageKey: "This plugin does not expose a control panel.",
+          messageArguments: [],
+        };
+      }
+      return structuredClone(entry);
+    }
     if (
-      command === "release_plugin_action" &&
-      payload.action === "hudStatus" &&
+      command === "invoke_plugin_form_action" &&
       params.get("plugin") === "connected"
     ) {
-      // Read-only synthetic HUD state; all native mutations still fail closed below.
-      const preview = JSON.stringify({ options: 31 });
+      const request =
+        typeof payload.request === "object" && payload.request !== null
+          ? (payload.request as Record<string, unknown>)
+          : {};
+      const entry = previewPluginForms[String(request.file)];
+      if (
+        !entry ||
+        request.expectedIdentity !== "123:456" ||
+        request.expectedOwner !== entry.owner
+      ) {
+        throw {
+          code: "plugin_session_changed",
+          messageKey: "The plugin host session changed. Refresh and retry.",
+          messageArguments: [],
+        };
+      }
+      const actionId = String(request.action ?? "");
+      if (!entry.form.actions.some((action) => action.id === actionId)) {
+        throw {
+          code: "plugin_unsupported",
+          messageKey: "The requested plugin action is not supported.",
+          messageArguments: [],
+        };
+      }
+      // Synthetic preview only: update local fixture data without native IPC.
+      if (typeof request.data === "object" && request.data !== null) {
+        entry.form.data = structuredClone(request.data);
+      }
+      const preview = JSON.stringify({ preview: true, action: actionId });
       return {
-        command: 118,
+        command: 0,
         preview,
         totalBytes: new TextEncoder().encode(preview).length,
         truncated: false,
-      };
+      } satisfies ReleaseResult;
     }
     if (command === "get_main_dps_detail_snapshot") return hitDetailsFixture;
     if (command === "get_main_dps_hit_snapshot") {
@@ -221,17 +406,18 @@ mockIPC(
         collectorActive: false,
         capabilities: connected
           ? [
-              1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 100, 101, 102, 103, 104, 105,
-              106, 107, 108, 109, 110, 113, 114, 115, 116, 117, 118, 119, 120,
-              121, 122, 123, 124, 125, 126, 400, 403, 410, 200, 300, 301, 302,
-              303, 304, 305,
+              1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 100, 101, 102, 103, 104,
+              105, 106, 107, 108, 109, 110, 113, 114, 115, 116, 117, 118, 119,
+              120, 121, 122, 123, 124, 125, 126, 400, 403, 410, 200, 300, 301,
+              302, 303, 304, 305,
             ]
           : [],
         componentsReady: connected,
         plugins: connected
-          ? ["Combat", "User", "Network", "Training"].map((name) => ({
+          ? ["Combat", "User", "Training"].map((name, index) => ({
               file: `NTE_Plugin${name}.dll`,
               state: "loaded",
+              serviceOwner: String(index + 1),
             }))
           : [],
         combat: connected

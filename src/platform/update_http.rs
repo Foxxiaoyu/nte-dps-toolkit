@@ -21,11 +21,13 @@ use windows_sys::Win32::Networking::WinHttp::{
     ERROR_WINHTTP_UNABLE_TO_DOWNLOAD_SCRIPT, ERROR_WINHTTP_UNHANDLED_SCRIPT_TYPE, URL_COMPONENTS,
     WINHTTP_ACCESS_TYPE, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
     WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_ADDREQ_FLAG_ADD, WINHTTP_ADDREQ_FLAG_REPLACE,
-    WINHTTP_FLAG_SECURE, WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2, WINHTTP_INTERNET_SCHEME_HTTPS,
-    WINHTTP_OPTION_SECURE_PROTOCOLS, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
-    WinHttpAddRequestHeaders, WinHttpCloseHandle, WinHttpConnect, WinHttpCrackUrl, WinHttpOpen,
-    WinHttpOpenRequest, WinHttpQueryDataAvailable, WinHttpQueryHeaders, WinHttpReadData,
-    WinHttpReceiveResponse, WinHttpSendRequest, WinHttpSetOption, WinHttpSetTimeouts,
+    WINHTTP_FLAG_SECURE, WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2, WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3,
+    WINHTTP_INTERNET_SCHEME_HTTPS, WINHTTP_OPTION_REDIRECT_POLICY,
+    WINHTTP_OPTION_REDIRECT_POLICY_NEVER, WINHTTP_OPTION_SECURE_PROTOCOLS,
+    WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE, WinHttpAddRequestHeaders,
+    WinHttpCloseHandle, WinHttpConnect, WinHttpCrackUrl, WinHttpOpen, WinHttpOpenRequest,
+    WinHttpQueryDataAvailable, WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse,
+    WinHttpSendRequest, WinHttpSetOption, WinHttpSetTimeouts,
 };
 
 const USER_AGENT: &str = concat!("NTE-DPS-Tool-Updater/", env!("CARGO_PKG_VERSION"));
@@ -367,13 +369,39 @@ fn open_get_request(
     // WinHTTP call. Every returned HINTERNET is wrapped immediately and closed by Drop.
     let session = unsafe { WinHttpOpen(agent.as_ptr(), mode.access_type(), null(), null(), 0) };
     let session = HttpHandle::new(session, mode)?;
-    let secure_protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2;
+    let preferred_protocols =
+        WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 | WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3;
+    // SAFETY: `session` is live and the option buffer points to a correctly sized u32.
+    let protocols_set = unsafe {
+        WinHttpSetOption(
+            session.0,
+            WINHTTP_OPTION_SECURE_PROTOCOLS,
+            (&preferred_protocols as *const u32).cast(),
+            std::mem::size_of::<u32>() as u32,
+        )
+    } != 0;
+    if !protocols_set {
+        let fallback_protocols = WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2;
+        // SAFETY: `session` is live and the option buffer points to a correctly sized u32.
+        if unsafe {
+            WinHttpSetOption(
+                session.0,
+                WINHTTP_OPTION_SECURE_PROTOCOLS,
+                (&fallback_protocols as *const u32).cast(),
+                std::mem::size_of::<u32>() as u32,
+            )
+        } == 0
+        {
+            return Err(transport_error(mode));
+        }
+    }
+    let redirect_policy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
     // SAFETY: `session` is live and the option buffer points to a correctly sized u32.
     if unsafe {
         WinHttpSetOption(
             session.0,
-            WINHTTP_OPTION_SECURE_PROTOCOLS,
-            (&secure_protocols as *const u32).cast(),
+            WINHTTP_OPTION_REDIRECT_POLICY,
+            (&redirect_policy as *const u32).cast(),
             std::mem::size_of::<u32>() as u32,
         )
     } == 0

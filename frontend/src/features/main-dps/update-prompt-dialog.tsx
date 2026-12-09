@@ -16,7 +16,7 @@ import { Markdown } from "@/components/ui/markdown";
 import { cleanupAsyncRegistration } from "@/lib/async-cleanup";
 import { t, tf } from "@/lib/i18n";
 import { useSettingsPresentation } from "@/lib/settings-presentation";
-import { toCommandError } from "@/lib/tauri/command-error";
+import { formatCommandError } from "@/lib/tauri/command-error";
 import type { AvailableUpdateSnapshot } from "@/lib/tauri/generated/AvailableUpdateSnapshot";
 import type { UpdatePromptSnapshot } from "@/lib/tauri/generated/UpdatePromptSnapshot";
 import type { UpdateSettingsSnapshot } from "@/lib/tauri/generated/UpdateSettingsSnapshot";
@@ -54,7 +54,7 @@ export function MainUpdatePrompt() {
       }
     } catch (value) {
       if (current === request.current && openWhenAvailable)
-        setError(commandErrorMessage(value));
+        setError(formatCommandError(value));
     }
   }, []);
 
@@ -93,7 +93,7 @@ export function MainUpdatePrompt() {
         if (next.updates.status === "up-to-date") setOpen(false);
       }
     } catch (value) {
-      setError(commandErrorMessage(value));
+      setError(formatCommandError(value));
     } finally {
       setPending(false);
       void refresh(false);
@@ -113,11 +113,6 @@ export function MainUpdatePrompt() {
       updates={prompt.updates}
     />
   );
-}
-
-function commandErrorMessage(value: unknown): string {
-  const error = toCommandError(value);
-  return tf(error.messageKey, error.messageArguments);
 }
 
 function updatePromptKey(prompt: UpdatePromptSnapshot): string {
@@ -162,7 +157,7 @@ function UpdatePromptDialog({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onLater();
+        if (!open && !pending) onLater();
       }}
     >
       <DialogPortal>
@@ -227,7 +222,11 @@ function UpdatePromptDialog({
           </div>
 
           <footer className="flex flex-wrap justify-end gap-2 border-t p-4">
-            <DialogClose render={<Button type="button" variant="outline" />}>
+            <DialogClose
+              render={
+                <Button type="button" variant="outline" disabled={pending} />
+              }
+            >
               {t("Later")}
             </DialogClose>
             <Button type="button" disabled={!canUpdate} onClick={onUpdate}>

@@ -20,7 +20,7 @@ export function useMainDps() {
     null,
   );
   const generation = useRef<string | null>(null);
-  const mounted = useRef(true);
+  const pendingRef = useRef(false);
   const actionId = useRef(0);
 
   const apply = useCallback((next: MainDpsSnapshot) => {
@@ -31,7 +31,6 @@ export function useMainDps() {
 
   useEffect(() => {
     let active = true;
-    mounted.current = true;
     void mainDpsClient
       .getSnapshot()
       .then((next) => {
@@ -50,7 +49,7 @@ export function useMainDps() {
     );
     return () => {
       active = false;
-      mounted.current = false;
+      actionId.current += 1;
       unsubscribe();
     };
   }, [apply]);
@@ -68,34 +67,40 @@ export function useMainDps() {
   }, []);
 
   const completeAction = useCallback((id: number, action: string) => {
-    if (!mounted.current) return;
+    if (actionId.current !== id) return;
     setActionNotice({ id, action, status: "success" });
   }, []);
 
   const mutate = useCallback(
     async (name: string, action: () => Promise<MainDpsSnapshot>) => {
-      if (pending !== null) return;
+      if (pendingRef.current) return;
+      pendingRef.current = true;
       const id = beginAction(name);
       setPending(name);
       setError(null);
       try {
-        apply(await action());
-        completeAction(id, name);
+        const next = await action();
+        if (actionId.current === id) {
+          apply(next);
+          completeAction(id, name);
+        }
       } catch (value) {
-        if (mounted.current) {
+        if (actionId.current === id) {
           setActionNotice(null);
           setError(toCommandError(value));
         }
       } finally {
-        if (mounted.current) setPending(null);
+        pendingRef.current = false;
+        if (actionId.current === id) setPending(null);
       }
     },
-    [apply, beginAction, completeAction, pending],
+    [apply, beginAction, completeAction],
   );
 
   const effect = useCallback(
     async (name: string, action: () => Promise<unknown>) => {
-      if (pending !== null) return;
+      if (pendingRef.current) return;
+      pendingRef.current = true;
       const id = beginAction(name);
       setPending(name);
       setError(null);
@@ -103,15 +108,16 @@ export function useMainDps() {
         await action();
         completeAction(id, name);
       } catch (value) {
-        if (mounted.current) {
+        if (actionId.current === id) {
           setActionNotice(null);
           setError(toCommandError(value));
         }
       } finally {
-        if (mounted.current) setPending(null);
+        pendingRef.current = false;
+        if (actionId.current === id) setPending(null);
       }
     },
-    [beginAction, completeAction, pending],
+    [beginAction, completeAction],
   );
 
   return {

@@ -368,16 +368,16 @@ pub fn safe_managed_release_path(path: &Path) -> bool {
         .replace('\\', "/")
         .to_ascii_lowercase();
     let root = normalized.split('/').next().unwrap_or_default();
-    if matches!(root, ".update" | "history" | "logs") {
+    if matches!(
+        root,
+        ".update" | ".data-cache" | "history" | "logs" | "mods"
+    ) {
         return false;
     }
     if !normalized.contains('/') && (root == "config.json" || root.ends_with(".pcapng")) {
         return false;
     }
-    !matches!(
-        normalized.as_str(),
-        "plugins/mods-plugin.state.json" | "plugins/equipment-plugin.state.json"
-    )
+    normalized != "plugins/equipment-plugin.state.json"
 }
 
 fn safe_windows_release_name(name: &OsStr) -> bool {
@@ -587,7 +587,13 @@ mod tests {
         )));
         assert!(!safe_managed_release_path(Path::new("logs/capture.pcapng")));
         assert!(!safe_managed_release_path(Path::new(
-            "plugins/mods-plugin.state.json"
+            ".data-cache/abyss/v1/manifest.json"
+        )));
+        assert!(!safe_managed_release_path(Path::new(
+            "mods/tools/NTE-Loader.exe"
+        )));
+        assert!(!safe_managed_release_path(Path::new(
+            "plugins/equipment-plugin.state.json"
         )));
         assert!(!safe_managed_release_path(Path::new("../nte-dps-tool.exe")));
         assert!(!safe_managed_release_path(Path::new(

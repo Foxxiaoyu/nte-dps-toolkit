@@ -5,7 +5,13 @@ import {
   PageScrollArea,
   PreferencesGrid,
 } from "@/components/nte/page-layout";
-import { Keyboard, MousePointer2, TriangleAlert, X } from "lucide-react";
+import {
+  Keyboard,
+  MousePointer2,
+  RotateCcw,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -25,8 +31,14 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useSettings } from "@/features/settings/use-settings";
-import { t, tf } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatCommandError } from "@/lib/tauri/command-error";
 import type { CaptureSettingsInput } from "@/lib/tauri/generated/CaptureSettingsInput";
 import type { GlobalHotkeyAction } from "@/lib/tauri/generated/GlobalHotkeyAction";
 import type { HotkeyBindingSnapshot } from "@/lib/tauri/generated/HotkeyBindingSnapshot";
@@ -46,16 +58,103 @@ const HOTKEY_ACTIONS: ReadonlyArray<{
   { id: "toggle_hud", labelKey: "Toggle Combat HUD" },
   { id: "new_round", labelKey: "New Round" },
 ];
+
+const DEFAULT_GLOBAL_HOTKEYS: Record<
+  GlobalHotkeyAction,
+  HotkeyBindingSnapshot | null
+> = {
+  toggle_capture: { ctrl: true, alt: false, shift: false, key: "F9" },
+  reset_session: { ctrl: true, alt: false, shift: false, key: "F10" },
+  toggle_hud: { ctrl: true, alt: false, shift: false, key: "F11" },
+  new_round: null,
+};
+
+const DEFAULT_PASSTHROUGH_HOTKEY: HotkeyBindingSnapshot = {
+  ctrl: false,
+  alt: false,
+  shift: false,
+  key: "Home",
+};
+
+const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "Meta"]);
+
+function bindingsEqual(
+  left: HotkeyBindingSnapshot | null,
+  right: HotkeyBindingSnapshot | null,
+): boolean {
+  if (left === null || right === null) return left === right;
+  return (
+    left.ctrl === right.ctrl &&
+    left.alt === right.alt &&
+    left.shift === right.shift &&
+    left.key === right.key
+  );
+}
+
+function isAtDefaultHotkeys(snapshot: SettingsSnapshot): boolean {
+  if (!snapshot.hotkeys.enabled) return false;
+  if (
+    !bindingsEqual(
+      snapshot.capture.passthroughHotkey,
+      DEFAULT_PASSTHROUGH_HOTKEY,
+    )
+  ) {
+    return false;
+  }
+  const current = new Map(
+    snapshot.hotkeys.bindings.map((item) => [item.action, item.binding]),
+  );
+  return HOTKEY_ACTIONS.every(({ id }) =>
+    bindingsEqual(current.get(id) ?? null, DEFAULT_GLOBAL_HOTKEYS[id]),
+  );
+}
+
 export function ShortcutsPage() {
   const settings = useSettings();
+  const readySnapshot =
+    settings.state.status === "ready" ? settings.state.snapshot : null;
+  const atDefaults =
+    readySnapshot !== null ? isAtDefaultHotkeys(readySnapshot) : true;
+
+  const resetDefaults = async () => {
+    if (readySnapshot === null) return;
+    for (const { id } of HOTKEY_ACTIONS) {
+      await settings.setHotkeyBinding(id, null);
+    }
+    await settings.setCapture({
+      ...captureInput(readySnapshot),
+      passthroughHotkey: DEFAULT_PASSTHROUGH_HOTKEY,
+    });
+    await settings.setHotkeysEnabled(true);
+    for (const { id } of HOTKEY_ACTIONS) {
+      const binding = DEFAULT_GLOBAL_HOTKEYS[id];
+      if (binding !== null) {
+        await settings.setHotkeyBinding(id, binding);
+      }
+    }
+  };
 
   return (
     <section className="console-preferences flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <PageHeader>
-        <PageTitle>{t("Shortcuts")}</PageTitle>
-        <PageDescription>
-          {t("Keyboard controls and window interactions")}
-        </PageDescription>
+      <PageHeader className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <PageTitle>{t("Shortcuts")}</PageTitle>
+          <PageDescription>
+            {t("Keyboard controls and window interactions")}
+          </PageDescription>
+        </div>
+        {readySnapshot !== null ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={settings.pendingAction !== null || atDefaults}
+            onClick={() => void resetDefaults()}
+          >
+            <RotateCcw aria-hidden="true" />
+            {t("Reset defaults")}
+          </Button>
+        ) : null}
       </PageHeader>
       <PageScrollArea>
         {settings.mutationError ? (
@@ -63,20 +162,24 @@ export function ShortcutsPage() {
             <TriangleAlert aria-hidden="true" />
             <AlertTitle>{t("Setting was not saved")}</AlertTitle>
             <AlertDescription>
-              {tf(
-                settings.mutationError.messageKey,
-                settings.mutationError.messageArguments,
-              )}
+              {formatCommandError(settings.mutationError)}
             </AlertDescription>
             <AlertAction>
-              <Button
-                aria-label={t("Dismiss")}
-                size="icon-xs"
-                variant="ghost"
-                onClick={settings.clearMutationError}
-              >
-                <X aria-hidden="true" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label={t("Dismiss")}
+                      size="icon-xs"
+                      variant="ghost"
+                      onClick={settings.clearMutationError}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
+                  }
+                />
+                <TooltipContent>{t("Dismiss")}</TooltipContent>
+              </Tooltip>
             </AlertAction>
           </Alert>
         ) : null}
@@ -87,10 +190,7 @@ export function ShortcutsPage() {
             <TriangleAlert aria-hidden="true" />
             <AlertTitle>{t("Settings could not be loaded")}</AlertTitle>
             <AlertDescription>
-              {tf(
-                settings.state.error.messageKey,
-                settings.state.error.messageArguments,
-              )}
+              {formatCommandError(settings.state.error)}
             </AlertDescription>
             <AlertAction>
               <Button
@@ -137,11 +237,15 @@ function GlobalHotkeysCard({
   ) => Promise<void>;
 }) {
   const [recording, setRecording] = useState<GlobalHotkeyAction | null>(null);
+  const [rejectedHint, setRejectedHint] = useState(false);
   const bindings = new Map(
     snapshot.hotkeys.bindings.map((item) => [item.action, item.binding]),
   );
   useEffect(() => {
-    if (pending) setRecording(null);
+    if (pending) {
+      setRecording(null);
+      setRejectedHint(false);
+    }
   }, [pending]);
 
   return (
@@ -182,21 +286,38 @@ function GlobalHotkeysCard({
                 type="button"
                 variant="outline"
                 disabled={pending || !snapshot.hotkeys.enabled}
-                onClick={() => setRecording(action.id)}
-                onBlur={() =>
+                onClick={() => {
+                  setRejectedHint(false);
+                  setRecording(action.id);
+                }}
+                onBlur={() => {
+                  setRejectedHint(false);
                   setRecording((current) =>
                     current === action.id ? null : current,
-                  )
-                }
+                  );
+                }}
                 onKeyDown={(event) => {
                   if (recording !== action.id) return;
+                  if (event.key === "Tab") {
+                    setRecording(null);
+                    setRejectedHint(false);
+                    return;
+                  }
                   event.preventDefault();
-                  const next = bindingFromKeyboardEvent(event);
+                  event.stopPropagation();
                   if (event.key === "Escape") {
                     setRecording(null);
-                  } else if (next) {
+                    setRejectedHint(false);
+                    return;
+                  }
+                  if (MODIFIER_KEYS.has(event.key)) return;
+                  const next = bindingFromKeyboardEvent(event);
+                  if (next) {
                     setRecording(null);
+                    setRejectedHint(false);
                     void onSetBinding(action.id, next);
+                  } else {
+                    setRejectedHint(true);
                   }
                 }}
               >
@@ -218,8 +339,17 @@ function GlobalHotkeysCard({
           );
         })}
       </CardContent>
-      <CardFooter className="text-xs leading-relaxed text-muted-foreground">
-        {t("Click, then press a supported key combination; Esc cancels")}
+      <CardFooter className="flex-col items-start gap-1 text-xs leading-relaxed text-muted-foreground">
+        {rejectedHint ? (
+          <p role="status" className="text-warning">
+            {t(
+              "Unsupported key combination. Press a letter, number, function or navigation key (Esc cancels).",
+            )}
+          </p>
+        ) : null}
+        <span>
+          {t("Click, then press a supported key combination; Esc cancels")}
+        </span>
       </CardFooter>
     </Card>
   );
@@ -235,8 +365,12 @@ function PassthroughHotkeyCard({
   onSetCapture: (settings: CaptureSettingsInput) => Promise<void>;
 }) {
   const [recording, setRecording] = useState(false);
+  const [rejectedHint, setRejectedHint] = useState(false);
   useEffect(() => {
-    if (pending) setRecording(false);
+    if (pending) {
+      setRecording(false);
+      setRejectedHint(false);
+    }
   }, [pending]);
 
   return (
@@ -261,18 +395,36 @@ function PassthroughHotkeyCard({
             variant="outline"
             aria-label={t("Passthrough Hotkey")}
             disabled={pending}
-            onClick={() => setRecording(true)}
-            onBlur={() => setRecording(false)}
+            onClick={() => {
+              setRejectedHint(false);
+              setRecording(true);
+            }}
+            onBlur={() => {
+              setRecording(false);
+              setRejectedHint(false);
+            }}
             onKeyDown={(event) => {
               if (!recording) return;
-              event.preventDefault();
-              if (event.key === "Escape") {
+              if (event.key === "Tab") {
                 setRecording(false);
+                setRejectedHint(false);
                 return;
               }
+              event.preventDefault();
+              event.stopPropagation();
+              if (event.key === "Escape") {
+                setRecording(false);
+                setRejectedHint(false);
+                return;
+              }
+              if (MODIFIER_KEYS.has(event.key)) return;
               const binding = bindingFromKeyboardEvent(event);
-              if (!binding) return;
+              if (!binding) {
+                setRejectedHint(true);
+                return;
+              }
               setRecording(false);
+              setRejectedHint(false);
               void onSetCapture({
                 ...captureInput(snapshot),
                 passthroughHotkey: binding,
@@ -285,8 +437,17 @@ function PassthroughHotkeyCard({
           </Button>
         </div>
       </CardContent>
-      <CardFooter className="text-xs leading-relaxed text-muted-foreground">
-        {t("Click, then press a supported key combination; Esc cancels")}
+      <CardFooter className="flex-col items-start gap-1 text-xs leading-relaxed text-muted-foreground">
+        {rejectedHint ? (
+          <p role="status" className="text-warning">
+            {t(
+              "Unsupported key combination. Press a letter, number, function or navigation key (Esc cancels).",
+            )}
+          </p>
+        ) : null}
+        <span>
+          {t("Click, then press a supported key combination; Esc cancels")}
+        </span>
       </CardFooter>
     </Card>
   );

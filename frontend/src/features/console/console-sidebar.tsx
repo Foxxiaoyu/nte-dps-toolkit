@@ -3,6 +3,7 @@ import {
   Backpack,
   ChevronLeft,
   ChevronsLeft,
+  ExternalLink,
   History,
   Keyboard,
   LockKeyhole,
@@ -11,6 +12,7 @@ import {
   Settings,
   Sparkles,
   Star,
+  Table2,
   Timeline,
   UserRound,
   type LucideIcon,
@@ -87,11 +89,19 @@ const CONSOLE_NAV_GROUPS: Array<{
   },
   {
     labelKey: "Characters",
-    pages: ["character-data", "empty-curtain", "mod-studio"],
+    pages: ["character-data", "empty-curtain"],
+  },
+  {
+    labelKey: "Plugins",
+    pages: ["mod-studio"],
+  },
+  {
+    labelKey: "General",
+    pages: ["settings", "shortcuts"],
   },
   {
     labelKey: "Advanced",
-    pages: ["settings", "shortcuts", "encrypted-ini", "packets", "diagnostics"],
+    pages: ["encrypted-ini", "packets", "diagnostics"],
   },
 ];
 
@@ -101,6 +111,7 @@ interface ConsoleSidebarProps {
   favoritePages: readonly ConsolePageId[];
   onFavoriteChange: (page: ConsolePageId, favorite: boolean) => void;
   onNavigate: (page: ConsolePageId) => void;
+  onOpenAbyss: () => void;
   onToggle: () => void;
 }
 
@@ -110,6 +121,7 @@ export function ConsoleSidebar({
   favoritePages,
   onFavoriteChange,
   onNavigate,
+  onOpenAbyss,
   onToggle,
 }: ConsoleSidebarProps) {
   const automaticallyCollapsed = useConsoleSidebarAutoCollapsed();
@@ -190,7 +202,8 @@ export function ConsoleSidebar({
           const visiblePages = group.pages.filter(
             (page) => !favoritePages.includes(page),
           );
-          if (visiblePages.length === 0) return null;
+          const showAbyssLauncher = group.labelKey === "Review";
+          if (visiblePages.length === 0 && !showAbyssLauncher) return null;
           return (
             <div className="mb-5" key={group.labelKey}>
               <p
@@ -213,6 +226,14 @@ export function ConsoleSidebar({
                     onNavigate={onNavigate}
                   />
                 ))}
+                {showAbyssLauncher ? (
+                  <ConsoleExternalWindowRow
+                    icon={Table2}
+                    label={t("Abyss Values")}
+                    labelHidden={presentation.collapsed}
+                    onClick={onOpenAbyss}
+                  />
+                ) : null}
               </div>
             </div>
           );
@@ -295,6 +316,58 @@ function ConsoleNavRow({
       </Tooltip>
     </div>
   );
+}
+
+function ConsoleExternalWindowRow({
+  icon: Icon,
+  label,
+  labelHidden,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  labelHidden: boolean;
+  onClick: () => void;
+}) {
+  const button = (
+    <button
+      type="button"
+      className={cn(
+        "console-nav-row flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset",
+        labelHidden && "justify-center px-0",
+        consoleSidebarRowClasses(false, false),
+      )}
+      onClick={onClick}
+    >
+      <span className="grid size-4 shrink-0 place-items-center">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate text-left",
+          labelHidden && "sr-only",
+        )}
+      >
+        {label}
+      </span>
+      {!labelHidden ? (
+        <ExternalLink
+          className="size-3.5 shrink-0 opacity-60"
+          aria-hidden="true"
+        />
+      ) : null}
+    </button>
+  );
+
+  if (labelHidden) {
+    return (
+      <Tooltip>
+        <TooltipTrigger render={button} />
+        <TooltipContent side="right">{label}</TooltipContent>
+      </Tooltip>
+    );
+  }
+  return button;
 }
 
 function useConsoleSidebarAutoCollapsed(): boolean {

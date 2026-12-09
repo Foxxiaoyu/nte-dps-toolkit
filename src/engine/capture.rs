@@ -853,7 +853,7 @@ struct RawCaptureData {
 }
 
 impl RawCaptureBuffer {
-    fn new(directory: Option<&std::path::Path>) -> Self {
+    pub(crate) fn new(directory: Option<&std::path::Path>) -> Self {
         let timestamp = Local::now().format("%Y%m%d_%H%M%S_%3f");
         let path = directory.map(|directory| directory.join(format!("nte_raw_{timestamp}.pcapng")));
         Self {
@@ -1013,7 +1013,7 @@ impl RawCaptureBuffer {
             .and_then(|capture| capture.path.clone())
     }
 
-    fn finish(&self) {
+    pub(crate) fn finish(&self) {
         let worker = self.worker.lock().ok().and_then(|mut guard| guard.take());
         if let Some(mut worker) = worker {
             worker.shutdown();

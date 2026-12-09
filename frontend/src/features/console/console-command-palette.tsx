@@ -10,6 +10,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/form-controls";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import { t, useFrontendLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -35,6 +40,7 @@ export function ConsoleCommandPalette({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listboxRef = useRef<HTMLDivElement>(null);
   const filtered = useMemo(() => {
     void language;
     return filterConsoleCommands(CONSOLE_COMMANDS, query, t);
@@ -57,6 +63,20 @@ export function ConsoleCommandPalette({
       return nextEnabledCommandIndex(filtered, -1, 1);
     });
   }, [filtered]);
+
+  useEffect(() => {
+    if (!open) return;
+    const selectedElement = listboxRef.current?.querySelector<HTMLElement>(
+      '[data-command-selected="true"]',
+    );
+    selectedElement?.scrollIntoView({ block: "nearest" });
+  }, [filtered, open, selected]);
+
+  const activeCommand = filtered[selected];
+  const activeOptionId =
+    activeCommand && activeCommand.action.kind !== "unavailable"
+      ? `console-command-option-${activeCommand.id}`
+      : undefined;
 
   const execute = (index: number) => {
     const command = filtered[index];
@@ -81,9 +101,14 @@ export function ConsoleCommandPalette({
             />
             <Input
               ref={inputRef}
+              aria-activedescendant={activeOptionId}
+              aria-autocomplete="list"
+              aria-controls="console-command-listbox"
+              aria-expanded={open}
               aria-label={t("Search commands")}
               className="h-9 flex-1 border-0 bg-transparent px-0 select-text focus-visible:shadow-none"
               placeholder={t("Search commands")}
+              role="combobox"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -102,15 +127,27 @@ export function ConsoleCommandPalette({
                 }
               }}
             />
-            <DialogClose
-              aria-label={t("Close")}
-              className="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-              type="button"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </DialogClose>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <DialogClose
+                    aria-label={t("Close")}
+                    className="grid size-8 place-items-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    type="button"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                  </DialogClose>
+                }
+              />
+              <TooltipContent>{t("Close")}</TooltipContent>
+            </Tooltip>
           </div>
-          <div className="min-h-0 overflow-y-auto p-2" role="listbox">
+          <div
+            ref={listboxRef}
+            id="console-command-listbox"
+            className="min-h-0 overflow-y-auto p-2"
+            role="listbox"
+          >
             {filtered.length === 0 ? (
               <p className="px-3 py-8 text-center text-sm text-muted-foreground">
                 {t("No matching commands")}
@@ -126,10 +163,12 @@ export function ConsoleCommandPalette({
                   );
                   return (
                     <button
+                      id={`console-command-option-${command.id}`}
                       aria-disabled={disabled}
-                      aria-selected={index === selected}
+                      aria-selected={selectedRow}
+                      data-command-selected={selectedRow ? "true" : undefined}
                       className={cn(
-                        "flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition-[color,background-color,transform] duration-(--motion-duration-fast) ease-(--motion-ease-standard) active:scale-[0.99]",
+                        "flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left outline-none transition-[color,background-color,transform] duration-(--motion-duration-fast) ease-(--motion-ease-standard) focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]",
                         rowClasses.row,
                       )}
                       key={command.id}

@@ -78,17 +78,13 @@ export function SkillsPage() {
   const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(
     null,
   );
-
-  useEffect(() => {
-    if (
-      selectedCharacterId !== null &&
-      !snapshot?.characters.some(
-        (character) => character.id === selectedCharacterId,
-      )
-    ) {
-      setSelectedCharacterId(null);
-    }
-  }, [selectedCharacterId, snapshot]);
+  const effectiveSelectedCharacterId =
+    selectedCharacterId !== null &&
+    snapshot?.characters.some(
+      (character) => character.id === selectedCharacterId,
+    )
+      ? selectedCharacterId
+      : null;
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
@@ -134,7 +130,7 @@ export function SkillsPage() {
           {snapshot?.hasData ? (
             <SkillsReady
               snapshot={snapshot}
-              selectedCharacterId={selectedCharacterId}
+              selectedCharacterId={effectiveSelectedCharacterId}
               onSelectCharacter={setSelectedCharacterId}
             />
           ) : null}

@@ -1,6 +1,6 @@
 use crate::contract::island::IslandTone;
 
-use nte_dps_tool::engine::model::AbyssHalf;
+use nte_dps_tool::engine::{abyss_data::AbyssRoute, model::AbyssHalf};
 use nte_dps_tool::storage::history::{
     HistoryDeleteTombstone, HistoryRecord, HistoryRecordExportError, MAX_HISTORY_IMPORT_BYTES,
     compare_records, export_prepared_history_record_to_path, import_record, import_record_json,
@@ -336,22 +336,37 @@ pub(crate) async fn compare_history_records(
 #[tauri::command]
 pub(crate) async fn set_history_prediction_team(
     record_id: String,
-    line: AbyssHalf,
+    line: Option<AbyssHalf>,
+    route: Option<AbyssRoute>,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<HistorySnapshot, CommandError> {
     console::validate_window(&window)?;
-    let upper = line == AbyssHalf::First;
+    let target_route = route
+        .or_else(|| {
+            line.map(|half| match half {
+                AbyssHalf::First => AbyssRoute::First,
+                AbyssHalf::Second => AbyssRoute::Second,
+            })
+        })
+        .ok_or_else(|| {
+            CommandError::new(
+                "history_prediction_unavailable",
+                "History record has no team usable for this prediction line.",
+            )
+        })?;
     let state = state.inner().clone();
     let state_for_task = state.clone();
     let team = tauri::async_runtime::spawn_blocking(move || {
         // Prediction teams are summary-derived; do not hydrate a selected
         // record's potentially multi-gigabyte detail chunks.
         let record = find_summary_record(&state_for_task, &record_id)?;
-        let team = if upper {
-            record.upper_team_dps()
-        } else {
-            record.lower_team_dps()
+        let team = match target_route {
+            AbyssRoute::First => record.upper_team_dps(),
+            AbyssRoute::Middle => (!record.summary.abyss.detected)
+                .then(|| record.to_team_dps())
+                .flatten(),
+            AbyssRoute::Second => record.lower_team_dps(),
         };
         team.ok_or_else(|| {
             CommandError::new(
@@ -362,7 +377,7 @@ pub(crate) async fn set_history_prediction_team(
     })
     .await
     .map_err(history_task_failed)??;
-    state.set_history_prediction_team(team, upper)?;
+    state.set_history_prediction_team(team, target_route)?;
     load_snapshot(state).await
 }
 

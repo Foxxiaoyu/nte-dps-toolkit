@@ -3,7 +3,10 @@
 use super::toolkit::{ToolkitClient, ToolkitError};
 use std::{
     io, ptr,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, Instant},
 };
 use windows_sys::Win32::{
@@ -24,7 +27,19 @@ use windows_sys::Win32::{
 
 pub const MAX_FRAME: usize = 262_144;
 const IPC_CANCEL_DRAIN_TIMEOUT_MS: u32 = 250;
-static IPC_CLIENT_QUARANTINED: AtomicBool = AtomicBool::new(false);
+static QUARANTINED_HOST: Mutex<Option<(u32, u64)>> = Mutex::new(None);
+
+fn is_host_quarantined(identity: (u32, u64)) -> bool {
+    QUARANTINED_HOST
+        .lock()
+        .is_ok_and(|guard| *guard == Some(identity))
+}
+
+fn quarantine_host(identity: (u32, u64)) {
+    if let Ok(mut guard) = QUARANTINED_HOST.lock() {
+        *guard = Some(identity);
+    }
+}
 
 struct OwnedHandle(HANDLE);
 
@@ -54,12 +69,12 @@ struct OverlappedPipeOperation {
 }
 
 impl OverlappedPipeOperation {
-    fn with_buffer(buffer: Box<[u8]>) -> Result<Self, String> {
+    fn with_buffer(buffer: Box<[u8]>) -> Result<Self, ToolkitError> {
         // SAFETY: this creates one unnamed manual-reset event owned by the
         // operation. No untrusted security attributes or name are supplied.
         let event = unsafe { CreateEventW(ptr::null(), 1, 0, ptr::null()) };
         if event.is_null() {
-            return Err(io::Error::last_os_error().to_string());
+            return Err(ToolkitError::Failed);
         }
         let event = OwnedHandle(event);
         let mut overlapped = Box::<OVERLAPPED>::default();
@@ -71,45 +86,45 @@ impl OverlappedPipeOperation {
         })
     }
 
-    fn quarantine(self) {
+    fn quarantine(self, host_identity: (u32, u64)) {
         // A cancellation that did not reach a terminal state may still access
-        // OVERLAPPED, its event, and the transfer buffer. Retain exactly one
-        // process-lifetime allocation and fail all future calls closed rather
-        // than returning while the kernel may reference freed memory.
-        IPC_CLIENT_QUARANTINED.store(true, Ordering::Release);
+        // OVERLAPPED, its event, and the transfer buffer. Retain the allocation
+        // and fail closed for this host session rather than freeing memory that
+        // the kernel may still touch; a restarted game host receives a new identity.
+        quarantine_host(host_identity);
         std::mem::forget(self);
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum OverlappedWaitError {
-    Terminal(String),
+    Terminal,
     TimedOut,
     Undrained,
 }
 
 impl OverlappedWaitError {
-    fn requires_quarantine(&self) -> bool {
+    fn requires_quarantine(self) -> bool {
         matches!(self, Self::Undrained)
     }
 
-    fn into_message(self) -> String {
+    fn into_toolkit_error(self) -> ToolkitError {
         match self {
-            Self::Terminal(message) => message,
-            Self::TimedOut => "Capture pipe IPC operation timed out".to_owned(),
-            Self::Undrained => {
-                "Capture pipe IPC cancellation did not reach a terminal state".to_owned()
-            }
+            Self::Terminal => ToolkitError::Failed,
+            Self::TimedOut => ToolkitError::Timeout,
+            Self::Undrained => ToolkitError::Unavailable,
         }
     }
 }
 
-fn remaining_timeout_ms(deadline: Instant) -> Option<u32> {
-    let remaining = deadline.checked_duration_since(Instant::now())?;
+fn remaining_timeout_ms(deadline: Instant) -> u32 {
+    let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+        return 0;
+    };
     if remaining.is_zero() {
-        return None;
+        return 0;
     }
-    let millis = remaining.as_millis().max(1).min(u128::from(u32::MAX));
-    Some(millis as u32)
+    remaining.as_millis().max(1).min(u128::from(u32::MAX)) as u32
 }
 
 fn overlapped_status_is_terminal(error: &io::Error) -> bool {
@@ -126,26 +141,27 @@ fn await_overlapped(
     operation: &mut OverlappedPipeOperation,
     deadline: Instant,
 ) -> Result<u32, OverlappedWaitError> {
-    if let Some(timeout) = remaining_timeout_ms(deadline) {
-        let mut transferred = 0_u32;
-        // SAFETY: pipe, OVERLAPPED, event, and transfer buffer remain alive for
-        // this wait on the exclusively owned handle.
-        if unsafe {
-            GetOverlappedResultEx(
-                pipe,
-                operation.overlapped.as_ref(),
-                &mut transferred,
-                timeout,
-                0,
-            )
-        } != 0
-        {
-            return Ok(transferred);
-        }
-        let error = io::Error::last_os_error();
-        if overlapped_status_is_terminal(&error) {
-            return Err(OverlappedWaitError::Terminal(error.to_string()));
-        }
+    // Always probe completion first (0ms wait if the deadline already passed) so
+    // an I/O that completed synchronously is never misreported as TimedOut.
+    let timeout = remaining_timeout_ms(deadline);
+    let mut transferred = 0_u32;
+    // SAFETY: pipe, OVERLAPPED, event, and transfer buffer remain alive for
+    // this wait on the exclusively owned handle.
+    if unsafe {
+        GetOverlappedResultEx(
+            pipe,
+            operation.overlapped.as_ref(),
+            &mut transferred,
+            timeout,
+            0,
+        )
+    } != 0
+    {
+        return Ok(transferred);
+    }
+    let error = io::Error::last_os_error();
+    if overlapped_status_is_terminal(&error) {
+        return Err(OverlappedWaitError::Terminal);
     }
 
     // SAFETY: the OVERLAPPED belongs to this exact pipe operation and both stay
@@ -166,7 +182,9 @@ fn await_overlapped(
         )
     } != 0
     {
-        return Err(OverlappedWaitError::TimedOut);
+        // The kernel completed the transfer before cancellation took effect;
+        // report the completed byte count so pipe framing stays in sync.
+        return Ok(transferred);
     }
     let drain_error = io::Error::last_os_error();
     if overlapped_status_is_terminal(&drain_error) {
@@ -176,11 +194,12 @@ fn await_overlapped(
     Err(OverlappedWaitError::Undrained)
 }
 
-fn pipe_io_ready() -> bool {
-    !IPC_CLIENT_QUARANTINED.load(Ordering::Acquire)
-}
-
-fn overlapped_write_exact(pipe: HANDLE, bytes: &[u8], deadline: Instant) -> Result<(), String> {
+fn overlapped_write_exact(
+    pipe: HANDLE,
+    host_identity: (u32, u64),
+    bytes: &[u8],
+    deadline: Instant,
+) -> Result<(), ToolkitError> {
     let mut operation = OverlappedPipeOperation::with_buffer(bytes.to_vec().into_boxed_slice())?;
     // SAFETY: pipe is opened for overlapped writes and the boxed buffer plus
     // OVERLAPPED remain stable until completion or quarantine.
@@ -196,7 +215,7 @@ fn overlapped_write_exact(pipe: HANDLE, bytes: &[u8], deadline: Instant) -> Resu
     if started == 0 {
         let error = io::Error::last_os_error();
         if error.raw_os_error().map(|code| code as u32) != Some(ERROR_IO_PENDING) {
-            return Err(error.to_string());
+            return Err(ToolkitError::Failed);
         }
     }
     // Even when WriteFile returns TRUE on an overlapped handle, only the
@@ -205,22 +224,23 @@ fn overlapped_write_exact(pipe: HANDLE, bytes: &[u8], deadline: Instant) -> Resu
         Ok(transferred) => transferred,
         Err(error) => {
             if error.requires_quarantine() {
-                operation.quarantine();
+                operation.quarantine(host_identity);
             }
-            return Err(error.into_message());
+            return Err(error.into_toolkit_error());
         }
     };
     if transferred != bytes.len() as u32 {
-        return Err("Capture pipe IPC request was only partially written".to_owned());
+        return Err(ToolkitError::Failed);
     }
     Ok(())
 }
 
 fn overlapped_read_exact(
     pipe: HANDLE,
+    host_identity: (u32, u64),
     byte_len: usize,
     deadline: Instant,
-) -> Result<Box<[u8]>, String> {
+) -> Result<Box<[u8]>, ToolkitError> {
     let mut operation =
         OverlappedPipeOperation::with_buffer(vec![0_u8; byte_len].into_boxed_slice())?;
     // SAFETY: pipe is opened for overlapped reads and the boxed buffer plus
@@ -237,7 +257,7 @@ fn overlapped_read_exact(
     if started == 0 {
         let error = io::Error::last_os_error();
         if error.raw_os_error().map(|code| code as u32) != Some(ERROR_IO_PENDING) {
-            return Err(error.to_string());
+            return Err(ToolkitError::Failed);
         }
     }
     // ReadFile's synchronous return does not make lpNumberOfBytesRead reliable
@@ -246,19 +266,21 @@ fn overlapped_read_exact(
         Ok(transferred) => transferred,
         Err(error) => {
             if error.requires_quarantine() {
-                operation.quarantine();
+                operation.quarantine(host_identity);
             }
-            return Err(error.into_message());
+            return Err(error.into_toolkit_error());
         }
     };
     if transferred != byte_len as u32 {
-        return Err("Capture pipe IPC response was only partially read".to_owned());
+        return Err(ToolkitError::Failed);
     }
     Ok(operation.buffer)
 }
 
 pub struct CapturePipe {
     handle: HANDLE,
+    host_identity: (u32, u64),
+    corrupted: AtomicBool,
 }
 impl Drop for CapturePipe {
     fn drop(&mut self) {
@@ -271,10 +293,11 @@ impl Drop for CapturePipe {
 }
 impl CapturePipe {
     pub fn open(host: &ToolkitClient) -> Result<Self, ToolkitError> {
-        if !pipe_io_ready() {
+        let host_identity = host.process_identity();
+        if is_host_quarantined(host_identity) {
             return Err(ToolkitError::Unavailable);
         }
-        let (pid, created) = host.process_identity();
+        let (pid, created) = host_identity;
         let name: Vec<u16> = format!("\\\\.\\pipe\\nte.capture.v1.{pid}.{created}")
             .encode_utf16()
             .chain(Some(0))
@@ -295,7 +318,11 @@ impl CapturePipe {
         if handle == INVALID_HANDLE_VALUE {
             return Err(ToolkitError::Unavailable);
         }
-        let pipe = Self { handle };
+        let pipe = Self {
+            handle,
+            host_identity,
+            corrupted: AtomicBool::new(false),
+        };
         let mut server = 0;
         // SAFETY: live pipe handle and valid DWORD output; bind to the inspected host.
         if unsafe { GetNamedPipeServerProcessId(handle, &mut server) } == 0 || server != pid {
@@ -303,15 +330,19 @@ impl CapturePipe {
         }
         Ok(pipe)
     }
+    fn check_ready(&self) -> Result<(), ToolkitError> {
+        if self.corrupted.load(Ordering::Acquire) || is_host_quarantined(self.host_identity) {
+            return Err(ToolkitError::Unavailable);
+        }
+        Ok(())
+    }
     pub fn send(
         &self,
         id: &str,
         method: &str,
         params: serde_json::Value,
     ) -> Result<(), ToolkitError> {
-        if !pipe_io_ready() {
-            return Err(ToolkitError::Unavailable);
-        }
+        self.check_ready()?;
         let bytes = serde_json::to_vec(
             &serde_json::json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}),
         )
@@ -321,8 +352,16 @@ impl CapturePipe {
         }
         let mut frame = (bytes.len() as u32).to_le_bytes().to_vec();
         frame.extend(bytes);
-        overlapped_write_exact(self.handle, &frame, Instant::now() + Duration::from_secs(2))
-            .map_err(|_| ToolkitError::Failed)
+        if let Err(error) = overlapped_write_exact(
+            self.handle,
+            self.host_identity,
+            &frame,
+            Instant::now() + Duration::from_secs(2),
+        ) {
+            self.corrupted.store(true, Ordering::Release);
+            return Err(error);
+        }
+        Ok(())
     }
     fn available(&self) -> Result<usize, ToolkitError> {
         let mut n = 0;
@@ -361,16 +400,13 @@ impl CapturePipe {
                 std::thread::sleep(Duration::from_millis(2));
                 continue;
             }
-            let bytes = overlapped_read_exact(self.handle, count, deadline)
-                .map_err(|_| ToolkitError::Failed)?;
+            let bytes = overlapped_read_exact(self.handle, self.host_identity, count, deadline)?;
             out.extend_from_slice(&bytes);
         }
         Ok(out)
     }
     pub fn read(&self, stop: &AtomicBool) -> Result<Option<Vec<u8>>, ToolkitError> {
-        if !pipe_io_ready() {
-            return Err(ToolkitError::Unavailable);
-        }
+        self.check_ready()?;
         if stop.load(Ordering::Acquire) {
             return Err(ToolkitError::Cancelled);
         }
@@ -378,15 +414,62 @@ impl CapturePipe {
             return Ok(None);
         }
         let deadline = Instant::now() + Duration::from_secs(2);
-        let header = self.exact(4, deadline, stop)?;
-        let size = u32::from_le_bytes(
-            header
-                .try_into()
-                .map_err(|_| ToolkitError::InvalidProtocol)?,
-        ) as usize;
+        let header = match self.exact(4, deadline, stop) {
+            Ok(header) => header,
+            Err(error) => {
+                self.corrupted.store(true, Ordering::Release);
+                return Err(error);
+            }
+        };
+        let size = u32::from_le_bytes(header.try_into().map_err(|_| {
+            self.corrupted.store(true, Ordering::Release);
+            ToolkitError::InvalidProtocol
+        })?) as usize;
         if size == 0 || size > MAX_FRAME {
+            self.corrupted.store(true, Ordering::Release);
             return Err(ToolkitError::TooLarge);
         }
-        self.exact(size, deadline, stop).map(Some)
+        match self.exact(size, deadline, stop) {
+            Ok(payload) => Ok(Some(payload)),
+            Err(error) => {
+                self.corrupted.store(true, Ordering::Release);
+                Err(error)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn overlapped_wait_errors_preserve_timeout_distinctly_from_failed() {
+        assert_eq!(
+            OverlappedWaitError::TimedOut.into_toolkit_error(),
+            ToolkitError::Timeout
+        );
+        assert_eq!(
+            OverlappedWaitError::Terminal.into_toolkit_error(),
+            ToolkitError::Failed
+        );
+        assert_eq!(
+            OverlappedWaitError::Undrained.into_toolkit_error(),
+            ToolkitError::Unavailable
+        );
+        assert!(OverlappedWaitError::Undrained.requires_quarantine());
+        assert!(!OverlappedWaitError::TimedOut.requires_quarantine());
+    }
+
+    #[test]
+    fn host_quarantine_is_scoped_to_process_identity_so_restarts_recover() {
+        let dead_host = (42_424, 9_999_001);
+        let restarted_host = (42_424, 9_999_002);
+        quarantine_host(dead_host);
+        assert!(is_host_quarantined(dead_host));
+        assert!(!is_host_quarantined(restarted_host));
+        if let Ok(mut guard) = QUARANTINED_HOST.lock() {
+            *guard = None;
+        }
     }
 }

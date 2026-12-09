@@ -204,6 +204,7 @@ pub(crate) struct CaptureFilesSnapshot {
 pub(crate) struct TeamDataSnapshot {
     pub available: bool,
     pub upper_imported: bool,
+    pub middle_imported: bool,
     pub lower_imported: bool,
 }
 
@@ -254,6 +255,7 @@ impl SettingsSnapshot {
         capture_files: CaptureLogStats,
         team_data_available: bool,
         upper_imported: bool,
+        middle_imported: bool,
         lower_imported: bool,
         updates: UpdateSettingsSnapshot,
         combat_clock_health: CombatClockRuntimeHealth,
@@ -304,6 +306,7 @@ impl SettingsSnapshot {
             team_data: TeamDataSnapshot {
                 available: team_data_available,
                 upper_imported,
+                middle_imported,
                 lower_imported,
             },
             always_on_top,

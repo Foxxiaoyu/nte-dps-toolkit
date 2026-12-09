@@ -23,6 +23,15 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,7 +46,10 @@ import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import type { DiagnosticsCheckSnapshot } from "@/lib/tauri/generated/DiagnosticsCheckSnapshot";
 import type { DiagnosticsQualitySnapshot } from "@/lib/tauri/generated/DiagnosticsQualitySnapshot";
 import type { DiagnosticsSnapshot } from "@/lib/tauri/generated/DiagnosticsSnapshot";
-import { type CommandError } from "@/lib/tauri/command-error";
+import {
+  formatCommandError,
+  type CommandError,
+} from "@/lib/tauri/command-error";
 import { formatByteCount } from "@/lib/update-presentation";
 import { cn } from "@/lib/utils";
 
@@ -84,10 +96,23 @@ export function DiagnosticsPage() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
     "idle",
   );
+  const [confirmImport, setConfirmImport] = useState<
+    "import-pcapng" | "import-json" | null
+  >(null);
   useFrontendLanguage();
   const snapshot = state.status === "ready" ? state.snapshot : null;
   const contentKind = diagnosticsContentKind(state.status);
   const notice = actionError ?? streamError;
+
+  async function runAction(action: DiagnosticsAction, replaceCurrent = false) {
+    const outcome = await perform(action, replaceCurrent);
+    if (
+      outcome === "confirmation_required" &&
+      (action === "import-pcapng" || action === "import-json")
+    ) {
+      setConfirmImport(action);
+    }
+  }
 
   useEffect(() => {
     if (copyState === "idle") return;
@@ -175,13 +200,55 @@ export function DiagnosticsPage() {
             <FileActions
               snapshot={snapshot}
               pendingAction={pendingAction}
-              perform={perform}
+              perform={(action) => runAction(action)}
             />
             <ReportSection snapshot={snapshot} />
             <QualitySection quality={snapshot.quality} />
           </div>
         ) : null}
       </div>
+      <AlertDialog
+        open={confirmImport !== null}
+        onOpenChange={(open) => {
+          if (!open && pendingAction === null) setConfirmImport(null);
+        }}
+      >
+        <AlertDialogPortal>
+          <AlertDialogBackdrop className="z-[80]" />
+          <AlertDialogPopup className="top-1/2 left-1/2 z-[81] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-background p-5 shadow-xl">
+            <AlertDialogTitle>{t("Confirm Import")}</AlertDialogTitle>
+            <AlertDialogDescription className="mt-2">
+              {t(
+                "Importing a replay stops the current task and clears existing stats.",
+              )}
+            </AlertDialogDescription>
+            <div className="mt-5 flex justify-end gap-2">
+              <AlertDialogClose
+                render={
+                  <Button
+                    variant="outline"
+                    autoFocus
+                    disabled={pendingAction !== null}
+                  />
+                }
+              >
+                {t("Cancel")}
+              </AlertDialogClose>
+              <Button
+                variant="destructive"
+                disabled={pendingAction !== null}
+                onClick={() => {
+                  const action = confirmImport;
+                  setConfirmImport(null);
+                  if (action !== null) void runAction(action, true);
+                }}
+              >
+                {t("Import")}
+              </Button>
+            </div>
+          </AlertDialogPopup>
+        </AlertDialogPortal>
+      </AlertDialog>
     </section>
   );
 }
@@ -314,7 +381,7 @@ function FileActions({
 }: {
   snapshot: DiagnosticsSnapshot;
   pendingAction: DiagnosticsAction | null;
-  perform: (action: DiagnosticsAction) => Promise<boolean>;
+  perform: (action: DiagnosticsAction) => Promise<void>;
 }) {
   const actions: Array<{
     action: DiagnosticsAction;
@@ -624,9 +691,7 @@ function DiagnosticsLoadError({
           <TriangleAlert aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>{t("Diagnostics could not be loaded")}</EmptyTitle>
-        <EmptyDescription>
-          {tf(error.messageKey, error.messageArguments)}
-        </EmptyDescription>
+        <EmptyDescription>{formatCommandError(error)}</EmptyDescription>
       </EmptyHeader>
       <Button onClick={onRetry}>
         <RefreshCw aria-hidden="true" />
@@ -647,7 +712,7 @@ function DiagnosticsNotice({
     <FloatingActionNotice
       status="error"
       message={t("Diagnostics operation failed")}
-      detail={tf(error.messageKey, error.messageArguments)}
+      detail={formatCommandError(error)}
       onDismiss={onDismiss}
     />
   );

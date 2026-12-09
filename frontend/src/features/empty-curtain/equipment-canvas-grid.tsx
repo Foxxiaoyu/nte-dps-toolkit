@@ -1,13 +1,10 @@
 import { useEffect, useRef } from "react";
 
-import { t, tf } from "@/lib/i18n";
+import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import { useCharacterAvatarCatalog } from "@/lib/character-avatar";
 import type { EmptyCurtainItemSnapshot } from "@/lib/tauri/generated/EmptyCurtainItemSnapshot";
 
-import {
-  EQUIPMENT_QUALITY_COLORS,
-  type KnownEquipmentQuality,
-} from "./equipment-filters";
+import type { KnownEquipmentQuality } from "./equipment-filters";
 
 import {
   equipmentCanvasBackingStore,
@@ -30,6 +27,8 @@ import {
 
 const CANVAS_SANS_FONT =
   '"Geist Variable", "Microsoft YaHei UI", "Segoe UI", sans-serif';
+const CANVAS_MONO_FONT =
+  'ui-monospace, "Microsoft YaHei UI", "Segoe UI", monospace';
 
 interface EquipmentCanvasGridProps {
   items: EmptyCurtainItemSnapshot[];
@@ -46,6 +45,7 @@ interface CanvasTheme {
   mutedForeground: string;
   border: string;
   destructive: string;
+  qualityColors: Record<KnownEquipmentQuality, string>;
 }
 
 const imageCache = new Map<string, HTMLImageElement>();
@@ -56,6 +56,7 @@ export function EquipmentCanvasGrid({
   characterAvatarUrl,
   onOpenItem,
 }: EquipmentCanvasGridProps) {
+  const language = useFrontendLanguage();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -77,6 +78,7 @@ export function EquipmentCanvasGrid({
     const canvas = canvasRef.current;
     if (!scroller || !canvas) return;
 
+    let active = true;
     let resizeTimer: number | null = null;
     let resizeBackingStore = true;
     let backingLogicalWidth = 0;
@@ -86,6 +88,7 @@ export function EquipmentCanvasGrid({
 
     const draw = () => {
       frameRef.current = null;
+      if (!active) return;
       const width = scroller.clientWidth;
       const height = scroller.clientHeight;
       if (width <= 0 || height <= 0) return;
@@ -161,6 +164,7 @@ export function EquipmentCanvasGrid({
     };
 
     const scheduleDraw = () => {
+      if (!active) return;
       if (frameRef.current === null) {
         frameRef.current = window.requestAnimationFrame(draw);
       }
@@ -217,6 +221,7 @@ export function EquipmentCanvasGrid({
     scheduleDraw();
 
     return () => {
+      active = false;
       unsubscribeAvatarCatalog();
       resizeObserver.disconnect();
       themeObserver.disconnect();
@@ -234,7 +239,7 @@ export function EquipmentCanvasGrid({
       hoverOverlayRef.current.style.visibility = "hidden";
     }
     drawRef.current();
-  }, [imageUrl, items]);
+  }, [imageUrl, items, language]);
 
   const indexFromPointer = (
     target: EventTarget | null,
@@ -437,8 +442,7 @@ function drawEquipmentCard(
   roundedRect(context, iconX - 0.75, iconY - 0.75, 49.5, 49.5, 10);
   context.lineWidth = 1.5;
   context.strokeStyle =
-    EQUIPMENT_QUALITY_COLORS[item.quality as KnownEquipmentQuality] ??
-    theme.border;
+    theme.qualityColors[item.quality as KnownEquipmentQuality] ?? theme.border;
   context.stroke();
 
   const header = equipmentCanvasHeaderMetrics(
@@ -462,7 +466,7 @@ function drawEquipmentCard(
   context.fillStyle = theme.foreground;
   context.font = `600 14px ${CANVAS_SANS_FONT}`;
   drawClippedText(context, item.name, x + 74, y + 22, header.titleWidth);
-  context.font = "12px ui-monospace, monospace";
+  context.font = `12px ${CANVAS_MONO_FONT}`;
   context.fillStyle = theme.mutedForeground;
   const level = item.maxLevel
     ? tf("Lv.{}/{}", [String(item.level), String(item.maxLevel)])
@@ -550,7 +554,7 @@ function drawStatLine(
   const rightReserve = locked ? 88 : 62;
   drawClippedText(context, label, x, y, width - rightReserve);
   context.textAlign = "right";
-  context.font = `${strong ? "600" : "500"} 12px ui-monospace, monospace`;
+  context.font = `${strong ? "600" : "500"} 12px ${CANVAS_MONO_FONT}`;
   if (!locked) {
     context.fillText(value, x + width, y);
   } else {
@@ -585,14 +589,7 @@ function drawEquipmentImage(
     context.fillText("◇", x + 15, y + size / 2);
     return;
   }
-  let image = imageCache.get(url);
-  if (!image) {
-    image = new Image();
-    image.decoding = "async";
-    image.src = url;
-    image.addEventListener("load", requestDraw, { once: true });
-    imageCache.set(url, image);
-  }
+  const image = loadCanvasImage(url, requestDraw);
   if (!image.complete || image.naturalWidth === 0) return;
   context.save();
   roundedRect(context, x, y, size, size, 8);
@@ -622,7 +619,7 @@ function drawCharacterAvatar(
     context.drawImage(image, x, y, size, size);
   } else {
     context.fillStyle = theme.mutedForeground;
-    context.font = "600 12px ui-monospace, monospace";
+    context.font = `600 12px ${CANVAS_MONO_FONT}`;
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillText(String(characterId), x + size / 2, y + size / 2);
@@ -700,14 +697,20 @@ function roundedRect(
 function readCanvasTheme(): CanvasTheme {
   const styles = getComputedStyle(document.documentElement);
   const read = (name: string) => styles.getPropertyValue(name).trim();
+  const border = read("--border");
   return {
     background: read("--background"),
     card: read("--card"),
     foreground: read("--foreground"),
     muted: read("--muted"),
     mutedForeground: read("--muted-foreground"),
-    border: read("--border"),
+    border,
     destructive: read("--destructive"),
+    qualityColors: {
+      blue: read("--equipment-quality-blue") || border,
+      purple: read("--equipment-quality-purple") || border,
+      orange: read("--equipment-quality-orange") || border,
+    },
   };
 }
 

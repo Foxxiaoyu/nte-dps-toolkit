@@ -40,16 +40,24 @@ describe("Console command palette model", () => {
     ).toContain("console.settings");
   });
 
-  it("enables implemented controls and skips the remaining unavailable command", () => {
+  it("exposes only enabled commands and skips unavailable entries during navigation", () => {
     expect(CONSOLE_COMMANDS[0].action.kind).toBe("control");
-    const unavailable = CONSOLE_COMMANDS.findIndex(
-      (command) => command.action.kind === "unavailable",
-    );
-    expect(unavailable).toBeGreaterThanOrEqual(0);
-    const next = nextEnabledCommandIndex(CONSOLE_COMMANDS, unavailable, 1);
-    expect(CONSOLE_COMMANDS[next].action.kind).not.toBe("unavailable");
-    const previous = nextEnabledCommandIndex(CONSOLE_COMMANDS, next, -1);
-    expect(CONSOLE_COMMANDS[previous].action.kind).not.toBe("unavailable");
+    expect(
+      CONSOLE_COMMANDS.some((command) => command.action.kind === "unavailable"),
+    ).toBe(false);
+    const mixed = [
+      CONSOLE_COMMANDS[0],
+      {
+        id: "synthetic.disabled",
+        titleKey: "Disabled",
+        categoryKey: "General",
+        keywords: [],
+        action: { kind: "unavailable" as const },
+      },
+      CONSOLE_COMMANDS[1],
+    ];
+    expect(nextEnabledCommandIndex(mixed, 0, 1)).toBe(2);
+    expect(nextEnabledCommandIndex(mixed, 2, -1)).toBe(0);
   });
 
   it("keeps every palette label in the shared Chinese and Japanese dictionaries", () => {

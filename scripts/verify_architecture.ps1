@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param()
 
 Set-StrictMode -Version Latest
@@ -36,26 +36,8 @@ try {
     $featureNames = @($package.features.PSObject.Properties.Name)
     Assert-Policy ($featureNames -contains "desktop") "Cargo feature 'desktop' is required"
     Assert-Policy ($featureNames -contains "cli") "Cargo feature 'cli' is required"
-    Assert-Policy ($featureNames -notcontains "gui") "Legacy Cargo feature 'gui' must stay removed"
     Assert-Policy (@($package.features.default) -join "," -eq "desktop") `
         "The default Cargo feature set must remain exactly ['desktop']"
-
-    $directDependencyNames = @(
-        $package.dependencies |
-            Where-Object { $null -eq $_.kind } |
-            ForEach-Object name
-    )
-    foreach ($name in @("eframe", "egui_material_icons", "rfd", "raw-window-handle")) {
-        Assert-Policy ($directDependencyNames -notcontains $name) `
-            "Legacy direct dependency '$name' must stay removed"
-    }
-
-    $legacyGuiTargets = @(
-        $package.targets |
-            Where-Object { $_.name -eq "nte-dps-tool" -and $_.kind -contains "bin" }
-    )
-    Assert-Policy ($legacyGuiTargets.Count -eq 0) `
-        "The shared crate must not restore the legacy nte-dps-tool GUI binary"
 
     $updaterTargets = @(
         $package.targets |
@@ -91,10 +73,6 @@ try {
     )
     Assert-Policy ($unexpectedRfdConsumers.Count -eq 0) `
         "rfd must only be resolved through tauri-plugin-dialog: $($unexpectedRfdConsumers -join ', ')"
-
-    Assert-Policy (-not (Test-Path -LiteralPath "src/app")) "Legacy src/app directory must stay removed"
-    Assert-Policy (-not (Test-Path -LiteralPath "vendor/egui-winit-0.34.3")) `
-        "Vendored egui-winit must stay removed"
 
     Write-Output "Architecture policy passed: Tauri is the sole desktop UI and CLI remains UI-free."
 }

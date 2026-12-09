@@ -61,6 +61,13 @@ export function TimelinePage() {
   const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(
     null,
   );
+  const effectiveSelectedCharacterId =
+    selectedCharacterId !== null &&
+    snapshot?.characters.some(
+      (character) => character.id === selectedCharacterId,
+    )
+      ? selectedCharacterId
+      : null;
 
   const snapshotBucketSeconds = snapshot?.bucketSeconds;
   useEffect(() => {
@@ -68,17 +75,6 @@ export function TimelinePage() {
       setDraftBucketSeconds(snapshotBucketSeconds);
     }
   }, [snapshotBucketSeconds]);
-
-  useEffect(() => {
-    if (
-      selectedCharacterId !== null &&
-      !snapshot?.characters.some(
-        (character) => character.id === selectedCharacterId,
-      )
-    ) {
-      setSelectedCharacterId(null);
-    }
-  }, [selectedCharacterId, snapshot]);
 
   const commitBucket = () => {
     if (
@@ -288,7 +284,8 @@ export function TimelinePage() {
               {mode === "characters" && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   {snapshot.characters.map((character) => {
-                    const selected = selectedCharacterId === character.id;
+                    const selected =
+                      effectiveSelectedCharacterId === character.id;
                     return (
                       <button
                         key={character.id}
@@ -298,10 +295,10 @@ export function TimelinePage() {
                           setSelectedCharacterId(selected ? null : character.id)
                         }
                         className={cn(
-                          "timeline-legend flex h-8 items-center gap-2 rounded-md px-2.5 text-xs transition-colors hover:bg-muted/70",
+                          "timeline-legend flex h-8 items-center gap-2 rounded-md px-2.5 text-xs transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           selected &&
                             "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
-                          selectedCharacterId !== null &&
+                          effectiveSelectedCharacterId !== null &&
                             !selected &&
                             "opacity-45",
                         )}
@@ -338,7 +335,7 @@ export function TimelinePage() {
               </p>
               <TimelineChart
                 mode={mode}
-                selectedCharacterId={selectedCharacterId}
+                selectedCharacterId={effectiveSelectedCharacterId}
                 snapshot={snapshot}
               />
               <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1 pt-0.5 pb-2 text-xs text-muted-foreground">

@@ -24,7 +24,10 @@ use zip::ZipArchive;
 
 use crate::engine::abyss_data::AbyssMonsterDataset;
 use crate::platform::update_http;
-use crate::storage::{io_util::atomic_write_text, paths};
+use crate::storage::{
+    io_util::{atomic_write_text, publish_file},
+    paths,
+};
 
 pub const ABYSS_DATA_MANIFEST_URL: &str = "https://dps.o-na-ni.com/data/abyss/v1/manifest.json";
 const ABYSS_DATA_ARTIFACT_URL_PREFIX: &str = "https://dps.o-na-ni.com/data/abyss/v1/abyss-data-";
@@ -148,13 +151,22 @@ fn refresh_dataset(cache_root: &Path) -> Result<LoadedAbyssDataset, AbyssRemoteE
 
 fn load_cached_dataset(cache_root: &Path) -> Result<LoadedAbyssDataset, AbyssRemoteError> {
     let manifest_path = cache_root.join(CACHE_MANIFEST);
-    let metadata = manifest_path.metadata().map_err(AbyssRemoteError::Cache)?;
+    let file = File::open(&manifest_path).map_err(AbyssRemoteError::Cache)?;
+    let metadata = file.metadata().map_err(AbyssRemoteError::Cache)?;
     if !metadata.is_file() || metadata.len() > MAX_MANIFEST_BYTES as u64 {
         return Err(AbyssRemoteError::ManifestInvalid(
             "cached manifest size is invalid".to_owned(),
         ));
     }
-    let bytes = fs::read(&manifest_path).map_err(AbyssRemoteError::Cache)?;
+    let mut bytes = Vec::with_capacity(metadata.len() as usize);
+    file.take(MAX_MANIFEST_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(AbyssRemoteError::Cache)?;
+    if bytes.len() > MAX_MANIFEST_BYTES {
+        return Err(AbyssRemoteError::ManifestInvalid(
+            "cached manifest size is invalid".to_owned(),
+        ));
+    }
     let manifest = parse_manifest(&bytes)?;
     let archive_path = cache_root.join(archive_filename(&manifest));
     if !verified_archive_exists(&archive_path, &manifest)? {
@@ -266,10 +278,7 @@ fn download_archive(path: &Path, manifest: &AbyssManifest) -> Result<(), AbyssRe
         let _ = fs::remove_file(&partial);
         return Err(AbyssRemoteError::HashMismatch);
     }
-    if path.exists() {
-        fs::remove_file(path).map_err(AbyssRemoteError::Cache)?;
-    }
-    fs::rename(partial, path).map_err(AbyssRemoteError::Cache)
+    publish_file(&partial, path, true).map_err(AbyssRemoteError::Cache)
 }
 
 fn load_archive_dataset(
@@ -531,6 +540,24 @@ mod tests {
 
         assert!(loaded.stale);
         assert_eq!(loaded.dataset.seasons.len(), 1);
+        fs::remove_dir_all(root).expect("remove cache fixture");
+    }
+
+    #[test]
+    fn cached_manifest_exceeding_size_limit_is_rejected() {
+        let root = std::env::temp_dir().join(format!(
+            "nte-abyss-remote-oversized-cache-{}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&root).expect("create cache fixture");
+        fs::write(
+            root.join(CACHE_MANIFEST),
+            vec![b' '; MAX_MANIFEST_BYTES + 1],
+        )
+        .expect("write oversized cached manifest");
+
+        let error = load_cached_dataset(&root).expect_err("oversized cached manifest must fail");
+        assert!(matches!(error, AbyssRemoteError::ManifestInvalid(_)));
         fs::remove_dir_all(root).expect("remove cache fixture");
     }
 

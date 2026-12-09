@@ -49,6 +49,17 @@ describe("shared UI primitives", () => {
     expect(html).toContain('value="en" selected=""');
   });
 
+  it("renders a real <label htmlFor> when htmlFor is provided", () => {
+    const html = renderToStaticMarkup(
+      <FormRow label="Filter" htmlFor="filter-input">
+        <Input id="filter-input" defaultValue="" />
+      </FormRow>,
+    );
+    expect(html).toContain(
+      '<label class="ui-form-label cursor-pointer" for="filter-input"',
+    );
+  });
+
   it("forwards native input validation and disabled state", () => {
     const html = renderToStaticMarkup(
       <Input

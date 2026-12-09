@@ -13,6 +13,8 @@ pub(crate) struct DesktopRuntime {
     hud_always_on_top: AtomicBool,
     settings_revision: AtomicU64,
     onboarding_step: AtomicU64,
+    character_details_visible: AtomicBool,
+    team_details_visible: AtomicBool,
 }
 
 impl DesktopRuntime {
@@ -25,6 +27,8 @@ impl DesktopRuntime {
             hud_always_on_top: AtomicBool::new(hud_always_on_top),
             settings_revision: AtomicU64::new(0),
             onboarding_step: AtomicU64::new(0),
+            character_details_visible: AtomicBool::new(false),
+            team_details_visible: AtomicBool::new(false),
         }
     }
 
@@ -76,6 +80,23 @@ impl DesktopRuntime {
 
     pub(crate) fn onboarding_step(&self) -> usize {
         self.onboarding_step.load(Ordering::Acquire).min(3) as usize
+    }
+
+    pub(crate) fn character_details_visible(&self) -> bool {
+        self.character_details_visible.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn set_character_details_visible(&self, visible: bool) {
+        self.character_details_visible
+            .store(visible, Ordering::Release);
+    }
+
+    pub(crate) fn team_details_visible(&self) -> bool {
+        self.team_details_visible.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn set_team_details_visible(&self, visible: bool) {
+        self.team_details_visible.store(visible, Ordering::Release);
     }
 }
 

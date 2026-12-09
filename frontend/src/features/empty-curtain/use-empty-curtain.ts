@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useSnapshotStream } from "@/hooks/use-snapshot-stream";
+import { shouldAcceptDecimalVersion } from "@/lib/decimal-string";
 import {
   emptyCurtainClient,
   type ManageItemInput,
@@ -15,6 +16,7 @@ export function useEmptyCurtain() {
   const [notice, setNotice] = useState<CommandError | null>(null);
   const [actionPending, setActionPending] = useState(false);
   const mounted = useRef(true);
+  const actionPendingRef = useRef(false);
 
   useEffect(() => {
     mounted.current = true;
@@ -23,13 +25,26 @@ export function useEmptyCurtain() {
     };
   }, []);
 
+  const acceptIfAtLeast = (
+    current: EmptyCurtainSnapshot | null,
+    snapshot: EmptyCurtainSnapshot,
+  ) =>
+    shouldAcceptDecimalVersion(
+      current?.generation ?? null,
+      snapshot.generation,
+      true,
+    )
+      ? snapshot
+      : null;
+
   const { state, refreshing, applySnapshot, retry } =
     useSnapshotStream<EmptyCurtainSnapshot>({
       keepReadyOnReload: true,
       getSnapshot: () => emptyCurtainClient.getSnapshot(),
       subscribe: (onSnapshot, onError) =>
         emptyCurtainClient.subscribe(onSnapshot, onError),
-      reduceEvent: (_current, snapshot) => snapshot,
+      acceptInitial: acceptIfAtLeast,
+      reduceEvent: acceptIfAtLeast,
       onSnapshotApplied: (snapshot, source) => {
         if (source !== "stream") return;
         if (!snapshot.canOperate) {
@@ -74,6 +89,8 @@ export function useEmptyCurtain() {
 
   const runSnapshotAction = useCallback(
     async (operation: Promise<EmptyCurtainSnapshot>) => {
+      if (actionPendingRef.current) return;
+      actionPendingRef.current = true;
       setActionPending(true);
       setNotice(null);
       try {
@@ -82,6 +99,7 @@ export function useEmptyCurtain() {
       } catch (error) {
         if (mounted.current) setNotice(toCommandError(error));
       } finally {
+        actionPendingRef.current = false;
         if (mounted.current) setActionPending(false);
       }
     },
@@ -90,6 +108,8 @@ export function useEmptyCurtain() {
 
   const runFileAction = useCallback(
     async (operation: Promise<EmptyCurtainFileResult>) => {
+      if (actionPendingRef.current) return;
+      actionPendingRef.current = true;
       setActionPending(true);
       setNotice(null);
       try {
@@ -98,6 +118,7 @@ export function useEmptyCurtain() {
       } catch (error) {
         if (mounted.current) setNotice(toCommandError(error));
       } finally {
+        actionPendingRef.current = false;
         if (mounted.current) setActionPending(false);
       }
     },

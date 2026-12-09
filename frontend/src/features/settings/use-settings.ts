@@ -58,20 +58,26 @@ export function useSettings() {
     [],
   );
 
-  const refresh = useCallback(async () => {
-    if (mutationPending.current) return;
-    mutationPending.current = true;
-    setPendingAction("refresh");
-    setMutationError(null);
-    try {
-      const snapshot = await settingsClient.getSnapshot();
-      if (mounted.current) applySnapshot(snapshot, true);
-    } catch (error) {
-      if (mounted.current) setMutationError(toCommandError(error));
-    } finally {
-      mutationPending.current = false;
-      if (mounted.current) setPendingAction(null);
-    }
+  const refresh = useCallback((): Promise<void> => {
+    const run = async () => {
+      mutationPending.current = true;
+      if (mounted.current) {
+        setPendingAction("refresh");
+        setMutationError(null);
+      }
+      try {
+        const snapshot = await settingsClient.getSnapshot();
+        if (mounted.current) applySnapshot(snapshot, true);
+      } catch (error) {
+        if (mounted.current) setMutationError(toCommandError(error));
+      } finally {
+        mutationPending.current = false;
+        if (mounted.current) setPendingAction(null);
+      }
+    };
+    const pending = mutationQueue.current.then(run, run);
+    mutationQueue.current = pending;
+    return pending;
   }, [applySnapshot]);
 
   useEffect(() => {
@@ -81,7 +87,11 @@ export function useSettings() {
         if (active) applySnapshot(snapshot);
       },
       (error) => {
-        if (active) setState({ status: "error", error });
+        if (!active) return;
+        setState((current) =>
+          current.status === "ready" ? current : { status: "error", error },
+        );
+        setMutationError(error);
       },
     );
     return () => {
@@ -173,43 +183,59 @@ export function useSettings() {
       mutate("abyss-values", () => settingsClient.openAbyssValues()),
     importTeamData: (json: string) =>
       mutate("team-import", () => settingsClient.importTeamData(json)),
-    importTeamDataFile: async (): Promise<boolean | null> => {
-      if (mutationPending.current) return null;
-      mutationPending.current = true;
-      setPendingAction("team-import");
-      setMutationError(null);
-      try {
-        const result = await settingsClient.importTeamDataFile();
-        if (mounted.current) applySnapshot(result.settings);
-        return result.performed;
-      } catch (error) {
-        if (mounted.current) setMutationError(toCommandError(error));
-        return null;
-      } finally {
-        mutationPending.current = false;
-        if (mounted.current) setPendingAction(null);
-      }
+    importTeamDataFile: (): Promise<boolean | null> => {
+      const run = async (): Promise<boolean | null> => {
+        mutationPending.current = true;
+        if (mounted.current) {
+          setPendingAction("team-import");
+          setMutationError(null);
+        }
+        try {
+          const result = await settingsClient.importTeamDataFile();
+          if (mounted.current) applySnapshot(result.settings);
+          return result.performed;
+        } catch (error) {
+          if (mounted.current) setMutationError(toCommandError(error));
+          return null;
+        } finally {
+          mutationPending.current = false;
+          if (mounted.current) setPendingAction(null);
+        }
+      };
+      const pending = mutationQueue.current.then(run, run);
+      mutationQueue.current = pending.then(
+        () => undefined,
+        () => undefined,
+      );
+      return pending;
     },
-    exportTeamData: async (): Promise<boolean | null> => {
-      if (mutationPending.current) {
-        return null;
-      }
-      mutationPending.current = true;
-      setPendingAction("team-export");
-      setMutationError(null);
-      try {
-        return await settingsClient.exportTeamData();
-      } catch (error) {
+    exportTeamData: (): Promise<boolean | null> => {
+      const run = async (): Promise<boolean | null> => {
+        mutationPending.current = true;
         if (mounted.current) {
-          setMutationError(toCommandError(error));
+          setPendingAction("team-export");
+          setMutationError(null);
         }
-        return null;
-      } finally {
-        mutationPending.current = false;
-        if (mounted.current) {
-          setPendingAction(null);
+        try {
+          return await settingsClient.exportTeamData();
+        } catch (error) {
+          if (mounted.current) {
+            setMutationError(toCommandError(error));
+          }
+          return null;
+        } finally {
+          mutationPending.current = false;
+          if (mounted.current) {
+            setPendingAction(null);
+          }
         }
-      }
+      };
+      const pending = mutationQueue.current.then(run, run);
+      mutationQueue.current = pending.then(
+        () => undefined,
+        () => undefined,
+      );
+      return pending;
     },
     refreshCaptureFiles: () =>
       mutate("capture-files-refresh", () =>

@@ -174,4 +174,92 @@ describe("plugin-owned JSON Forms", () => {
       other: true,
     });
   });
+
+  it("validates required/min/max/integer fields declaratively without calling Function constructor", () => {
+    const OriginalFunction = globalThis.Function;
+    const functionSpy = vi.fn(() => {
+      throw new Error("Dynamic code generation is disallowed under strict CSP");
+    });
+    Object.defineProperty(globalThis, "Function", {
+      value: functionSpy,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const form: PluginForm = {
+        version: 1,
+        title: "CSP test",
+        translations: {},
+        data: {},
+        schema: {
+          type: "object",
+          required: ["name"],
+          properties: {
+            name: { type: "string", title: "Name" },
+            count: { type: "integer", title: "Count", minimum: 1, maximum: 10 },
+          },
+        },
+        uischema: {
+          type: "VerticalLayout",
+          elements: [
+            { type: "Control", scope: "#/properties/name" },
+            { type: "Control", scope: "#/properties/count" },
+            {
+              type: "Button",
+              options: { action: "submit", validate: true },
+            },
+          ],
+        },
+        actions: [
+          {
+            id: "submit",
+            label: "Apply",
+            confirmation: null,
+            requiresIdle: false,
+            dev: false,
+          },
+        ],
+      };
+
+      const invalidHtml = renderToStaticMarkup(
+        <PluginFormRenderer
+          form={form}
+          data={{ name: "", count: 1.5 }}
+          disabled={false}
+          capturing={false}
+          translate={(key) => key}
+          invoke={() => {}}
+          onChange={() => {}}
+        />,
+      );
+      expect(functionSpy).not.toHaveBeenCalled();
+      expect(invalidHtml).toContain('aria-invalid="true"');
+      expect(invalidHtml.match(/<button\b[^>]*>Apply<\/button>/)![0]).toContain(
+        'disabled=""',
+      );
+
+      const validHtml = renderToStaticMarkup(
+        <PluginFormRenderer
+          form={form}
+          data={{ name: "ok", count: 5 }}
+          disabled={false}
+          capturing={false}
+          translate={(key) => key}
+          invoke={() => {}}
+          onChange={() => {}}
+        />,
+      );
+      expect(functionSpy).not.toHaveBeenCalled();
+      expect(validHtml).not.toContain('aria-invalid="true"');
+      expect(
+        validHtml.match(/<button\b[^>]*>Apply<\/button>/)![0],
+      ).not.toContain('disabled=""');
+    } finally {
+      Object.defineProperty(globalThis, "Function", {
+        value: OriginalFunction,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
 });

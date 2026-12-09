@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePluginFormCatalog } from "./plugin-form-catalog";
 import { t } from "@/lib/i18n";
+import { formatCommandError } from "@/lib/tauri/command-error";
 import type { PluginPanel } from "@/lib/tauri/generated/PluginPanel";
 import { toolkitClient } from "@/lib/tauri/toolkit-client";
 import { PLUGIN_STATE } from "./release-control-groups";
@@ -87,7 +88,9 @@ export function PluginControls({
           <div className="space-y-3">
             <Alert variant="destructive">
               <TriangleAlert aria-hidden="true" />
-              <AlertDescription>{t(entry.error.messageKey)}</AlertDescription>
+              <AlertDescription>
+                {formatCommandError(entry.error)}
+              </AlertDescription>
             </Alert>
             <Button
               variant="outline"

@@ -326,10 +326,11 @@ fn extract_release_archive(
                 relative.display().to_string(),
             ));
         }
-        extracted_bytes = extracted_bytes
-            .checked_add(entry.size())
+        let declared_size = entry.size();
+        let remaining_budget = MAX_EXTRACTED_BYTES
+            .checked_sub(extracted_bytes)
             .ok_or(PrepareUpdateError::ArchiveTooLarge)?;
-        if extracted_bytes > MAX_EXTRACTED_BYTES {
+        if declared_size > remaining_budget {
             return Err(PrepareUpdateError::ArchiveTooLarge);
         }
         let target = staging_dir.join(&relative);
@@ -341,7 +342,33 @@ fn extract_release_archive(
             fs::create_dir_all(parent).map_err(PrepareUpdateError::File)?;
         }
         let mut output = File::create(&target).map_err(PrepareUpdateError::File)?;
-        io::copy(&mut entry, &mut output).map_err(PrepareUpdateError::File)?;
+        let copy_limit = declared_size.min(remaining_budget).saturating_add(1);
+        let copied = match io::copy(&mut (&mut entry).take(copy_limit), &mut output) {
+            Ok(copied) => copied,
+            Err(error) => {
+                drop(output);
+                let _ = fs::remove_file(&target);
+                return Err(if error.kind() == io::ErrorKind::InvalidData {
+                    PrepareUpdateError::Archive(error.to_string())
+                } else {
+                    PrepareUpdateError::File(error)
+                });
+            }
+        };
+        if copied > remaining_budget {
+            drop(output);
+            let _ = fs::remove_file(&target);
+            return Err(PrepareUpdateError::ArchiveTooLarge);
+        }
+        if copied != declared_size {
+            drop(output);
+            let _ = fs::remove_file(&target);
+            return Err(PrepareUpdateError::Archive(format!(
+                "entry {} size mismatch: declared {declared_size} bytes, extracted {copied} bytes",
+                relative.display()
+            )));
+        }
+        extracted_bytes += copied;
         output.flush().map_err(PrepareUpdateError::File)?;
         output.sync_all().map_err(PrepareUpdateError::File)?;
         files.push(relative);
@@ -392,7 +419,10 @@ mod tests {
             ".update/staging/file"
         )));
         assert!(!safe_managed_release_path(Path::new(
-            "plugins/mods-plugin.state.json"
+            ".data-cache/abyss/v1/manifest.json"
+        )));
+        assert!(!safe_managed_release_path(Path::new(
+            "mods/tools/NTE-Loader.exe"
         )));
         assert!(!safe_managed_release_path(Path::new(
             "plugins/equipment-plugin.state.json"
@@ -553,5 +583,54 @@ mod tests {
             health_marker_transaction_id(Path::new("health/app-0.3.6.json")),
             None
         );
+    }
+
+    #[test]
+    fn release_archive_rejects_forged_entry_size_without_unbounded_copy() {
+        let root = update_test_directory("forged-entry-size");
+        let package = root.join("release.zip");
+        let staging = root.join("staging");
+        fs::create_dir_all(&staging).unwrap();
+
+        let payload = vec![b'A'; 4096];
+        let mut archive = zip::ZipWriter::new(File::create(&package).unwrap());
+        archive
+            .start_file(
+                "nte-dps-tool.exe",
+                zip::write::SimpleFileOptions::default()
+                    .compression_method(zip::CompressionMethod::Deflated),
+            )
+            .unwrap();
+        archive.write_all(&payload).unwrap();
+        archive.finish().unwrap();
+
+        // Forge both local file header (+22..+26) and central directory header (+24..+28)
+        // uncompressed size fields from 4096 to 8.
+        let mut raw = fs::read(&package).unwrap();
+        let original_len = (payload.len() as u32).to_le_bytes();
+        let forged_len = 8_u32.to_le_bytes();
+        let local_pos = raw
+            .windows(4)
+            .position(|w| w == b"PK\x03\x04")
+            .expect("local file header");
+        assert_eq!(&raw[local_pos + 22..local_pos + 26], &original_len);
+        raw[local_pos + 22..local_pos + 26].copy_from_slice(&forged_len);
+
+        let central_pos = raw
+            .windows(4)
+            .position(|w| w == b"PK\x01\x02")
+            .expect("central directory header");
+        assert_eq!(&raw[central_pos + 24..central_pos + 28], &original_len);
+        raw[central_pos + 24..central_pos + 28].copy_from_slice(&forged_len);
+        fs::write(&package, raw).unwrap();
+
+        let error = extract_release_archive(&package, &staging)
+            .expect_err("forged uncompressed size must be rejected");
+        assert!(
+            matches!(error, PrepareUpdateError::Archive(_)),
+            "unexpected error: {error:?}"
+        );
+        assert!(!staging.join("nte-dps-tool.exe").exists());
+        fs::remove_dir_all(root).unwrap();
     }
 }

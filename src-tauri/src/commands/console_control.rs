@@ -8,13 +8,14 @@ use crate::{
     contract::CommandError,
     file_dialog,
     state::{AppState, DesktopWindowKind, PresentationError},
-    windows::{console, hud, main_dps},
+    windows::{console, hud},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, ts_rs::TS)]
 #[ts(export)]
 #[serde(rename_all = "kebab-case")]
 pub(crate) enum ConsoleControlAction {
+    StartCapture,
     ToggleCapture,
     ResetSession,
     ToggleHud,
@@ -34,6 +35,7 @@ pub(crate) async fn execute_console_control(
 ) -> Result<(), CommandError> {
     console::validate_window(&window)?;
     match action {
+        ConsoleControlAction::StartCapture => start_capture(&state),
         ConsoleControlAction::ToggleCapture => toggle_capture(&state),
         ConsoleControlAction::ResetSession => {
             state.ensure_session_undo_runtime_available()?;
@@ -71,6 +73,18 @@ pub(crate) async fn execute_console_control(
     }
 }
 
+fn start_capture(state: &AppState) -> Result<(), CommandError> {
+    match state.capture_phase() {
+        LiveCapturePhase::Starting | LiveCapturePhase::Running => Ok(()),
+        LiveCapturePhase::Stopping
+        | LiveCapturePhase::Idle
+        | LiveCapturePhase::Stopped
+        | LiveCapturePhase::Failed => state
+            .request_capture_start(false)
+            .map_err(CommandError::from),
+    }
+}
+
 fn toggle_capture(state: &AppState) -> Result<(), CommandError> {
     match state.capture_phase() {
         LiveCapturePhase::Starting | LiveCapturePhase::Running => {
@@ -91,31 +105,14 @@ fn toggle_hud(app: &AppHandle, state: &AppState) -> Result<(), CommandError> {
         .is_visible()
         .map_err(|_| CommandError::window_operation_failed())?
     {
-        window
-            .hide()
-            .map_err(|_| CommandError::window_operation_failed())
+        crate::windows::hide_hud_overlay(app, state)
     } else {
-        hud::set_passthrough(&window, state, false)?;
-        window
-            .show()
-            .and_then(|_| window.unminimize())
-            .map_err(|_| CommandError::window_operation_failed())
+        crate::windows::show_hud_overlay(app, state, false, true)
     }
 }
 
 fn toggle_passthrough(app: &AppHandle, state: &AppState) -> Result<(), CommandError> {
-    let hud_window = app.get_webview_window(hud::HUD_WINDOW_LABEL);
-    if let Some(window) = hud_window.as_ref()
-        && window
-            .is_visible()
-            .map_err(|_| CommandError::window_operation_failed())?
-    {
-        return hud::toggle_passthrough(window, state);
-    }
-    let main_window = app
-        .get_webview_window(main_dps::MAIN_DPS_WINDOW_LABEL)
-        .ok_or_else(CommandError::window_operation_failed)?;
-    main_dps::toggle_passthrough(&main_window, state)
+    crate::windows::toggle_overlay_passthrough(app, state)
 }
 
 fn toggle_pin(state: &AppState, console_window: &WebviewWindow) -> Result<(), CommandError> {

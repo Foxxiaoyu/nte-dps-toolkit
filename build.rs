@@ -8,6 +8,7 @@ use flate2::write::ZlibEncoder;
 use serde_json::Value;
 
 const EXCLUDED_EMBEDDED_RESOURCES: &[&str] = &[
+    "res/contract-semver-conformance.json",
     "res/data/asset_manifest.json",
     "res/data/asset_report.json",
     "res/data/core_manifest.json",

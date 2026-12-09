@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Eye, EyeOff } from "lucide-react";
 
+import { FloatingActionNotice } from "@/components/nte/action-notice";
 import { AnimatedNumber } from "@/components/nte/animated-number";
 import { MaxHpCompressionEffect } from "@/components/nte/max-hp-compression-effect";
 import { Button } from "@/components/ui/button";
@@ -64,7 +65,15 @@ export function MainDpsTeamSection({
   const [context, setContext] = useState<{
     row: MainDpsCharacterSnapshot;
   } | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<"copied" | "error" | null>(
+    null,
+  );
   useCloseOnWindowBlur(context !== null, () => setContext(null));
+  useEffect(() => {
+    if (copyFeedback === null) return;
+    const timer = window.setTimeout(() => setCopyFeedback(null), 1_800);
+    return () => window.clearTimeout(timer);
+  }, [copyFeedback]);
   const characters = snapshot.readout.characters.filter(
     (row) => !hiddenCharacters.has(row.characterId),
   );
@@ -77,6 +86,14 @@ export function MainDpsTeamSection({
 
   return (
     <section className="main-dps-team-section flex min-h-0 flex-1 flex-col gap-2">
+      {copyFeedback !== null && (
+        <FloatingActionNotice
+          compact
+          status={copyFeedback === "copied" ? "success" : "error"}
+          message={t(copyFeedback === "copied" ? "Copied" : "Copy failed")}
+          onDismiss={() => setCopyFeedback(null)}
+        />
+      )}
       <div className="flex min-w-0 items-center gap-3">
         <h1 className="text-sm font-medium">{t("Team")}</h1>
         <span className="main-dps-team-hint min-w-0 flex-1 truncate text-xs text-muted-foreground">
@@ -193,23 +210,25 @@ export function MainDpsTeamSection({
                   </ContextMenuItem>
                   <ContextMenuItem
                     className="gap-2 px-3 py-2"
-                    onClick={() =>
-                      void navigator.clipboard.writeText(
-                        [
-                          tf("Character: {}", [context.row.name]),
-                          tf("DPS: {}", [formatMainMetric(context.row.dps)]),
-                          tf("Damage: {}", [
-                            formatMainMetric(context.row.damage),
-                          ]),
-                          tf("Share: {}%", [
-                            context.row.damageSharePercent.toFixed(1),
-                          ]),
-                          tf("Taken: {}", [
-                            formatMainMetric(context.row.damageTaken),
-                          ]),
-                        ].join("\n"),
-                      )
-                    }
+                    onClick={() => {
+                      const text = [
+                        tf("Character: {}", [context.row.name]),
+                        tf("DPS: {}", [formatMainMetric(context.row.dps)]),
+                        tf("Damage: {}", [
+                          formatMainMetric(context.row.damage),
+                        ]),
+                        tf("Share: {}%", [
+                          context.row.damageSharePercent.toFixed(1),
+                        ]),
+                        tf("Taken: {}", [
+                          formatMainMetric(context.row.damageTaken),
+                        ]),
+                      ].join("\n");
+                      void navigator.clipboard
+                        .writeText(text)
+                        .then(() => setCopyFeedback("copied"))
+                        .catch(() => setCopyFeedback("error"));
+                    }}
                   >
                     <Copy className="size-4" aria-hidden="true" />
                     {t("Copy values")}
@@ -248,7 +267,7 @@ function CharacterRow({
   return (
     <button
       type="button"
-      className="main-dps-character-row motion-list-item grid items-center gap-2 overflow-hidden rounded-lg border bg-card text-left transition-colors hover:bg-muted/60"
+      className="main-dps-character-row motion-list-item grid items-center gap-2 overflow-hidden rounded-lg border bg-card text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
       style={
         {
           "--main-dps-character-accent": accent,
@@ -258,7 +277,7 @@ function CharacterRow({
       onClick={onClick}
       onContextMenu={onContext}
     >
-      <span className="main-dps-character-attribute grid size-5 place-items-center text-xs font-medium text-[var(--main-dps-character-accent)]">
+      <span className="main-dps-character-attribute grid size-5 place-items-center text-xs font-medium text-(--main-dps-character-accent)">
         {attribute === null ? (
           `#${index + 1}`
         ) : (
@@ -292,7 +311,7 @@ function CharacterRow({
       </span>
       <span className="absolute inset-x-2 bottom-0.5 h-0.5 overflow-hidden rounded-full bg-muted">
         <span
-          className="motion-bar block h-full rounded-full bg-[var(--main-dps-character-accent)]"
+          className="motion-bar block h-full rounded-full bg-(--main-dps-character-accent)"
           style={{ width: `${Math.min(100, row.damageSharePercent)}%` }}
         />
       </span>
@@ -384,7 +403,7 @@ function DamageAttributionStrip({
         <button
           type="button"
           key={item.label}
-          className="rounded-md border bg-background px-2 py-1 whitespace-nowrap transition-colors hover:bg-muted"
+          className="rounded-md border bg-background px-2 py-1 whitespace-nowrap outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => onOpen(item.filter)}
         >
           {item.label}

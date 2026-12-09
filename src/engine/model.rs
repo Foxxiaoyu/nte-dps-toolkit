@@ -1821,7 +1821,9 @@ impl SkillBreakdownIndex {
     fn observe_unknown_character(&mut self, char_id: u32) {
         if let Some(hits) = self.unknown_characters.get_mut(&char_id) {
             *hits += 1;
-        } else if self.unknown_characters.len() < MAX_INDEXED_UNKNOWN_CHARACTERS {
+        } else if self.unknown_character_overflow_hits == 0
+            && self.unknown_characters.len() < MAX_INDEXED_UNKNOWN_CHARACTERS
+        {
             self.unknown_characters.insert(char_id, 1);
         } else {
             self.unknown_character_overflow_hits += 1;
@@ -1846,7 +1848,13 @@ impl SkillBreakdownIndex {
 
     fn observe_entry(&mut self, hit: &Hit, entry: SkillEntryRef, damage: f64) {
         let key = skill_breakdown_key(hit, &entry);
-        if self.rows.contains_key(&key) || self.rows.len() < MAX_INDEXED_SKILL_ROWS {
+        // Never admit a brand-new key into `rows` while `overflow_row` still holds hits:
+        // otherwise a key that previously spilled into overflow could later occupy a freed
+        // slot in `rows`, causing subsequent removals of the overflowed hit to subtract
+        // from `rows[key]` and strand damage in `overflow_row`.
+        if self.rows.contains_key(&key)
+            || (self.overflow_row.is_none() && self.rows.len() < MAX_INDEXED_SKILL_ROWS)
+        {
             push_skill_breakdown_entry(&mut self.rows, hit, entry, damage);
             return;
         }
@@ -1901,7 +1909,8 @@ impl SkillBreakdownIndex {
     fn observe_unmapped_effect(&mut self, index: u32, damage: f64) {
         use std::collections::hash_map::Entry;
 
-        let has_room = self.unmapped_gameplay_effects.len() < MAX_INDEXED_UNMAPPED_GAMEPLAY_EFFECTS;
+        let has_room = self.overflow_unmapped_gameplay_effect.is_none()
+            && self.unmapped_gameplay_effects.len() < MAX_INDEXED_UNMAPPED_GAMEPLAY_EFFECTS;
         let effect = match self.unmapped_gameplay_effects.entry(index) {
             Entry::Occupied(slot) => slot.into_mut(),
             Entry::Vacant(slot) if has_room && index != SKILL_OVERFLOW_EFFECT_INDEX => {
@@ -9889,5 +9898,85 @@ mod tests {
     #[test]
     fn combat_segments_empty_series_has_no_segments() {
         assert!(summarize_combat_segments(&TimelineSeries::default(), 5.0).is_empty());
+    }
+
+    #[test]
+    fn skill_breakdown_index_prevents_overflow_and_indexed_key_collision() {
+        let mut index = SkillBreakdownIndex::default();
+        let mut seeded_hits = Vec::with_capacity(MAX_INDEXED_SKILL_ROWS);
+        for i in 1..=(MAX_INDEXED_SKILL_ROWS as u32) {
+            let mut hit = test_hit(i as f64, i, "outgoing", 10.0);
+            hit.damage_name = Some(format!("Skill_{i}"));
+            if i <= MAX_INDEXED_UNMAPPED_GAMEPLAY_EFFECTS as u32 {
+                hit.gameplay_effect_index = Some(i);
+            }
+            if i <= MAX_INDEXED_UNKNOWN_CHARACTERS as u32 {
+                hit.char_known = false;
+            }
+            index.observe_hit(&hit);
+            seeded_hits.push(hit);
+        }
+
+        // Key K spills into overflow across rows, unmapped effects, and unknown characters.
+        let overflow_id = MAX_INDEXED_SKILL_ROWS as u32 + 1;
+        let mut overflow_hit_a = test_hit(5000.0, overflow_id, "outgoing", 500.0);
+        overflow_hit_a.damage_name = Some("OverflowSkill".to_owned());
+        overflow_hit_a.gameplay_effect_index = Some(overflow_id);
+        overflow_hit_a.char_known = false;
+        index.observe_hit(&overflow_hit_a);
+
+        // Free one slot from each indexed map.
+        index.remove_hit(&seeded_hits[0]);
+
+        // Observing a second hit with the same key K must remain in overflow rather than
+        // claiming the freed indexed slot.
+        let mut overflow_hit_b = test_hit(5001.0, overflow_id, "outgoing", 50.0);
+        overflow_hit_b.damage_name = Some("OverflowSkill".to_owned());
+        overflow_hit_b.gameplay_effect_index = Some(overflow_id);
+        overflow_hit_b.char_known = false;
+        index.observe_hit(&overflow_hit_b);
+
+        // Removing the first overflowed hit (500.0) must leave exactly 50.0 in overflow,
+        // without corrupting or stranding damage.
+        index.remove_hit(&overflow_hit_a);
+        let projected = index.project();
+        let expected_indexed_damage = (MAX_INDEXED_SKILL_ROWS - 1) as f64 * 10.0;
+        let projected_row_damage: f64 = projected.rows.iter().map(|row| row.damage).sum();
+        assert!((projected_row_damage - (expected_indexed_damage + 50.0)).abs() < 1e-6);
+        assert_eq!(index.overflow_row.as_ref().map(|r| r.hits), Some(1));
+        assert!(
+            (index.overflow_row.as_ref().unwrap().damage - 50.0).abs() < 1e-6,
+            "overflow row must hold exact remaining hit damage"
+        );
+        assert_eq!(
+            index
+                .overflow_unmapped_gameplay_effect
+                .as_ref()
+                .map(|e| e.hits),
+            Some(1)
+        );
+        assert!(
+            (index
+                .overflow_unmapped_gameplay_effect
+                .as_ref()
+                .unwrap()
+                .damage
+                - 50.0)
+                .abs()
+                < 1e-6
+        );
+        assert_eq!(index.unknown_character_overflow_hits, 1);
+
+        // Once the last overflowed hit is removed, overflow clears and new keys can be indexed again.
+        index.remove_hit(&overflow_hit_b);
+        assert!(index.overflow_row.is_none());
+        assert!(index.overflow_unmapped_gameplay_effect.is_none());
+        assert_eq!(index.unknown_character_overflow_hits, 0);
+
+        let mut fresh_hit = test_hit(5002.0, overflow_id + 1, "outgoing", 75.0);
+        fresh_hit.damage_name = Some("FreshSkill".to_owned());
+        index.observe_hit(&fresh_hit);
+        assert!(index.overflow_row.is_none());
+        assert_eq!(index.rows.len(), MAX_INDEXED_SKILL_ROWS);
     }
 }

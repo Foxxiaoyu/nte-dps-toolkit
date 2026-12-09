@@ -114,6 +114,7 @@ export function settingsFixture(): SettingsSnapshot {
     teamData: {
       available: true,
       upperImported: false,
+      middleImported: false,
       lowerImported: false,
     },
     alwaysOnTop: true,

@@ -20,9 +20,23 @@ import {
 } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/form-controls";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Card,
   CardAction,
@@ -56,9 +70,9 @@ import type { HistoryCharacterSnapshot } from "@/lib/tauri/generated/HistoryChar
 import type { HistoryComparisonSnapshot } from "@/lib/tauri/generated/HistoryComparisonSnapshot";
 import type { HistoryRecordSnapshot } from "@/lib/tauri/generated/HistoryRecordSnapshot";
 import type { HistorySkillSnapshot } from "@/lib/tauri/generated/HistorySkillSnapshot";
-import { toCommandError } from "@/lib/tauri/command-error";
+import { formatCommandError, toCommandError } from "@/lib/tauri/command-error";
 import { cn } from "@/lib/utils";
-import { technicalClient } from "@/lib/tauri/technical-client";
+import { consoleControlClient } from "@/lib/tauri/console-control-client";
 import { diagnosticsClient } from "@/lib/tauri/diagnostics-client";
 
 import {
@@ -86,6 +100,7 @@ export function HistoryPage() {
   const [rightId, setRightId] = useState("");
   const [capturePending, setCapturePending] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
+  const [confirmImportJson, setConfirmImportJson] = useState(false);
   const [contextMenu, setContextMenu] = useState<string | null>(null);
 
   const records = useMemo(
@@ -93,29 +108,25 @@ export function HistoryPage() {
       history.state.status === "ready" ? history.state.snapshot.records : [],
     [history.state],
   );
-  useEffect(() => {
-    setSelectedId((current) => selectHistoryRecord(records, current));
-    setLeftId((current) => selectHistoryRecord(records, current) ?? "");
-    setRightId((current) => {
-      if (records.some((record) => record.id === current)) return current;
-      return records[1]?.id ?? "";
-    });
-  }, [records]);
+  const effectiveSelectedId =
+    preferredRecordId !== null &&
+    records.some((record) => record.id === preferredRecordId)
+      ? preferredRecordId
+      : selectHistoryRecord(records, selectedId);
+  const effectiveLeftId = selectHistoryRecord(records, leftId) ?? "";
+  const effectiveRightId = records.some((record) => record.id === rightId)
+    ? rightId
+    : (records[1]?.id ?? "");
 
-  useEffect(() => {
-    if (
-      preferredRecordId !== null &&
-      records.some((record) => record.id === preferredRecordId)
-    ) {
-      setSelectedId(preferredRecordId);
-      clearPreferredRecordId();
-    }
-  }, [clearPreferredRecordId, preferredRecordId, records]);
+  const selectRecord = (id: string | null) => {
+    if (preferredRecordId !== null) clearPreferredRecordId();
+    setSelectedId(id);
+  };
 
-  const leftRecord = historyRecordById(records, leftId);
-  const rightRecord = historyRecordById(records, rightId);
+  const leftRecord = historyRecordById(records, effectiveLeftId);
+  const rightRecord = historyRecordById(records, effectiveRightId);
   const comparisonKey =
-    validHistoryComparisonPair(records, leftId, rightId) &&
+    validHistoryComparisonPair(records, effectiveLeftId, effectiveRightId) &&
     leftRecord !== null &&
     rightRecord !== null
       ? `${leftRecord.id}:${leftRecord.recordedAt}:${rightRecord.id}:${rightRecord.recordedAt}`
@@ -126,12 +137,18 @@ export function HistoryPage() {
       clearComparison();
       return;
     }
-    void compare(leftId, rightId);
-  }, [clearComparison, compare, comparisonKey, leftId, rightId]);
+    void compare(effectiveLeftId, effectiveRightId);
+  }, [
+    clearComparison,
+    compare,
+    comparisonKey,
+    effectiveLeftId,
+    effectiveRightId,
+  ]);
 
   useCloseOnWindowBlur(contextMenu !== null, () => setContextMenu(null));
 
-  const selected = historyRecordById(records, selectedId);
+  const selected = historyRecordById(records, effectiveSelectedId);
   const busy = history.pendingAction !== null;
 
   async function startCapture() {
@@ -139,22 +156,27 @@ export function HistoryPage() {
     setCapturePending(true);
     setCaptureError(null);
     try {
-      await technicalClient.startCapture();
+      await consoleControlClient.execute("start-capture");
     } catch (error) {
-      setCaptureError(toCommandError(error).messageKey);
+      setCaptureError(formatCommandError(error));
     } finally {
       setCapturePending(false);
     }
   }
 
-  async function importCaptureJson() {
+  async function importCaptureJson(replaceCurrent = false) {
     if (capturePending) return;
     setCapturePending(true);
     setCaptureError(null);
     try {
-      await diagnosticsClient.importJson();
+      await diagnosticsClient.importJson(replaceCurrent);
     } catch (error) {
-      setCaptureError(toCommandError(error).messageKey);
+      const parsed = toCommandError(error);
+      if (parsed.code === "confirmation_required" && !replaceCurrent) {
+        setConfirmImportJson(true);
+        return;
+      }
+      setCaptureError(formatCommandError(parsed));
     } finally {
       setCapturePending(false);
     }
@@ -166,7 +188,11 @@ export function HistoryPage() {
       <div className="flex min-h-0 flex-1 items-center justify-center p-6">
         <Alert variant="destructive" className="max-w-xl">
           <AlertTitle>{t("History records could not be loaded.")}</AlertTitle>
-          <AlertDescription>{t(history.state.messageKey)}</AlertDescription>
+          <AlertDescription>
+            {history.mutationError
+              ? formatCommandError(history.mutationError)
+              : t(history.state.messageKey)}
+          </AlertDescription>
           <Button
             className="mt-3"
             size="sm"
@@ -211,20 +237,28 @@ export function HistoryPage() {
               >
                 <Upload className="size-4" /> {t("Import record JSON")}
               </Button>
-              <Button
-                aria-label={t("Reload")}
-                disabled={busy}
-                size="icon-sm"
-                variant="outline"
-                onClick={() => void history.refresh()}
-              >
-                <RefreshCw
-                  className={cn(
-                    "size-4",
-                    history.pendingAction === "reload" && "animate-spin",
-                  )}
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label={t("Reload")}
+                      disabled={busy}
+                      size="icon-sm"
+                      variant="outline"
+                      onClick={() => void history.refresh()}
+                    >
+                      <RefreshCw
+                        className={cn(
+                          "size-4",
+                          history.pendingAction === "reload" && "animate-spin",
+                        )}
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  }
                 />
-              </Button>
+                <TooltipContent>{t("Reload")}</TooltipContent>
+              </Tooltip>
               <span className="text-xs text-muted-foreground">
                 {tf("{} records", [String(records.length)])}
               </span>
@@ -257,7 +291,7 @@ export function HistoryPage() {
               <Alert variant="destructive" className="mx-5 mt-4 w-auto">
                 <AlertTitle>{t("History operation failed")}</AlertTitle>
                 <AlertDescription>
-                  {t(history.mutationError.messageKey)}
+                  {formatCommandError(history.mutationError)}
                 </AlertDescription>
               </Alert>
             )}
@@ -265,7 +299,7 @@ export function HistoryPage() {
             {captureError && (
               <Alert variant="destructive" className="mx-5 mt-4 w-auto">
                 <AlertTitle>{t("Capture start failed")}</AlertTitle>
-                <AlertDescription>{t(captureError)}</AlertDescription>
+                <AlertDescription>{captureError}</AlertDescription>
               </Alert>
             )}
 
@@ -361,7 +395,7 @@ export function HistoryPage() {
                         event.key === "ArrowDown" ? 1 : -1,
                       );
                       buttons[next]?.focus();
-                      setSelectedId(records[next]?.id ?? null);
+                      selectRecord(records[next]?.id ?? null);
                     }}
                   >
                     {records.map((record) => (
@@ -370,15 +404,15 @@ export function HistoryPage() {
                         type="button"
                         role="option"
                         data-history-record
-                        aria-selected={record.id === selectedId}
+                        aria-selected={record.id === effectiveSelectedId}
                         className={cn(
-                          "flex min-h-16 min-w-64 shrink-0 flex-col gap-0.5 rounded-md px-3 py-2 text-left text-sm hover:bg-muted min-[1000px]:mb-1 min-[1000px]:w-full min-[1000px]:min-w-0",
-                          record.id === selectedId &&
+                          "flex min-h-16 min-w-64 shrink-0 flex-col gap-0.5 rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring min-[1000px]:mb-1 min-[1000px]:w-full min-[1000px]:min-w-0",
+                          record.id === effectiveSelectedId &&
                             "bg-primary text-primary-foreground hover:bg-primary",
                         )}
-                        onClick={() => setSelectedId(record.id)}
+                        onClick={() => selectRecord(record.id)}
                         onContextMenu={() => {
-                          setSelectedId(record.id);
+                          selectRecord(record.id);
                           setContextMenu(record.id);
                         }}
                       >
@@ -389,7 +423,7 @@ export function HistoryPage() {
                           <span
                             className={cn(
                               "truncate text-xs text-muted-foreground",
-                              record.id === selectedId &&
+                              record.id === effectiveSelectedId &&
                                 "text-primary-foreground/75",
                             )}
                             title={record.partyLabel}
@@ -400,7 +434,7 @@ export function HistoryPage() {
                         <span
                           className={cn(
                             "text-xs text-muted-foreground",
-                            record.id === selectedId &&
+                            record.id === effectiveSelectedId &&
                               "text-primary-foreground/75",
                           )}
                         >
@@ -436,9 +470,9 @@ export function HistoryPage() {
                     <ComparePanel
                       busy={busy}
                       comparison={history.comparison}
-                      leftId={leftId}
+                      leftId={effectiveLeftId}
                       records={records}
-                      rightId={rightId}
+                      rightId={effectiveRightId}
                       onLeftChange={setLeftId}
                       onRightChange={setRightId}
                       onUseAdjacent={() => {
@@ -457,6 +491,47 @@ export function HistoryPage() {
                 </div>
               </PageScrollArea>
             )}
+            <AlertDialog
+              open={confirmImportJson}
+              onOpenChange={(open) => {
+                if (!open && !capturePending) setConfirmImportJson(false);
+              }}
+            >
+              <AlertDialogPortal>
+                <AlertDialogBackdrop className="z-[80]" />
+                <AlertDialogPopup className="top-1/2 left-1/2 z-[81] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-background p-5 shadow-xl">
+                  <AlertDialogTitle>{t("Confirm Import")}</AlertDialogTitle>
+                  <AlertDialogDescription className="mt-2">
+                    {t(
+                      "Importing a replay stops the current task and clears existing stats.",
+                    )}
+                  </AlertDialogDescription>
+                  <div className="mt-5 flex justify-end gap-2">
+                    <AlertDialogClose
+                      render={
+                        <Button
+                          variant="outline"
+                          autoFocus
+                          disabled={capturePending}
+                        />
+                      }
+                    >
+                      {t("Cancel")}
+                    </AlertDialogClose>
+                    <Button
+                      variant="destructive"
+                      disabled={capturePending}
+                      onClick={() => {
+                        setConfirmImportJson(false);
+                        void importCaptureJson(true);
+                      }}
+                    >
+                      {t("Import")}
+                    </Button>
+                  </div>
+                </AlertDialogPopup>
+              </AlertDialogPortal>
+            </AlertDialog>
           </section>
         }
       />
@@ -467,9 +542,9 @@ export function HistoryPage() {
           records={records}
           onDelete={(recordId) => void history.deleteRecord(recordId)}
           onExport={(recordId) => void history.exportRecordFile(recordId)}
-          onSelect={setSelectedId}
+          onSelect={selectRecord}
           onCompare={(recordId, adjacentId) => {
-            setSelectedId(recordId);
+            selectRecord(recordId);
             setLeftId(recordId);
             setRightId(adjacentId);
           }}
@@ -611,24 +686,39 @@ function RecordDetail({
                 {t("Set as Upper Prediction")}
               </Button>
             )}
-            <Button
-              aria-label={t("Export JSON")}
-              disabled={busy}
-              size="icon-sm"
-              variant="ghost"
-              onClick={onExport}
-            >
-              <Download />
-            </Button>
-            <Button
-              aria-label={t("Delete")}
-              disabled={busy}
-              size="icon-sm"
-              variant="ghost"
-              onClick={onDelete}
-            >
-              <Trash2 />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label={t("Export JSON")}
+                    disabled={busy}
+                    size="icon-sm"
+                    variant="ghost"
+                    onClick={onExport}
+                  >
+                    <Download aria-hidden="true" />
+                  </Button>
+                }
+              />
+              <TooltipContent>{t("Export JSON")}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label={t("Delete")}
+                    className="hover:text-destructive"
+                    disabled={busy}
+                    size="icon-sm"
+                    variant="ghost"
+                    onClick={onDelete}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                }
+              />
+              <TooltipContent>{t("Delete")}</TooltipContent>
+            </Tooltip>
           </CardAction>
         </CardHeader>
         <CardContent>

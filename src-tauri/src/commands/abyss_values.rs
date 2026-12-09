@@ -1,5 +1,5 @@
 use nte_dps_tool::{
-    core::team_data::parse_team_data, engine::model::AbyssHalf, storage::abyss_remote,
+    core::team_data::parse_team_data, engine::abyss_data::AbyssRoute, storage::abyss_remote,
 };
 use tauri::{State, WebviewWindow};
 
@@ -46,18 +46,17 @@ pub(crate) async fn get_abyss_values_snapshot(
 
 #[tauri::command]
 pub(crate) fn import_abyss_prediction_team(
-    half: AbyssHalf,
+    route: AbyssRoute,
     json: String,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<AbyssPredictionTeamsSnapshot, CommandError> {
     abyss_values::validate_window(&window)?;
-    let upper = half == AbyssHalf::First;
     let export = parse_team_data(&json).map_err(|detail| {
         log::warn!("reject imported abyss team data: {detail}");
         CommandError::team_data_invalid()
     })?;
-    if !state.import_abyss_team(export, upper)? {
+    if !state.import_abyss_team(export, route)? {
         return Err(CommandError::abyss_team_unavailable());
     }
     Ok(state.imported_abyss_teams()?.into())
@@ -65,12 +64,12 @@ pub(crate) fn import_abyss_prediction_team(
 
 #[tauri::command]
 pub(crate) fn import_current_abyss_prediction_team(
-    half: AbyssHalf,
+    route: AbyssRoute,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<AbyssPredictionTeamsSnapshot, CommandError> {
     abyss_values::validate_window(&window)?;
-    if !state.import_current_abyss_team(half == AbyssHalf::First)? {
+    if !state.import_current_abyss_team(route)? {
         return Err(CommandError::abyss_team_unavailable());
     }
     Ok(state.imported_abyss_teams()?.into())
@@ -78,22 +77,24 @@ pub(crate) fn import_current_abyss_prediction_team(
 
 #[tauri::command]
 pub(crate) fn clear_abyss_prediction_team(
-    half: AbyssHalf,
+    route: AbyssRoute,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<AbyssPredictionTeamsSnapshot, CommandError> {
     abyss_values::validate_window(&window)?;
-    state.clear_abyss_team(half == AbyssHalf::First)?;
+    state.clear_abyss_team(route)?;
     Ok(state.imported_abyss_teams()?.into())
 }
 
 #[tauri::command]
 pub(crate) fn swap_abyss_prediction_teams(
+    first: AbyssRoute,
+    second: AbyssRoute,
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<AbyssPredictionTeamsSnapshot, CommandError> {
     abyss_values::validate_window(&window)?;
-    state.swap_abyss_teams()?;
+    state.swap_abyss_teams(first, second)?;
     Ok(state.imported_abyss_teams()?.into())
 }
 

@@ -15,6 +15,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form-controls";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { t, tf } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { CharacterResponse } from "@/lib/tauri/generated/CharacterResponse";
@@ -143,15 +148,22 @@ export function CharacterDataPage({
                 disabled={model.pending}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <Button
-                type="submit"
-                variant="outline"
-                size="icon"
-                disabled={model.pending}
-                aria-label={t("Search")}
-              >
-                <Search className="size-4" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      size="icon"
+                      disabled={model.pending}
+                      aria-label={t("Search")}
+                    >
+                      <Search className="size-4" aria-hidden="true" />
+                    </Button>
+                  }
+                />
+                <TooltipContent>{t("Search")}</TooltipContent>
+              </Tooltip>
             </form>
             <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
               {page.records.length === 0 ? (
@@ -199,32 +211,44 @@ export function CharacterDataPage({
               )}
             </div>
             <footer className="flex items-center justify-between gap-1 border-t px-2 py-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={t("Previous")}
-                title={t("Previous")}
-                disabled={model.pending || page.offset === 0}
-                onClick={() => read(page.offset - 16)}
-              >
-                <ChevronLeft aria-hidden="true" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={t("Previous")}
+                      disabled={model.pending || page.offset === 0}
+                      onClick={() => read(page.offset - 16)}
+                    >
+                      <ChevronLeft aria-hidden="true" />
+                    </Button>
+                  }
+                />
+                <TooltipContent>{t("Previous")}</TooltipContent>
+              </Tooltip>
               <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
                 {tf("Total {} entries", [String(page.total)])}
               </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={t("Next")}
-                title={t("Next")}
-                disabled={model.pending || page.offset + 16 >= page.total}
-                onClick={() => read(page.offset + 16)}
-              >
-                <ChevronRight aria-hidden="true" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={t("Next")}
+                      disabled={model.pending || page.offset + 16 >= page.total}
+                      onClick={() => read(page.offset + 16)}
+                    >
+                      <ChevronRight aria-hidden="true" />
+                    </Button>
+                  }
+                />
+                <TooltipContent>{t("Next")}</TooltipContent>
+              </Tooltip>
             </footer>
           </aside>
-          <main className="@container min-h-0 min-w-0 overflow-y-auto rounded-xl border bg-card p-3 max-[800px]:shrink-0 max-[800px]:overflow-visible">
+          <div className="@container min-h-0 min-w-0 overflow-y-auto rounded-xl border bg-card p-3 max-[800px]:shrink-0 max-[800px]:overflow-visible">
             {!page.complete ? (
               <Alert className="mb-4">
                 <AlertTitle>{t("Partial snapshot")}</AlertTitle>
@@ -242,7 +266,7 @@ export function CharacterDataPage({
                 {t("No owned characters in this snapshot.")}
               </p>
             )}
-          </main>
+          </div>
         </div>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center text-sm text-muted-foreground">

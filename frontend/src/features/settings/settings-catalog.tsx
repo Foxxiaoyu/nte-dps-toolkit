@@ -266,8 +266,9 @@ function InterfaceSettingsCard({
 
   return (
     <SettingsCard icon={Languages} titleKey="Interface">
-      <SettingsRow labelKey="Language">
+      <SettingsRow labelKey="Language" htmlFor="settings-language">
         <NativeSelect
+          id="settings-language"
           disabled={pending}
           ariaLabel={t("Language")}
           value={settings.language}
@@ -295,8 +296,9 @@ function InterfaceSettingsCard({
           ))}
         </div>
       </SettingsRow>
-      <SettingsRow labelKey="Theme Preset">
+      <SettingsRow labelKey="Theme Preset" htmlFor="settings-theme-preset">
         <NativeSelect
+          id="settings-theme-preset"
           disabled={pending}
           ariaLabel={t("Theme Preset")}
           value={settings.themePreset}
@@ -311,8 +313,9 @@ function InterfaceSettingsCard({
           }))}
         />
       </SettingsRow>
-      <SettingsRow labelKey="Accent">
+      <SettingsRow labelKey="Accent" htmlFor="settings-accent">
         <NativeSelect
+          id="settings-accent"
           disabled={pending}
           ariaLabel={t("Accent")}
           value={settings.accent}
@@ -325,8 +328,9 @@ function InterfaceSettingsCard({
           }))}
         />
       </SettingsRow>
-      <SettingsRow labelKey="Density">
+      <SettingsRow labelKey="Density" htmlFor="settings-density">
         <NativeSelect
+          id="settings-density"
           disabled={pending}
           ariaLabel={t("Density")}
           value={settings.density}
@@ -466,7 +470,11 @@ function SoftwareUpdateCard({
                 onClick={() => void actions.downloadUpdate(available.component)}
               >
                 <Download aria-hidden="true" />
-                {t("Download application update")}
+                {available.component === "app"
+                  ? t("Download application update")
+                  : tf("Download {} update", [
+                      t(updateComponentLabelKey(available.component)),
+                    ])}
               </Button>
             </div>
           </section>
@@ -586,8 +594,10 @@ function ParseSettingsCard({
       <SettingsRow
         labelKey="BPF Filter"
         descriptionKey="Capture filter expression; takes effect on the next capture"
+        htmlFor="settings-bpf-filter"
       >
         <Input
+          id="settings-bpf-filter"
           disabled={pending}
           aria-label={t("BPF Filter")}
           value={filter}
@@ -602,10 +612,11 @@ function ParseSettingsCard({
           }
         />
       </SettingsRow>
-      <SettingsRow labelKey="Capture NIC">
+      <SettingsRow labelKey="Capture NIC" htmlFor="settings-capture-nic">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex min-w-0 flex-wrap gap-2">
             <NativeSelect
+              id="settings-capture-nic"
               disabled={
                 pending ||
                 !snapshot.capture.devicesAvailable ||
@@ -744,7 +755,9 @@ function ParseSettingsCard({
           />
           {settings.autoRoundAfterIdle ? (
             <label className="flex items-center gap-2">
+              <span className="sr-only">{t("Idle timeout (seconds)")}</span>
               <Input
+                aria-label={t("Idle timeout (seconds)")}
                 className="w-20 text-right"
                 disabled={pending}
                 type="number"
@@ -761,7 +774,12 @@ function ParseSettingsCard({
                   }
                 }}
               />
-              <span className="text-xs text-muted-foreground">s</span>
+              <span
+                className="text-xs text-muted-foreground"
+                aria-hidden="true"
+              >
+                s
+              </span>
             </label>
           ) : null}
         </div>
@@ -887,7 +905,9 @@ function TeamDataCard({
   const exportedTimer = useRef<number | null>(null);
   const [exported, setExported] = useState(false);
   const imported =
-    snapshot.teamData.upperImported || snapshot.teamData.lowerImported;
+    snapshot.teamData.upperImported ||
+    snapshot.teamData.middleImported ||
+    snapshot.teamData.lowerImported;
   useEffect(
     () => () => {
       if (exportedTimer.current !== null) {
@@ -986,7 +1006,7 @@ function CaptureFilesCard({
           {t("Capture Files")}
         </CardTitle>
         <CardDescription>
-          {replaceSequential(t("Raw captures: {} / {}"), [
+          {tf("Raw captures: {} / {}", [
             String(snapshot.captureFiles.count),
             snapshot.captureFiles.formattedSize,
           ])}
@@ -1028,6 +1048,10 @@ function CaptureFilesCard({
           <AlertDialogPopup className="top-1/2 left-1/2 flex w-[min(90vw,30rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border bg-background p-6 shadow-xl">
             <AlertDialogTitle>{t("Clear capture files?")}</AlertDialogTitle>
             <AlertDialogDescription>
+              {tf("Raw captures: {} / {}", [
+                String(snapshot.captureFiles.count),
+                snapshot.captureFiles.formattedSize,
+              ])}{" "}
               {t(
                 "Live capture writes raw frames to logs/nte_raw_*.pcapng; clearing does not affect stats or history.",
               )}
@@ -1118,16 +1142,19 @@ function SettingsCard({
 function SettingsRow({
   labelKey,
   descriptionKey,
+  htmlFor,
   children,
 }: {
   labelKey: string;
   descriptionKey?: string;
+  htmlFor?: string;
   children: ReactNode;
 }) {
   return (
     <FormRow
       label={t(labelKey)}
       description={descriptionKey ? t(descriptionKey) : undefined}
+      htmlFor={htmlFor}
     >
       {children}
     </FormRow>
@@ -1181,6 +1208,7 @@ function LabeledSwitch({
 }
 
 function NativeSelect({
+  id,
   className,
   ariaLabel,
   value,
@@ -1188,6 +1216,7 @@ function NativeSelect({
   disabled,
   onChange,
 }: {
+  id?: string;
   className?: string;
   ariaLabel: string;
   value: string;
@@ -1197,6 +1226,7 @@ function NativeSelect({
 }) {
   return (
     <SelectControl
+      id={id}
       className={className}
       aria-label={ariaLabel}
       value={value}
@@ -1220,11 +1250,4 @@ function submitOnEnter(
     event.preventDefault();
     submit();
   }
-}
-
-function replaceSequential(message: string, values: readonly string[]) {
-  return values.reduce(
-    (current, value) => current.replace("{}", value),
-    message,
-  );
 }

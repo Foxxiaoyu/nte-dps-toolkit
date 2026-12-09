@@ -30,6 +30,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect } from "@/components/ui/form-controls";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { t, tf } from "@/lib/i18n";
 import type { EncryptedIniKey } from "@/lib/tauri/generated/EncryptedIniKey";
 
@@ -42,7 +47,7 @@ import {
 } from "./encrypted-ini-model";
 import { type EncryptedIniNotice, useEncryptedIni } from "./use-encrypted-ini";
 
-type PendingAction = "reload" | "clear";
+type PendingAction = "open" | "reload" | "clear";
 
 export function EncryptedIniPage() {
   const model = useEncryptedIni();
@@ -117,7 +122,9 @@ export function EncryptedIniPage() {
 
   const runAction = async (action: PendingAction) => {
     setPendingAction(null);
-    if (action === "reload") {
+    if (action === "open") {
+      await model.open();
+    } else if (action === "reload") {
       await model.reload();
     } else {
       await model.clear();
@@ -157,7 +164,11 @@ export function EncryptedIniPage() {
           </PageDescription>
         </div>
         <div className="flex shrink-0 items-center gap-2 max-[760px]:flex-wrap max-[760px]:justify-end">
-          <Button disabled={model.busy} variant="outline" onClick={model.open}>
+          <Button
+            disabled={model.busy}
+            variant="outline"
+            onClick={() => requestAction("open")}
+          >
             <FolderOpen aria-hidden="true" />
             {t("Open INI")}
           </Button>
@@ -201,6 +212,7 @@ export function EncryptedIniPage() {
               <span>{t("Save Key")}</span>
               <NativeSelect
                 className="w-36"
+                disabled={!opened || model.busy}
                 value={key}
                 onChange={(event) =>
                   setKey(event.target.value as EncryptedIniKey)
@@ -210,24 +222,38 @@ export function EncryptedIniPage() {
                 <option value="china">{t("China key")}</option>
               </NativeSelect>
             </label>
-            <Button
-              aria-label={t("Reload")}
-              disabled={!opened || model.busy}
-              size="icon"
-              variant="outline"
-              onClick={() => requestAction("reload")}
-            >
-              <RefreshCw aria-hidden="true" />
-            </Button>
-            <Button
-              aria-label={t("Clear")}
-              disabled={(!opened && plaintext.length === 0) || model.busy}
-              size="icon"
-              variant="outline"
-              onClick={() => requestAction("clear")}
-            >
-              <Trash2 aria-hidden="true" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label={t("Reload")}
+                    disabled={!opened || model.busy}
+                    size="icon"
+                    variant="outline"
+                    onClick={() => requestAction("reload")}
+                  >
+                    <RefreshCw aria-hidden="true" />
+                  </Button>
+                }
+              />
+              <TooltipContent>{t("Reload")}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label={t("Clear")}
+                    disabled={(!opened && plaintext.length === 0) || model.busy}
+                    size="icon"
+                    variant="outline"
+                    onClick={() => requestAction("clear")}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                }
+              />
+              <TooltipContent>{t("Clear")}</TooltipContent>
+            </Tooltip>
           </div>
         </div>
 
@@ -289,6 +315,7 @@ export function EncryptedIniPage() {
                   )
                 : undefined
             }
+            readOnly={!opened}
             spellCheck={false}
             wrap="off"
             value={plaintext}
@@ -389,7 +416,13 @@ function EncryptedIniConfirmation({
               aria-hidden="true"
             />
             <AlertDialogTitle>
-              {t(action === "reload" ? "Confirm Reload" : "Confirm Clear")}
+              {t(
+                action === "open"
+                  ? "Confirm Open"
+                  : action === "reload"
+                    ? "Confirm Reload"
+                    : "Confirm Clear",
+              )}
             </AlertDialogTitle>
           </div>
           <AlertDialogDescription>

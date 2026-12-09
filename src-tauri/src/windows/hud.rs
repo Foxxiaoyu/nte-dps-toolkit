@@ -265,31 +265,10 @@ fn height_constraint_order(current_height: f64, target_height: u16) -> HeightCon
     }
 }
 
-pub(crate) fn set_passthrough(
+pub(crate) fn apply_passthrough_locked(
     window: &WebviewWindow,
-    state: &AppState,
     enabled: bool,
 ) -> Result<(), CommandError> {
-    let _transaction = state.lock_passthrough_transaction()?;
-    set_passthrough_locked(window, state, enabled)
-}
-
-pub(crate) fn toggle_passthrough(
-    window: &WebviewWindow,
-    state: &AppState,
-) -> Result<(), CommandError> {
-    let _transaction = state.lock_passthrough_transaction()?;
-    set_passthrough_locked(window, state, !state.passthrough())
-}
-
-fn set_passthrough_locked(
-    window: &WebviewWindow,
-    state: &AppState,
-    enabled: bool,
-) -> Result<(), CommandError> {
-    if enabled && !state.passthrough_hotkey_ready() {
-        return Err(CommandError::passthrough_hotkey_unavailable());
-    }
     window.set_ignore_cursor_events(enabled).map_err(|error| {
         log::error!("set_ignore_cursor_events failed: {error}");
         CommandError::window_operation_failed()
@@ -299,10 +278,6 @@ fn set_passthrough_locked(
     }
     if let Err(error) = set_native_shape(window) {
         log::warn!("native HUD shape refresh failed: {error}");
-    }
-    state.set_passthrough(enabled);
-    if sync_content_height(window, state).is_err() {
-        log::warn!("native HUD height refresh failed while changing passthrough");
     }
     Ok(())
 }

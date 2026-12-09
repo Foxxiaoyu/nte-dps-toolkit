@@ -11,8 +11,14 @@ export const diagnosticsClient = {
   getSnapshot: () =>
     invokeCommand<DiagnosticsSnapshot>("get_diagnostics_snapshot"),
   run: () => invokeCommand<DiagnosticsSnapshot>("run_diagnostics"),
-  importPcapng: action("import_diagnostics_pcapng"),
-  importJson: action("import_diagnostics_json"),
+  importPcapng: (replaceCurrent = false) =>
+    invokeCommand<DiagnosticsActionResult>("import_diagnostics_pcapng", {
+      replaceCurrent,
+    }),
+  importJson: (replaceCurrent = false) =>
+    invokeCommand<DiagnosticsActionResult>("import_diagnostics_json", {
+      replaceCurrent,
+    }),
   exportJson: action("export_diagnostics_json"),
   exportPcapng: action("export_diagnostics_pcapng"),
   subscribe: (

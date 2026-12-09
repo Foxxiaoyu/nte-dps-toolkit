@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle, Table2 } from "lucide-react";
 
 import { DesktopTitlebar } from "@/components/nte/desktop-titlebar";
 import { ActionNotice } from "@/components/nte/action-notice";
@@ -15,12 +15,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/form-controls";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cleanupAsyncRegistration } from "@/lib/async-cleanup";
 import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import {
   applySettingsPresentation,
   useSettingsPresentation,
 } from "@/lib/settings-presentation";
+import { formatCommandError } from "@/lib/tauri/command-error";
 import { mainDpsClient } from "@/lib/tauri/main-dps-client";
 import type { MainDpsSnapshot } from "@/lib/tauri/generated/MainDpsSnapshot";
 import { subscribeMainDpsConfirmationRequested } from "@/lib/tauri/window-events";
@@ -241,7 +247,7 @@ export function MainDpsPage() {
         {error !== null && (
           <ActionNotice
             status="error"
-            message={tf(error.messageKey, error.messageArguments)}
+            message={formatCommandError(error)}
             onDismiss={() => setError(null)}
           />
         )}
@@ -372,7 +378,12 @@ export function MainDpsPage() {
             />
 
             {snapshot.readout.abyss.detected && !abyssCollapsed && (
-              <AbyssBar snapshot={snapshot} mutate={mutate} />
+              <AbyssBar
+                snapshot={snapshot}
+                pending={pending}
+                mutate={mutate}
+                effect={effect}
+              />
             )}
 
             {snapshot.display.metrics.length > 0 && (
@@ -441,7 +452,11 @@ function ConfirmationDialog({
               {t("Cancel")}
             </AlertDialogClose>
             <Button
-              variant={kind === "reset" ? "destructive" : "default"}
+              variant={
+                kind === "reset" || kind === "import" || kind === "drop"
+                  ? "destructive"
+                  : "default"
+              }
               onClick={onConfirm}
             >
               {t(
@@ -476,21 +491,28 @@ function RoundSelector({
   return (
     <section className="grid grid-cols-[auto_auto_minmax(9rem,1fr)_auto_auto] items-center gap-1.5 sm:grid-cols-[auto_auto_minmax(14rem,1fr)_auto_auto]">
       <span className="text-muted-foreground">{t("Combat Round")}</span>
-      <Button
-        size="icon-sm"
-        variant="outline"
-        aria-label={t("Previous round")}
-        disabled={selectedIndex <= 0}
-        onClick={() =>
-          void mutate("round", () =>
-            mainDpsClient.selectRound(
-              snapshot.rounds[selectedIndex - 1]?.id ?? null,
-            ),
-          )
-        }
-      >
-        <ChevronLeft />
-      </Button>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="outline"
+              aria-label={t("Previous round")}
+              disabled={selectedIndex <= 0}
+              onClick={() =>
+                void mutate("round", () =>
+                  mainDpsClient.selectRound(
+                    snapshot.rounds[selectedIndex - 1]?.id ?? null,
+                  ),
+                )
+              }
+            >
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+          }
+        />
+        <TooltipContent>{t("Previous round")}</TooltipContent>
+      </Tooltip>
       <NativeSelect
         aria-label={t("Combat Round")}
         className="h-7 w-auto px-2"
@@ -507,23 +529,30 @@ function RoundSelector({
           </option>
         ))}
       </NativeSelect>
-      <Button
-        size="icon-sm"
-        variant="outline"
-        aria-label={t("Next round")}
-        disabled={
-          selectedIndex < 0 || selectedIndex >= snapshot.rounds.length - 1
-        }
-        onClick={() =>
-          void mutate("round", () =>
-            mainDpsClient.selectRound(
-              snapshot.rounds[selectedIndex + 1]?.id ?? null,
-            ),
-          )
-        }
-      >
-        <ChevronRight />
-      </Button>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="outline"
+              aria-label={t("Next round")}
+              disabled={
+                selectedIndex < 0 || selectedIndex >= snapshot.rounds.length - 1
+              }
+              onClick={() =>
+                void mutate("round", () =>
+                  mainDpsClient.selectRound(
+                    snapshot.rounds[selectedIndex + 1]?.id ?? null,
+                  ),
+                )
+              }
+            >
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          }
+        />
+        <TooltipContent>{t("Next round")}</TooltipContent>
+      </Tooltip>
       {abyssCollapsed && (
         <Button size="sm" variant="outline" onClick={onExpand}>
           {t("Expand")}
@@ -535,13 +564,17 @@ function RoundSelector({
 
 function AbyssBar({
   snapshot,
+  pending,
   mutate,
+  effect,
 }: {
   snapshot: MainDpsSnapshot;
+  pending: string | null;
   mutate: MainDpsControls["mutate"];
+  effect: MainDpsControls["effect"];
 }) {
   return (
-    <section className="flex min-h-7 items-center gap-2">
+    <section className="flex min-h-7 flex-wrap items-center gap-2">
       <strong className="whitespace-nowrap text-sm font-medium">
         {snapshot.readout.abyss.floor === null
           ? t("Abyss")
@@ -555,6 +588,7 @@ function AbyssBar({
             key={half}
             size="sm"
             variant={selected ? "default" : "ghost"}
+            aria-pressed={selected}
             onClick={() =>
               void mutate("abyss-half", () =>
                 mainDpsClient.selectAbyssHalf(half),
@@ -573,6 +607,18 @@ function AbyssBar({
           </span>
         </>
       )}
+      <Button
+        size="sm"
+        variant="outline"
+        className="ml-auto"
+        disabled={pending !== null}
+        onClick={() =>
+          void effect("abyss-values", () => mainDpsClient.openAbyssValues())
+        }
+      >
+        <Table2 aria-hidden="true" />
+        {t("Abyss Values")}
+      </Button>
     </section>
   );
 }
@@ -649,6 +695,7 @@ function mainActionLabelKey(action: string): string {
   if (action === "appearance") return "Appearance";
   if (action === "round") return "Combat Round";
   if (action === "abyss-half") return "Abyss";
+  if (action === "abyss-values") return "Abyss Values";
   if (action.startsWith("import")) return "Import";
   if (action === "command-palette") return "Command palette";
   if (action === "packets") return "Packets";

@@ -202,15 +202,88 @@
     outline: none;
   }
   @media (pointer: coarse) {
-    :root,
-    [data-density] {
-      --ui-control-height: 44px;
-      --ui-control-height-xs: 44px;
-      --ui-control-height-sm: 44px;
-      --ui-control-height-lg: 44px;
-    }
     .console-nav-row {
       min-height: 44px;
+    }
+  }
+
+  .ui-disclosure-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ui-disclosure-summary::-webkit-details-marker {
+    display: none;
+  }
+  .ui-disclosure-chevron {
+    transition: transform var(--motion-duration-fast)
+      var(--motion-ease-standard);
+  }
+  details[open] > .ui-disclosure-summary .ui-disclosure-chevron {
+    transform: rotate(90deg);
+  }
+  .ui-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  .ui-disclosure:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-disclosure::details-content {
+      transition:
+        block-size var(--motion-duration-base) var(--motion-ease-standard),
+        content-visibility var(--motion-duration-base) allow-discrete;
+    }
+  }
+
+  .ui-table-region {
+    overflow: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+  }
+  .ui-stat-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .ui-stat-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--muted);
+  }
+  @container (width < 420px) {
+    .ui-stat-table,
+    .ui-stat-table thead,
+    .ui-stat-table tbody,
+    .ui-stat-table tr,
+    .ui-stat-table th,
+    .ui-stat-table td {
+      display: block;
+    }
+    .ui-stat-table thead {
+      display: none;
+    }
+    .ui-stat-table tbody tr {
+      padding-block: 6px;
+      border-bottom: var(--ui-border-width) solid var(--border);
+    }
+    .ui-stat-table tbody td {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block: 2px;
+      border: 0;
+    }
+    .ui-stat-table tbody td[data-label]::before {
+      content: attr(data-label);
+      color: var(--muted-foreground);
+      font-weight: 500;
     }
   }
 }

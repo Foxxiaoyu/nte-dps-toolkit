@@ -10,7 +10,13 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { t } from "@/lib/i18n";
+import { formatCommandError } from "@/lib/tauri/command-error";
 import { mainDpsDetailClient } from "@/lib/tauri/main-dps-detail-client";
 import type { AttributeSnapshot } from "@/lib/tauri/generated/AttributeSnapshot";
 import type { EffectSnapshot } from "@/lib/tauri/generated/EffectSnapshot";
@@ -55,7 +61,7 @@ const ATTRIBUTE_LABELS: Record<string, string> = {
   unbalBonus: "Unbalance bonus",
   unbalReduceNatur: "Natural unbalance reduction",
   unbalValueAdd: "Additional unbalance",
-  isBalancedingState: "IsBalancedingState",
+  isBalancedingState: "Unbalance state",
 };
 // Match the plugin's explicit AttributeIsPercentage list; never infer units
 // from the magnitude or name of an unknown future attribute.
@@ -305,6 +311,8 @@ export function HitSnapshotDialog({
   const [section, setSection] = useState("roleAttributes");
   useEffect(() => {
     let active = true;
+    setSnapshot(null);
+    setError(null);
     if (row.snapshotKey !== null)
       void mainDpsDetailClient
         .getHitSnapshot(row.id, row.snapshotKey)
@@ -312,15 +320,7 @@ export function HitSnapshotDialog({
           if (active) setSnapshot(next);
         })
         .catch((e) => {
-          if (active)
-            setError(
-              typeof e === "object" &&
-                e !== null &&
-                "messageKey" in e &&
-                typeof e.messageKey === "string"
-                ? e.messageKey
-                : "Failed to load this hit snapshot.",
-            );
+          if (active) setError(formatCommandError(e));
         });
     return () => {
       active = false;
@@ -395,16 +395,23 @@ export function HitSnapshotDialog({
                 </p>
               )}
             </div>
-            <DialogClose
-              className="rounded-md p-1 hover:bg-muted"
-              aria-label={t("Close")}
-            >
-              <X className="size-5" />
-            </DialogClose>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <DialogClose
+                    className="rounded-md p-1 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={t("Close")}
+                  />
+                }
+              >
+                <X className="size-5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>{t("Close")}</TooltipContent>
+            </Tooltip>
           </header>
           {error ? (
             <p role="alert" className="p-5 text-destructive">
-              {t(error)}
+              {error}
             </p>
           ) : snapshot === null ? (
             <p className="flex items-center gap-2 p-5">

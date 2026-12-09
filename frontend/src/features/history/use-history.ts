@@ -23,16 +23,14 @@ export function useHistory() {
     token: string;
     expiresAt: number;
   } | null>(null);
-  const mounted = useRef(true);
-  const requestGeneration = useRef(0);
+  const generation = useRef(0);
   const operationPending = useRef(false);
-  const comparisonGeneration = useRef(0);
   const acceptedRevision = useRef<string | null>(null);
 
   useEffect(() => {
-    mounted.current = true;
+    const current = generation;
     return () => {
-      mounted.current = false;
+      current.current += 1;
     };
   }, []);
 
@@ -57,7 +55,7 @@ export function useHistory() {
     setPreferredRecordId(null);
   }, []);
   const clearComparison = useCallback(() => {
-    comparisonGeneration.current += 1;
+    generation.current += 1;
     setComparison(null);
   }, []);
 
@@ -65,16 +63,16 @@ export function useHistory() {
     if (operationPending.current) return false;
     operationPending.current = true;
     setPendingAction("reload");
-    const generation = ++requestGeneration.current;
+    const ticket = ++generation.current;
     setMutationError(null);
     try {
       const snapshot = await historyClient.getSnapshot();
-      if (mounted.current && generation === requestGeneration.current) {
+      if (ticket === generation.current) {
         return applySnapshot(snapshot, true);
       }
       return false;
     } catch (error) {
-      if (!mounted.current || generation !== requestGeneration.current) return;
+      if (ticket !== generation.current) return false;
       const parsed = toCommandError(error);
       setState((current) =>
         current.status === "ready"
@@ -85,12 +83,12 @@ export function useHistory() {
       return false;
     } finally {
       operationPending.current = false;
-      if (mounted.current) setPendingAction(null);
+      if (ticket === generation.current) setPendingAction(null);
     }
   }, [applySnapshot]);
 
   const reload = useCallback(async () => {
-    if ((await refresh()) && mounted.current) {
+    if (await refresh()) {
       setStatusMessageKey("History list refreshed");
     }
   }, [refresh]);
@@ -128,21 +126,22 @@ export function useHistory() {
     async (action: string, command: () => Promise<HistorySnapshot>) => {
       if (operationPending.current) return false;
       operationPending.current = true;
+      const ticket = ++generation.current;
       setPendingAction(action);
       setMutationError(null);
       try {
         const snapshot = await command();
-        if (mounted.current) {
-          requestGeneration.current += 1;
+        if (ticket === generation.current) {
           return applySnapshot(snapshot, true);
         }
         return false;
       } catch (error) {
-        if (mounted.current) setMutationError(toCommandError(error));
+        if (ticket === generation.current)
+          setMutationError(toCommandError(error));
         return false;
       } finally {
         operationPending.current = false;
-        if (mounted.current) setPendingAction(null);
+        if (ticket === generation.current) setPendingAction(null);
       }
     },
     [applySnapshot],
@@ -151,59 +150,63 @@ export function useHistory() {
   const compare = useCallback(async (leftId: string, rightId: string) => {
     if (operationPending.current) return;
     operationPending.current = true;
+    const ticket = ++generation.current;
     setPendingAction("compare");
     setMutationError(null);
-    const generation = ++comparisonGeneration.current;
     try {
       const result = await historyClient.compare(leftId, rightId);
-      if (mounted.current && generation === comparisonGeneration.current) {
+      if (ticket === generation.current) {
         setComparison(result);
       }
     } catch (error) {
-      if (mounted.current) setMutationError(toCommandError(error));
+      if (ticket === generation.current)
+        setMutationError(toCommandError(error));
     } finally {
       operationPending.current = false;
-      if (mounted.current) setPendingAction(null);
+      if (ticket === generation.current) setPendingAction(null);
     }
   }, []);
 
   const importFile = useCallback(async () => {
     if (operationPending.current) return;
     operationPending.current = true;
+    const ticket = ++generation.current;
     setPendingAction("import");
     setMutationError(null);
     try {
       const result = await historyClient.importFile();
-      if (mounted.current && result.performed) {
-        requestGeneration.current += 1;
+      if (ticket === generation.current && result.performed) {
         applySnapshot(result.history, true);
         setPreferredRecordId(result.importedRecordId);
         setComparison(null);
         setStatusMessageKey("History summary imported");
       }
     } catch (error) {
-      if (mounted.current) setMutationError(toCommandError(error));
+      if (ticket === generation.current)
+        setMutationError(toCommandError(error));
     } finally {
       operationPending.current = false;
-      if (mounted.current) setPendingAction(null);
+      if (ticket === generation.current) setPendingAction(null);
     }
   }, [applySnapshot]);
 
   const exportRecordFile = useCallback(async (recordId: string) => {
     if (operationPending.current) return;
     operationPending.current = true;
+    const ticket = ++generation.current;
     setPendingAction("export");
     setMutationError(null);
     try {
       const result = await historyClient.exportRecordFile(recordId);
-      if (mounted.current && result.performed) {
+      if (ticket === generation.current && result.performed) {
         setStatusMessageKey("History summary exported");
       }
     } catch (error) {
-      if (mounted.current) setMutationError(toCommandError(error));
+      if (ticket === generation.current)
+        setMutationError(toCommandError(error));
     } finally {
       operationPending.current = false;
-      if (mounted.current) setPendingAction(null);
+      if (ticket === generation.current) setPendingAction(null);
     }
   }, []);
 
@@ -211,12 +214,12 @@ export function useHistory() {
     async (recordId: string) => {
       if (operationPending.current) return;
       operationPending.current = true;
+      const ticket = ++generation.current;
       setPendingAction("delete");
       setMutationError(null);
       try {
         const result = await historyClient.deleteRecord(recordId);
-        if (mounted.current) {
-          requestGeneration.current += 1;
+        if (ticket === generation.current) {
           applySnapshot(result.history, true);
           setComparison(null);
           setUndoDeletion({
@@ -226,10 +229,11 @@ export function useHistory() {
           setStatusMessageKey("History summary deleted");
         }
       } catch (error) {
-        if (mounted.current) setMutationError(toCommandError(error));
+        if (ticket === generation.current)
+          setMutationError(toCommandError(error));
       } finally {
         operationPending.current = false;
-        if (mounted.current) setPendingAction(null);
+        if (ticket === generation.current) setPendingAction(null);
       }
     },
     [applySnapshot],
@@ -238,20 +242,22 @@ export function useHistory() {
   const restoreDeleted = useCallback(async () => {
     if (operationPending.current || undoDeletion === null) return;
     operationPending.current = true;
+    const ticket = ++generation.current;
     setPendingAction("restore");
     setMutationError(null);
     try {
       const snapshot = await historyClient.restoreDeleted(undoDeletion.token);
-      if (mounted.current) {
+      if (ticket === generation.current) {
         applySnapshot(snapshot, true);
         setUndoDeletion(null);
         setStatusMessageKey("History summary restored");
       }
     } catch (error) {
-      if (mounted.current) setMutationError(toCommandError(error));
+      if (ticket === generation.current)
+        setMutationError(toCommandError(error));
     } finally {
       operationPending.current = false;
-      if (mounted.current) setPendingAction(null);
+      if (ticket === generation.current) setPendingAction(null);
     }
   }, [applySnapshot, undoDeletion]);
 
@@ -267,10 +273,7 @@ export function useHistory() {
     undoDeletion,
     refresh: reload,
     saveCurrent: async () => {
-      if (
-        (await mutate("save", () => historyClient.saveCurrent())) &&
-        mounted.current
-      ) {
+      if (await mutate("save", () => historyClient.saveCurrent())) {
         setStatusMessageKey("History summary saved");
       }
     },
@@ -281,10 +284,9 @@ export function useHistory() {
     restoreDeleted,
     setPrediction: async (recordId: string, line: AbyssHalf) => {
       if (
-        (await mutate(`prediction:${line}`, () =>
+        await mutate(`prediction:${line}`, () =>
           historyClient.setPrediction(recordId, line),
-        )) &&
-        mounted.current
+        )
       ) {
         setStatusMessageKey(
           line === "first"

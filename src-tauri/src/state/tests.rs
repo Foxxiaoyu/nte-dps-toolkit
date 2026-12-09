@@ -434,7 +434,7 @@ fn capture_export_rejects_same_length_hits_from_a_replacement_session() {
     let mut original = CombatState::default();
     original.push_hit(test_hit(100.0));
     live_capture
-        .restore_session(original, CaptureQualitySource::JsonReplay)
+        .restore_session_if_idle(original, CaptureQualitySource::JsonReplay)
         .expect("original capture session should install");
     let state = AppState::new(UiConfig::default(), live_capture.clone());
     let (plan, session_generation) = state
@@ -449,7 +449,10 @@ fn capture_export_rejects_same_length_hits_from_a_replacement_session() {
         "fixture proves per-state hit generations can collide"
     );
     live_capture
-        .restore_session(replacement, CaptureQualitySource::JsonReplay)
+        .reset_session()
+        .expect("clear original session before replacement");
+    live_capture
+        .restore_session_if_idle(replacement, CaptureQualitySource::JsonReplay)
         .expect("replacement capture session should install");
 
     let error = state
@@ -1060,7 +1063,7 @@ fn pause_freezes_the_presented_state_until_resume() {
     let mut first = CombatState::default();
     first.push_hit(test_hit(125.0));
     live_capture
-        .restore_session(first, CaptureQualitySource::Live)
+        .restore_session_if_idle(first, CaptureQualitySource::Live)
         .expect("healthy live-capture state");
     let state = AppState::new_with_config_path(
         UiConfig::default(),
@@ -1078,7 +1081,10 @@ fn pause_freezes_the_presented_state_until_resume() {
     second.push_hit(test_hit(300.0));
     second.push_hit(test_hit(25.0));
     live_capture
-        .restore_session(second, CaptureQualitySource::Plugin)
+        .reset_session()
+        .expect("clear live capture before replacement");
+    live_capture
+        .restore_session_if_idle(second, CaptureQualitySource::Plugin)
         .expect("healthy live-capture state");
 
     assert_eq!(
@@ -1132,7 +1138,7 @@ fn cut_round_freezes_replay_source_and_queues_failed_persistence() {
     let mut replay = CombatState::default();
     replay.push_hit(test_hit(444.0));
     live_capture
-        .restore_session(replay, CaptureQualitySource::JsonReplay)
+        .restore_session_if_idle(replay, CaptureQualitySource::JsonReplay)
         .expect("healthy live-capture state");
     let state = AppState::new_with_config_path(
         UiConfig::default(),
@@ -1183,7 +1189,7 @@ fn cut_round_freezes_replay_source_and_queues_failed_persistence() {
     let mut next = CombatState::default();
     next.push_hit(test_hit(99.0));
     live_capture
-        .restore_session(next, CaptureQualitySource::Live)
+        .restore_session_if_idle(next, CaptureQualitySource::Live)
         .expect("healthy live-capture state");
     assert_eq!(
         live_capture
@@ -1231,7 +1237,7 @@ fn committed_maintenance_warning_is_not_requeued_and_bumps_revision_once() {
     let mut current = CombatState::default();
     current.push_hit(test_hit(512.0));
     live_capture
-        .restore_session(current, CaptureQualitySource::PcapngReplay)
+        .restore_session_if_idle(current, CaptureQualitySource::PcapngReplay)
         .expect("healthy live-capture state");
     let state = AppState::new(UiConfig::default(), live_capture);
     let initial_revision = state.history_revision();
@@ -1269,7 +1275,7 @@ fn automatic_history_round_keeps_ineligible_state_but_manual_cut_still_works() {
         let mut current = CombatState::default();
         current.push_hit(test_hit(321.0));
         live_capture
-            .restore_session(current, CaptureQualitySource::Live)
+            .restore_session_if_idle(current, CaptureQualitySource::Live)
             .unwrap();
         let config = UiConfig {
             auto_round_after_idle: enabled,
@@ -1304,7 +1310,7 @@ fn permanent_history_failure_is_reported_once_and_never_enters_the_retry_queue()
     let mut current = CombatState::default();
     current.push_hit(test_hit(700.0));
     live_capture
-        .restore_session(current, CaptureQualitySource::Live)
+        .restore_session_if_idle(current, CaptureQualitySource::Live)
         .expect("healthy live-capture state");
     let state = AppState::new(UiConfig::default(), live_capture);
     let attempts = AtomicU64::new(0);
@@ -1509,7 +1515,7 @@ fn reset_undo_restores_session_and_rejects_a_wrong_token_without_consuming_it() 
     let mut previous = CombatState::default();
     previous.push_hit(test_hit(222.0));
     live_capture
-        .restore_session(previous, CaptureQualitySource::Live)
+        .restore_session_if_idle(previous, CaptureQualitySource::Live)
         .expect("healthy live-capture state");
     let state =
         AppState::new_with_config_path(UiConfig::default(), live_capture, config_path.clone());
@@ -1561,12 +1567,16 @@ fn failed_session_undo_restore_keeps_the_entry_for_retry() {
         .entry
         .lock()
         .expect("session undo lock") = Some(entry.clone());
-    let result = state.restore_session_undo_entry(&entry, |_, _| {
-        Err(CoreError::new(
-            CoreErrorCode::CaptureStateUnavailable,
-            "private poison detail",
-        ))
-    });
+    assert_eq!(
+        state.restore_session_undo_entry(&entry, |_, _| Err(RestoreSessionError::Busy)),
+        Err(SessionUndoError::Busy)
+    );
+    assert_eq!(
+        state.restore_session_undo_entry(&entry, |_, _| Err(RestoreSessionError::NewData)),
+        Err(SessionUndoError::NewData)
+    );
+    let result =
+        state.restore_session_undo_entry(&entry, |_, _| Err(RestoreSessionError::StateUnavailable));
 
     assert_eq!(result, Err(SessionUndoError::StateUnavailable));
     let undo = state
@@ -1594,7 +1604,7 @@ fn onboarding_progress_and_completion_persist() {
         .expect("save onboarding step");
     assert_eq!(state.onboarding_step(), 2);
     state
-        .finish_onboarding(HudPreset::Detailed)
+        .finish_onboarding(Some(HudPreset::Detailed))
         .expect("finish onboarding");
 
     let saved: UiConfig =
@@ -1604,8 +1614,35 @@ fn onboarding_progress_and_completion_persist() {
     assert!(saved.hud.show_mini_timeline);
     assert_eq!(state.onboarding_step(), 3);
 
+    let skip_path = temporary_config_path("onboarding_skip");
+    let initial = UiConfig {
+        onboarding_done: false,
+        hud: HudConfig::minimal(),
+        ..Default::default()
+    };
+    let skip_state = AppState::new_with_config_path(
+        initial.clone(),
+        LiveCaptureService::new(LiveCaptureResources::default()),
+        skip_path.clone(),
+    );
+    skip_state
+        .finish_onboarding(None)
+        .expect("skip onboarding without preset");
+    let skipped: UiConfig =
+        serde_json::from_str(&fs::read_to_string(&skip_path).expect("saved skipped UI config"))
+            .expect("valid skipped UI config");
+    assert!(skipped.onboarding_done);
+    assert_eq!(
+        skipped.hud.show_mini_timeline,
+        initial.hud.show_mini_timeline
+    );
+    assert_eq!(skipped.hud.show_title, initial.hud.show_title);
+    assert_eq!(skipped.hud.show_team_dps, initial.hud.show_team_dps);
+
     fs::remove_dir_all(config_path.parent().expect("config parent"))
         .expect("remove temporary config");
+    fs::remove_dir_all(skip_path.parent().expect("skip config parent"))
+        .expect("remove temporary skip config");
 }
 
 #[test]
@@ -1642,7 +1679,7 @@ fn invalid_json_replay_releases_reservation_without_replacing_session() {
     let mut previous = CombatState::default();
     previous.push_hit(test_hit(432.0));
     live_capture
-        .restore_session(previous, CaptureQualitySource::PcapngReplay)
+        .restore_session_if_idle(previous, CaptureQualitySource::PcapngReplay)
         .expect("install existing session");
     let state = AppState::new(UiConfig::default(), live_capture);
     let initial_revision = state.0.live_capture.revision();
@@ -1855,6 +1892,8 @@ fn encrypted_ini_session_orders_save_and_clear_generations() {
 
 #[test]
 fn abyss_team_mutations_keep_each_prediction_line_explicit() {
+    use nte_dps_tool::engine::abyss_data::AbyssRoute;
+
     let state = AppState::default();
     let team = TeamDps {
         dps: 12_345.0,
@@ -1870,30 +1909,51 @@ fn abyss_team_mutations_keep_each_prediction_line_explicit() {
     let initial_revision = state.settings_revision();
     assert!(
         state
-            .import_abyss_team(export.clone(), true)
+            .import_abyss_team(export.clone(), AbyssRoute::First)
             .expect("import upper team")
     );
     assert!(state.settings_revision() > initial_revision);
     let imported_revision = state.settings_revision();
     assert!(
         state
-            .import_abyss_team(export, true)
+            .import_abyss_team(export.clone(), AbyssRoute::First)
             .expect("repeat upper team")
     );
     assert_eq!(state.settings_revision(), imported_revision);
-    let (upper, lower) = state.imported_abyss_teams().expect("imported teams");
-    assert_eq!(upper.as_ref().map(|team| team.dps), Some(12_345.0));
-    assert!(lower.is_none());
+    assert!(
+        state
+            .import_abyss_team(export, AbyssRoute::Middle)
+            .expect("import middle team")
+    );
+    let teams = state.imported_abyss_teams().expect("imported teams");
+    assert_eq!(teams.upper.as_ref().map(|team| team.dps), Some(12_345.0));
+    assert_eq!(teams.middle.as_ref().map(|team| team.dps), Some(12_345.0));
+    assert!(teams.lower.is_none());
 
-    assert!(state.swap_abyss_teams().expect("swap imported teams"));
-    let (upper, lower) = state.imported_abyss_teams().expect("swapped teams");
-    assert!(upper.is_none());
-    assert_eq!(lower.as_ref().map(|team| team.dps), Some(12_345.0));
+    assert!(
+        state
+            .swap_abyss_teams(AbyssRoute::First, AbyssRoute::Second)
+            .expect("swap imported teams")
+    );
+    let teams = state.imported_abyss_teams().expect("swapped teams");
+    assert!(teams.upper.is_none());
+    assert_eq!(teams.middle.as_ref().map(|team| team.dps), Some(12_345.0));
+    assert_eq!(teams.lower.as_ref().map(|team| team.dps), Some(12_345.0));
 
-    assert!(state.clear_abyss_team(false).expect("clear lower team"));
-    let (upper, lower) = state.imported_abyss_teams().expect("cleared teams");
-    assert!(upper.is_none());
-    assert!(lower.is_none());
+    assert!(
+        state
+            .clear_abyss_team(AbyssRoute::Second)
+            .expect("clear lower team")
+    );
+    assert!(
+        state
+            .clear_abyss_team(AbyssRoute::Middle)
+            .expect("clear middle team")
+    );
+    let teams = state.imported_abyss_teams().expect("cleared teams");
+    assert!(teams.upper.is_none());
+    assert!(teams.middle.is_none());
+    assert!(teams.lower.is_none());
 }
 
 #[test]
@@ -3362,6 +3422,173 @@ fn island_notice_revision_tracks_only_publish_dismiss_and_expiry_changes() {
     assert_eq!(state.0.island_notice.revision(), initial_revision + 2);
 }
 
+#[test]
+fn dropped_replay_allowlist_isolates_windows_caps_entries_and_expires() {
+    let allowlist = DroppedReplayAllowlist::default();
+    let start = Instant::now();
+    let dropped = PathBuf::from(r"C:\captures\round1.pcapng");
+    allowlist.record("main-dps", std::slice::from_ref(&dropped), start);
+
+    // Same window resolves across retries within TTL.
+    assert_eq!(
+        allowlist.resolve("main-dps", r"C:\captures\round1.pcapng", start),
+        Some(dropped.clone())
+    );
+    assert_eq!(
+        allowlist.resolve(
+            "main-dps",
+            r"C:\captures\round1.pcapng",
+            start + Duration::from_secs(30)
+        ),
+        Some(dropped.clone())
+    );
+    // Non-dropped paths, UNC/SMB paths, and other windows are rejected immediately.
+    assert_eq!(
+        allowlist.resolve("console", r"C:\captures\round1.pcapng", start),
+        None
+    );
+    assert_eq!(
+        allowlist.resolve("main-dps", r"\\evil-host\share\probe.pcapng", start),
+        None
+    );
+    assert_eq!(
+        allowlist.resolve("main-dps", r"C:\captures\other.pcapng", start),
+        None
+    );
+    // Expired entries are pruned after TTL.
+    assert_eq!(
+        allowlist.resolve(
+            "main-dps",
+            r"C:\captures\round1.pcapng",
+            start + DROPPED_REPLAY_TTL + Duration::from_secs(1)
+        ),
+        None
+    );
+
+    // Bounded capacity evicts the oldest entries once MAX_DROPPED_REPLAY_ENTRIES is exceeded.
+    let later = start + Duration::from_secs(120);
+    for idx in 0..=MAX_DROPPED_REPLAY_ENTRIES {
+        let path = PathBuf::from(format!(r"C:\captures\file_{idx}.pcapng"));
+        allowlist.record("main-dps", &[path], later);
+    }
+    assert_eq!(
+        allowlist.resolve("main-dps", r"C:\captures\file_0.pcapng", later),
+        None
+    );
+    assert_eq!(
+        allowlist.resolve(
+            "main-dps",
+            &format!(r"C:\captures\file_{MAX_DROPPED_REPLAY_ENTRIES}.pcapng"),
+            later
+        ),
+        Some(PathBuf::from(format!(
+            r"C:\captures\file_{MAX_DROPPED_REPLAY_ENTRIES}.pcapng"
+        )))
+    );
+}
+
+#[test]
+fn current_abyss_middle_route_never_falls_back_to_combined_export_when_abyss_is_active() {
+    use nte_dps_tool::engine::abyss_data::AbyssRoute;
+
+    let state = AppState::default();
+    let mut single_combat = CombatState::default();
+    single_combat.push_hit(test_hit(1000.0));
+    state.restore_live_state_for_test(single_combat, CaptureQualitySource::Live);
+
+    assert_eq!(
+        state
+            .current_abyss_team_availability()
+            .expect("single-route availability"),
+        [true, true, true]
+    );
+    assert!(
+        state
+            .import_current_abyss_team(AbyssRoute::Middle)
+            .expect("single-route middle team")
+    );
+
+    let mut abyss_combat = CombatState::default();
+    abyss_combat.abyss.floor = Some(12);
+    abyss_combat.abyss.active_half = Some(AbyssHalf::First);
+    abyss_combat.push_hit(test_hit(1500.0));
+    state.restore_live_state_for_test(abyss_combat, CaptureQualitySource::Live);
+
+    assert_eq!(
+        state
+            .current_abyss_team_availability()
+            .expect("active-abyss availability"),
+        [true, false, false]
+    );
+    assert!(
+        state
+            .import_current_abyss_team(AbyssRoute::First)
+            .expect("active-abyss upper team")
+    );
+    assert!(
+        !state
+            .import_current_abyss_team(AbyssRoute::Middle)
+            .expect("active-abyss middle team")
+    );
+}
+
+#[test]
+fn middle_prediction_team_persists_across_two_half_export_import() {
+    use nte_dps_tool::engine::{abyss_data::AbyssRoute, model::TeamDpsMember};
+
+    let state = AppState::default();
+    let middle_team = TeamDps {
+        dps: 2222.0,
+        members: vec![TeamDpsMember {
+            id: 7,
+            dps: 2222.0,
+            name: "Middle".to_owned(),
+        }],
+    };
+    state
+        .set_history_prediction_team(middle_team.clone(), AbyssRoute::Middle)
+        .expect("set middle prediction team");
+    assert!(state.settings_snapshot().team_data.middle_imported);
+
+    state
+        .import_team_data(TeamDpsExport {
+            version: 1,
+            single: None,
+            upper: Some(TeamDps {
+                dps: 1111.0,
+                members: vec![],
+            }),
+            lower: Some(TeamDps {
+                dps: 3333.0,
+                members: vec![],
+            }),
+        })
+        .expect("import two-half export");
+
+    let team_data = state.settings_snapshot().team_data;
+    assert!(team_data.upper_imported);
+    assert!(team_data.middle_imported);
+    assert!(team_data.lower_imported);
+    let teams = state.imported_abyss_teams().expect("imported teams");
+    assert_eq!(teams.middle.expect("preserved middle").dps, middle_team.dps);
+}
+
+#[test]
+fn combat_details_visibility_tracks_character_and_team_independently() {
+    let state = AppState::default();
+    assert!(!state.is_combat_details_visible(MainDpsDetailKind::Character));
+    assert!(!state.is_combat_details_visible(MainDpsDetailKind::Team));
+
+    state.set_combat_details_visible(MainDpsDetailKind::Character, true);
+    assert!(state.is_combat_details_visible(MainDpsDetailKind::Character));
+    assert!(!state.is_combat_details_visible(MainDpsDetailKind::Team));
+
+    state.set_combat_details_visible(MainDpsDetailKind::Team, true);
+    state.set_combat_details_visible(MainDpsDetailKind::Character, false);
+    assert!(!state.is_combat_details_visible(MainDpsDetailKind::Character));
+    assert!(state.is_combat_details_visible(MainDpsDetailKind::Team));
+}
+
 impl StreamRegistration {
     fn is_cancelled(&self) -> bool {
         self.stop.load(Ordering::Acquire)
@@ -3406,7 +3633,8 @@ impl AppState {
         state: CombatState,
         source: CaptureQualitySource,
     ) {
-        let _ = self.0.live_capture.restore_session(state, source);
+        let _ = self.0.live_capture.reset_session();
+        let _ = self.0.live_capture.restore_session_if_idle(state, source);
     }
 
     pub(crate) fn stream_registry_len(&self) -> Result<usize, StreamRegistryError> {

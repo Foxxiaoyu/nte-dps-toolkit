@@ -143,6 +143,7 @@ impl AppState {
             });
         if result.is_ok() {
             self.return_main_presentation_to_live();
+            self.bump_settings_revision();
         }
         result
     }
@@ -158,6 +159,7 @@ impl AppState {
             .map_err(ReplayImportError::Capture);
         if result.is_ok() {
             self.return_main_presentation_to_live();
+            self.bump_settings_revision();
         }
         result
     }

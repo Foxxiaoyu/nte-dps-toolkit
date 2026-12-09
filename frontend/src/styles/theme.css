@@ -75,6 +75,11 @@
     --hud-role-2: #6e56cf;
     --hud-role-3: #30a46c;
     --hud-role-4: #ffc53d;
+    --hud-timeline-baseline: rgb(255 255 255 / 22%);
+    --hud-timeline-halo: rgb(0 0 0 / 78%);
+    --equipment-quality-blue: #0ea5e9;
+    --equipment-quality-purple: #8b5cf6;
+    --equipment-quality-orange: #f59e0b;
   }
 
   .console-light {
@@ -118,6 +123,11 @@
     --hud-role-2: #6e56cf;
     --hud-role-3: #30a46c;
     --hud-role-4: #ffc53d;
+    --hud-timeline-baseline: rgb(28 32 36 / 22%);
+    --hud-timeline-halo: rgb(0 0 0 / 78%);
+    --equipment-quality-blue: #0ea5e9;
+    --equipment-quality-purple: #8b5cf6;
+    --equipment-quality-orange: #f59e0b;
   }
 
   [data-accent="blue"] {
@@ -238,6 +248,16 @@
     --ui-control-height: 36px;
     --ui-control-height-sm: 32px;
     --ui-control-height-lg: 40px;
+  }
+
+  @media (pointer: coarse) {
+    :root,
+    [data-density] {
+      --ui-control-height: 44px;
+      --ui-control-height-xs: 44px;
+      --ui-control-height-sm: 44px;
+      --ui-control-height-lg: 44px;
+    }
   }
 
   /* Desktop windows change spacing via density tokens, never root font scale. */

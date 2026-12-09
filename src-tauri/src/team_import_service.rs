@@ -1,10 +1,14 @@
 use std::sync::Mutex;
 
-use nte_dps_tool::engine::model::{TeamDps, TeamDpsExport};
+use nte_dps_tool::engine::{
+    abyss_data::AbyssRoute,
+    model::{TeamDps, TeamDpsExport},
+};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct ImportedTeams {
     pub(crate) upper: Option<TeamDps>,
+    pub(crate) middle: Option<TeamDps>,
     pub(crate) lower: Option<TeamDps>,
 }
 
@@ -20,6 +24,7 @@ pub(crate) struct TeamMutationOutcome {
 pub(crate) struct TeamImportStatus {
     pub(crate) available: bool,
     pub(crate) upper_imported: bool,
+    pub(crate) middle_imported: bool,
     pub(crate) lower_imported: bool,
 }
 
@@ -41,11 +46,13 @@ impl TeamImportService {
             Ok(teams) => TeamImportStatus {
                 available: true,
                 upper_imported: teams.upper.is_some(),
+                middle_imported: teams.middle.is_some(),
                 lower_imported: teams.lower.is_some(),
             },
             Err(_) => TeamImportStatus {
                 available: false,
                 upper_imported: false,
+                middle_imported: false,
                 lower_imported: false,
             },
         }
@@ -57,26 +64,30 @@ impl TeamImportService {
         on_change: impl Fn(),
     ) -> Result<TeamMutationOutcome, TeamImportError> {
         let fallback = export.single;
-        let candidate = ImportedTeams {
-            upper: export.upper.or_else(|| fallback.clone()),
-            lower: export.lower.or(fallback),
-        };
-        self.replace(candidate, on_change)
+        let upper = export.upper.or_else(|| fallback.clone());
+        let lower = export.lower.or(fallback);
+        self.mutate(
+            |teams| {
+                if teams.upper == upper && teams.lower == lower {
+                    return false;
+                }
+                teams.upper = upper;
+                teams.lower = lower;
+                true
+            },
+            on_change,
+        )
     }
 
-    pub(crate) fn replace_half(
+    pub(crate) fn replace_route(
         &self,
-        upper: bool,
+        route: AbyssRoute,
         team: TeamDps,
         on_change: impl Fn(),
     ) -> Result<TeamMutationOutcome, TeamImportError> {
         self.mutate(
             |teams| {
-                let slot = if upper {
-                    &mut teams.upper
-                } else {
-                    &mut teams.lower
-                };
+                let slot = route_slot_mut(teams, route);
                 if slot.as_ref() == Some(&team) {
                     return false;
                 }
@@ -87,51 +98,35 @@ impl TeamImportService {
         )
     }
 
-    pub(crate) fn clear_half(
+    pub(crate) fn clear_route(
         &self,
-        upper: bool,
+        route: AbyssRoute,
         on_change: impl Fn(),
     ) -> Result<TeamMutationOutcome, TeamImportError> {
         self.mutate(
-            |teams| {
-                let slot = if upper {
-                    &mut teams.upper
-                } else {
-                    &mut teams.lower
-                };
-                slot.take().is_some()
-            },
+            |teams| route_slot_mut(teams, route).take().is_some(),
             on_change,
         )
     }
 
-    pub(crate) fn swap(
+    pub(crate) fn swap_routes(
         &self,
+        first: AbyssRoute,
+        second: AbyssRoute,
         on_change: impl Fn(),
     ) -> Result<TeamMutationOutcome, TeamImportError> {
+        if first == second {
+            return Ok(TeamMutationOutcome { changed: false });
+        }
         self.mutate(
             |teams| {
-                if teams.upper == teams.lower {
+                let first_val = route_slot(teams, first).clone();
+                let second_val = route_slot(teams, second).clone();
+                if first_val == second_val {
                     return false;
                 }
-                std::mem::swap(&mut teams.upper, &mut teams.lower);
-                true
-            },
-            on_change,
-        )
-    }
-
-    fn replace(
-        &self,
-        candidate: ImportedTeams,
-        on_change: impl Fn(),
-    ) -> Result<TeamMutationOutcome, TeamImportError> {
-        self.mutate(
-            |teams| {
-                if *teams == candidate {
-                    return false;
-                }
-                *teams = candidate;
+                *route_slot_mut(teams, first) = second_val;
+                *route_slot_mut(teams, second) = first_val;
                 true
             },
             on_change,
@@ -149,6 +144,22 @@ impl TeamImportService {
             on_change();
         }
         Ok(TeamMutationOutcome { changed })
+    }
+}
+
+fn route_slot(teams: &ImportedTeams, route: AbyssRoute) -> &Option<TeamDps> {
+    match route {
+        AbyssRoute::First => &teams.upper,
+        AbyssRoute::Middle => &teams.middle,
+        AbyssRoute::Second => &teams.lower,
+    }
+}
+
+fn route_slot_mut(teams: &mut ImportedTeams, route: AbyssRoute) -> &mut Option<TeamDps> {
+    match route {
+        AbyssRoute::First => &mut teams.upper,
+        AbyssRoute::Middle => &mut teams.middle,
+        AbyssRoute::Second => &mut teams.lower,
     }
 }
 
@@ -202,14 +213,61 @@ mod tests {
         let service = TeamImportService::default();
         assert!(
             !service
-                .clear_half(true, || {})
+                .clear_route(AbyssRoute::First, || {})
                 .expect("clear empty")
                 .changed
         );
         service
-            .replace_half(true, team(10.0), || {})
+            .replace_route(AbyssRoute::First, team(10.0), || {})
             .expect("replace upper");
-        assert!(service.swap(|| {}).expect("swap distinct halves").changed);
-        assert!(service.swap(|| {}).expect("swap back").changed);
+        service
+            .replace_route(AbyssRoute::Middle, team(15.0), || {})
+            .expect("replace middle");
+        assert!(
+            service
+                .swap_routes(AbyssRoute::First, AbyssRoute::Second, || {})
+                .expect("swap distinct routes")
+                .changed
+        );
+        assert!(
+            service
+                .swap_routes(AbyssRoute::Middle, AbyssRoute::Second, || {})
+                .expect("swap middle and lower")
+                .changed
+        );
+        let snapshot = service.snapshot().expect("snapshot");
+        assert!(snapshot.upper.is_none());
+        assert_eq!(snapshot.middle.expect("middle").dps, 10.0);
+        assert_eq!(snapshot.lower.expect("lower").dps, 15.0);
+    }
+
+    #[test]
+    fn replace_export_preserves_middle_route_and_exposes_middle_status() {
+        let service = TeamImportService::default();
+        service
+            .replace_route(AbyssRoute::Middle, team(15.0), || {})
+            .expect("replace middle");
+        let export = TeamDpsExport {
+            version: 1,
+            single: None,
+            upper: Some(team(10.0)),
+            lower: Some(team(20.0)),
+        };
+
+        assert!(
+            service
+                .replace_export(export, || {})
+                .expect("replace 2-half export")
+                .changed
+        );
+        let snapshot = service.snapshot().expect("snapshot");
+        assert_eq!(snapshot.upper.expect("upper").dps, 10.0);
+        assert_eq!(snapshot.middle.expect("middle").dps, 15.0);
+        assert_eq!(snapshot.lower.expect("lower").dps, 20.0);
+
+        let status = service.status();
+        assert!(status.upper_imported);
+        assert!(status.middle_imported);
+        assert!(status.lower_imported);
     }
 }

@@ -20,28 +20,30 @@ pub(crate) fn validate_window(window: &WebviewWindow) -> Result<(), CommandError
 }
 
 pub(crate) fn show(window: &WebviewWindow, state: &AppState) -> Result<(), CommandError> {
-    let (size, position) = state.abyss_window_geometry();
-    if let Some([width, height]) = size
-        && width.is_finite()
-        && height.is_finite()
-    {
-        window
-            .set_size(LogicalSize::new(f64::from(width), f64::from(height)))
-            .map_err(window_error)?;
-    }
-    if let Some([x, y]) = position
-        && x.is_finite()
-        && y.is_finite()
-    {
-        window
-            .set_position(LogicalPosition::new(f64::from(x), f64::from(y)))
-            .map_err(window_error)?;
-        window_position::ensure_window_reachable(window).map_err(|error| {
-            log::error!("restore Abyss Values window position failed: {error}");
-            CommandError::window_operation_failed()
-        })?;
-    } else {
-        window.center().map_err(window_error)?;
+    if !window.is_visible().unwrap_or(false) {
+        let (size, position) = state.abyss_window_geometry();
+        if let Some([width, height]) = size
+            && width.is_finite()
+            && height.is_finite()
+        {
+            window
+                .set_size(LogicalSize::new(f64::from(width), f64::from(height)))
+                .map_err(window_error)?;
+        }
+        if let Some([x, y]) = position
+            && x.is_finite()
+            && y.is_finite()
+        {
+            window
+                .set_position(LogicalPosition::new(f64::from(x), f64::from(y)))
+                .map_err(window_error)?;
+            window_position::ensure_window_reachable(window).map_err(|error| {
+                log::error!("restore Abyss Values window position failed: {error}");
+                CommandError::window_operation_failed()
+            })?;
+        } else {
+            window.center().map_err(window_error)?;
+        }
     }
     window
         .set_title(&nte_dps_tool::storage::i18n::t("Abyss monster values"))
@@ -56,6 +58,10 @@ pub(crate) fn initialize(
     state: &AppState,
     persistence: &WindowPersistenceRuntime,
 ) -> Result<(), String> {
+    let webview = window.as_ref().clone();
+    if let Err(error) = webview.set_auto_resize(true) {
+        log::warn!("enable native Abyss Values WebView auto-resize failed: {error}");
+    }
     let persistence_state = state.clone();
     let sender = persistence.spawn_debounced(
         "tauri-abyss-values-geometry-save",

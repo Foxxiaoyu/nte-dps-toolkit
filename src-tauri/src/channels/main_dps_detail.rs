@@ -26,7 +26,6 @@ pub(crate) fn subscribe_main_dps_detail(
     let kind = combat_details::window_kind(&window)?;
     state.main_dps_stream_revision()?;
     let mut last_revision = None;
-    let poll_window = window.clone();
     subscribe_polling_stream(
         subscription_id,
         StreamKind::MainDpsDetail,
@@ -38,11 +37,7 @@ pub(crate) fn subscribe_main_dps_detail(
             let Ok(revision) = state.main_dps_stream_revision() else {
                 return PollingStreamOutput::Stop;
             };
-            let visible = match poll_window.is_visible() {
-                Ok(visible) => visible,
-                Err(_) => return PollingStreamOutput::Stop,
-            };
-            if !visible || last_revision == Some(revision) {
+            if !state.is_combat_details_visible(kind) || last_revision == Some(revision) {
                 return PollingStreamOutput::NoChange;
             }
             let Ok(next) =

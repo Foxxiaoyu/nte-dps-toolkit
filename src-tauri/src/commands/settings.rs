@@ -41,8 +41,8 @@ use crate::{
         },
     },
     file_dialog::{self, DialogOutcome},
-    state::{AppState, HudPreset, HudSettingOption, UpdateActionError},
-    windows::{abyss_values, combat_details, console, hud, island, main_dps},
+    state::{AppState, HudPreset, HudSettingOption, MainDpsDetailKind, UpdateActionError},
+    windows::{abyss_values, combat_details, console, hud, island},
 };
 
 #[derive(Clone, Copy, Debug, Deserialize, TS)]
@@ -118,7 +118,7 @@ pub(crate) async fn check_settings_updates(
     console::validate_window(&window)?;
     let state = state.inner().clone();
     run_update_check(state.clone()).await?;
-    Ok(state.settings_snapshot())
+    load_settings_snapshot(state).await
 }
 
 #[tauri::command]
@@ -130,7 +130,7 @@ pub(crate) async fn download_settings_update(
     console::validate_window(&window)?;
     let state = state.inner().clone();
     run_update_download(state.clone(), component).await?;
-    Ok(state.settings_snapshot())
+    load_settings_snapshot(state).await
 }
 
 #[tauri::command]
@@ -145,7 +145,7 @@ pub(crate) async fn install_settings_update(
         return Err(CommandError::update_install_blocked(message_key));
     }
     install_update(app, state.clone()).await?;
-    Ok(state.settings_snapshot())
+    load_settings_snapshot(state).await
 }
 
 pub(crate) async fn install_update(
@@ -154,18 +154,28 @@ pub(crate) async fn install_update(
 ) -> Result<(), UpdateActionError> {
     let prepared = state.begin_update_install()?;
     match prepared.component() {
-        UpdateComponent::App => match update_storage::launch_prepared_app_update(&prepared) {
-            Ok(_) => {
-                std::thread::spawn(move || {
-                    std::thread::sleep(Duration::from_millis(200));
-                    app.exit(0);
-                });
+        UpdateComponent::App => {
+            let launch = tauri::async_runtime::spawn_blocking(move || {
+                update_storage::launch_prepared_app_update(&prepared)
+            })
+            .await;
+            match launch {
+                Ok(Ok(_)) => {
+                    std::thread::spawn(move || {
+                        std::thread::sleep(Duration::from_millis(200));
+                        app.exit(0);
+                    });
+                }
+                Ok(Err(error)) => {
+                    log::error!("launch prepared application update failed: {error}");
+                    state.fail_update_install()?;
+                }
+                Err(error) => {
+                    log::error!("launch prepared application update worker failed: {error}");
+                    state.fail_update_install()?;
+                }
             }
-            Err(error) => {
-                log::error!("launch prepared application update failed: {error}");
-                state.fail_update_install()?;
-            }
-        },
+        }
     }
     Ok(())
 }
@@ -327,18 +337,23 @@ pub(crate) fn set_settings_capture(
 }
 
 #[tauri::command]
-pub(crate) fn refresh_settings_capture_devices(
+pub(crate) async fn refresh_settings_capture_devices(
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<SettingsSnapshot, CommandError> {
     console::validate_window(&window)?;
-    state.refresh_capture_devices().map_err(|_| {
-        CommandError::new(
-            "capture_devices_unavailable",
-            "Capture devices are unavailable.",
-        )
-    })?;
-    Ok(state.settings_snapshot())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.refresh_capture_devices().map_err(|_| {
+            CommandError::new(
+                "capture_devices_unavailable",
+                "Capture devices are unavailable.",
+            )
+        })?;
+        Ok(state.settings_snapshot())
+    })
+    .await
+    .map_err(|_| settings_operation_error())?
 }
 
 #[tauri::command]
@@ -398,12 +413,6 @@ pub(crate) fn apply_settings_layout_profile(
     window: WebviewWindow,
 ) -> Result<SettingsSnapshot, CommandError> {
     console::validate_window(&window)?;
-    let hud_window = hud_window(&app)?;
-    let abyss_window = app.get_webview_window(abyss_values::ABYSS_VALUES_WINDOW_LABEL);
-    let detail_windows = [
-        app.get_webview_window(combat_details::CHARACTER_DETAILS_WINDOW_LABEL),
-        app.get_webview_window(combat_details::TEAM_DETAILS_WINDOW_LABEL),
-    ];
     match profile {
         LayoutProfile::Combat => {
             if !state.passthrough_hotkey_ready() {
@@ -411,45 +420,27 @@ pub(crate) fn apply_settings_layout_profile(
             }
             state.set_density(UiDensity::Compact)?;
             state.apply_hud_preset(HudPreset::Minimal)?;
-            hud_window.show().map_err(window_operation_error)?;
-            hud::set_passthrough(&hud_window, &state, true)?;
+            crate::windows::show_hud_overlay(&app, state.inner(), true, false)?;
             window.hide().map_err(window_operation_error)?;
-            if let Some(window) = abyss_window.as_ref() {
-                window.hide().map_err(window_operation_error)?;
-            }
-            for detail_window in detail_windows.iter().flatten() {
-                detail_window.hide().map_err(window_operation_error)?;
-            }
+            hide_secondary_windows(&app, state.inner())?;
         }
         LayoutProfile::Review => {
             state.set_density(UiDensity::Cozy)?;
-            hud::set_passthrough(&hud_window, &state, false)?;
-            hud_window.hide().map_err(window_operation_error)?;
+            crate::windows::hide_hud_overlay(&app, state.inner())?;
             window.set_focus().map_err(window_operation_error)?;
             window
                 .emit(console::CONSOLE_NAVIGATE_EVENT, "timeline")
                 .map_err(window_operation_error)?;
-            if let Some(window) = abyss_window.as_ref() {
-                window.hide().map_err(window_operation_error)?;
-            }
-            for detail_window in detail_windows.iter().flatten() {
-                detail_window.hide().map_err(window_operation_error)?;
-            }
+            hide_secondary_windows(&app, state.inner())?;
         }
         LayoutProfile::Research => {
             state.set_density(UiDensity::Compact)?;
-            hud::set_passthrough(&hud_window, &state, false)?;
-            hud_window.hide().map_err(window_operation_error)?;
+            crate::windows::hide_hud_overlay(&app, state.inner())?;
             window.set_focus().map_err(window_operation_error)?;
             window
                 .emit(console::CONSOLE_NAVIGATE_EVENT, "packets")
                 .map_err(window_operation_error)?;
-            if let Some(window) = abyss_window.as_ref() {
-                window.hide().map_err(window_operation_error)?;
-            }
-            for detail_window in detail_windows.iter().flatten() {
-                detail_window.hide().map_err(window_operation_error)?;
-            }
+            hide_secondary_windows(&app, state.inner())?;
             if super::main_dps::snapshot(state.inner())?
                 .actions
                 .team_details_available
@@ -512,9 +503,10 @@ pub(crate) async fn import_settings_team_data_file(
         } else {
             false
         };
+        let settings = load_settings_snapshot(state.inner().clone()).await?;
         Ok(TeamDataImportFileResult {
             performed,
-            settings: state.settings_snapshot(),
+            settings,
         })
     }
 
@@ -568,30 +560,40 @@ pub(crate) async fn export_settings_team_data(
 }
 
 #[tauri::command]
-pub(crate) fn refresh_settings_capture_files(
+pub(crate) async fn refresh_settings_capture_files(
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<SettingsSnapshot, CommandError> {
     console::validate_window(&window)?;
-    state.refresh_capture_file_stats();
-    Ok(state.settings_snapshot())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.refresh_capture_file_stats();
+        state.settings_snapshot()
+    })
+    .await
+    .map_err(|_| settings_operation_error())
 }
 
 #[tauri::command]
-pub(crate) fn clear_settings_capture_files(
+pub(crate) async fn clear_settings_capture_files(
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<SettingsSnapshot, CommandError> {
     console::validate_window(&window)?;
-    let outcome = state.clear_capture_files();
-    state.refresh_capture_file_stats();
-    if outcome.failed > 0 {
-        log::warn!(
-            "capture log cleanup skipped {} locked or unreadable file(s)",
-            outcome.failed
-        );
-    }
-    Ok(state.settings_snapshot())
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let outcome = state.clear_capture_files();
+        state.refresh_capture_file_stats();
+        if outcome.failed > 0 {
+            log::warn!(
+                "capture log cleanup skipped {} locked or unreadable file(s)",
+                outcome.failed
+            );
+        }
+        state.settings_snapshot()
+    })
+    .await
+    .map_err(|_| settings_operation_error())
 }
 
 #[tauri::command]
@@ -609,12 +611,12 @@ pub(crate) fn open_settings_abyss_values(
 }
 
 #[tauri::command]
-pub(crate) fn get_settings_snapshot(
+pub(crate) async fn get_settings_snapshot(
     state: State<'_, AppState>,
     window: WebviewWindow,
 ) -> Result<SettingsSnapshot, CommandError> {
     console::validate_window(&window)?;
-    Ok(state.settings_snapshot())
+    load_settings_snapshot(state.inner().clone()).await
 }
 
 #[tauri::command]
@@ -710,20 +712,42 @@ pub(crate) fn open_settings_hud_editor(
     window: WebviewWindow,
 ) -> Result<SettingsSnapshot, CommandError> {
     console::validate_window(&window)?;
-    let hud_window = hud_window(&app)?;
-    let main_window = app
-        .get_webview_window(main_dps::MAIN_DPS_WINDOW_LABEL)
-        .ok_or_else(CommandError::window_operation_failed)?;
-    main_dps::set_passthrough(&main_window, &state, false)?;
-    hud::set_passthrough(&hud_window, &state, false)?;
-    hud_window.show().map_err(window_operation_error)?;
-    hud_window.unminimize().map_err(window_operation_error)?;
-    hud_window.set_focus().map_err(window_operation_error)?;
-    if let Err(error) = main_window.hide() {
-        let _ = hud_window.hide();
-        return Err(window_operation_error(error));
-    }
+    crate::windows::show_hud_overlay(&app, state.inner(), false, false)?;
     Ok(state.settings_snapshot())
+}
+
+async fn load_settings_snapshot(state: AppState) -> Result<SettingsSnapshot, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || state.settings_snapshot())
+        .await
+        .map_err(|_| settings_operation_error())
+}
+
+fn settings_operation_error() -> CommandError {
+    CommandError::new(
+        "settings_operation_failed",
+        "The settings operation did not complete",
+    )
+}
+
+fn hide_secondary_windows(app: &AppHandle, state: &AppState) -> Result<(), CommandError> {
+    if let Some(abyss_window) = app.get_webview_window(abyss_values::ABYSS_VALUES_WINDOW_LABEL) {
+        abyss_window.hide().map_err(window_operation_error)?;
+    }
+    for (kind, label) in [
+        (
+            MainDpsDetailKind::Character,
+            combat_details::CHARACTER_DETAILS_WINDOW_LABEL,
+        ),
+        (
+            MainDpsDetailKind::Team,
+            combat_details::TEAM_DETAILS_WINDOW_LABEL,
+        ),
+    ] {
+        if let Some(detail_window) = app.get_webview_window(label) {
+            combat_details::hide(&detail_window, state, kind).map_err(window_operation_error)?;
+        }
+    }
+    Ok(())
 }
 
 fn read_team_data_file(path: &Path) -> Result<String, CommandError> {

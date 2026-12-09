@@ -160,10 +160,8 @@
       color-mix(in oklab, var(--border) 45%, transparent);
   }
   .build-stat-rows dt {
-    color: var(--muted-foreground);
-  }
-  .build-stat-rows dt {
     min-width: 0;
+    color: var(--muted-foreground);
     overflow-wrap: anywhere;
   }
   .build-stat-rows dd {

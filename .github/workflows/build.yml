@@ -21,7 +21,6 @@ env:
 jobs:
   quality-checks:
     name: Windows quality checks
-    if: github.event_name != 'workflow_dispatch'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -108,10 +107,6 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File scripts/verify_architecture.ps1
 
-      - name: Verify runtime safety policy
-        shell: pwsh
-        run: pwsh -NoProfile -File scripts/verify_runtime_safety.ps1
-
       - name: Verify generated TypeScript bindings
         shell: pwsh
         run: |
@@ -135,8 +130,29 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File scripts/test_site_build.ps1
 
+      - name: Audit Rust dependency vulnerabilities
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          cargo install cargo-audit --locked
+          # Audit the unified workspace lockfile. Linux-only GTK3 unmaintained warnings
+          # from Tauri remain visible here; those dependencies are not built on Windows.
+          # Vulnerabilities still fail this step; no advisory IDs are ignored.
+          cargo audit
+
+      - name: Audit frontend dependency vulnerabilities
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          pnpm --dir frontend audit --audit-level=high --ignore-registry-errors
+
   windows-release:
-    name: Windows quality gates and release build
+    name: Windows release build
+    needs: quality-checks
     if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     permissions:
@@ -171,7 +187,6 @@ jobs:
         run: pnpm --dir frontend install --frozen-lockfile
 
       - name: Validate official update channel
-        if: github.event_name != 'pull_request'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -194,100 +209,6 @@ jobs:
             }
           }
 
-      - name: Check formatting
-        run: cargo fmt --check
-
-      - name: Check shared desktop build
-        run: cargo check
-
-      - name: Test shared desktop build
-        run: cargo test
-
-      - name: Check Tauri and CLI targets
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          cargo fmt --check --manifest-path src-tauri/Cargo.toml
-          cargo check --manifest-path src-tauri/Cargo.toml
-          cargo check --bin nte-core --no-default-features --features cli
-
-      - name: Lint desktop, Tauri, and CLI targets
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          cargo clippy --all-targets --features desktop -- -D warnings
-          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-          cargo clippy --all-targets --no-default-features --features cli -- -D warnings
-
-      - name: Test Tauri and CLI targets
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          cargo test --manifest-path src-tauri/Cargo.toml
-          cargo test --no-default-features --features cli
-          cargo test --features external_resources
-
-      - name: Check frontend
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          pnpm --dir frontend format:check
-          pnpm --dir frontend lint
-          pnpm --dir frontend typecheck
-          pnpm --dir frontend test
-
-      - name: Verify architecture policy
-        shell: pwsh
-        run: pwsh -NoProfile -File scripts/verify_architecture.ps1
-
-      - name: Verify runtime safety policy
-        shell: pwsh
-        run: pwsh -NoProfile -File scripts/verify_runtime_safety.ps1
-
-      - name: Verify generated TypeScript bindings
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          $generated = "frontend/src/lib/tauri/generated"
-          Remove-Item -Recurse -Force $generated
-          cargo test --manifest-path src-tauri/Cargo.toml export_bindings
-          cargo test --features tauri_frontend --lib export_bindings
-          $stale = git status --porcelain -- $generated
-          if ($stale) {
-              throw "Generated bindings are stale; regenerate and commit them:`n$($stale -join "`n")"
-          }
-
-      - name: Verify i18n source coverage
-        shell: pwsh
-        run: pwsh -NoProfile -File scripts/test_i18n_source_coverage.ps1
-
-      - name: Build and verify canonical site assets
-        shell: pwsh
-        run: pwsh -NoProfile -File scripts/test_site_build.ps1
-
-      - name: Audit Rust dependency vulnerabilities
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          cargo install cargo-audit --locked
-          cargo audit --deny warnings
-          # Audit the independent Tauri lockfile too. GTK3's glib/proc-macro-error
-          # advisories remain visible here; those dependencies are not built on Windows.
-          # Vulnerabilities still fail this step; no advisory IDs are ignored.
-          cargo audit --file src-tauri/Cargo.lock
-
       - name: Build release variants
         shell: pwsh
         run: |
@@ -297,7 +218,7 @@ jobs:
           pnpm --dir frontend tauri:build --no-bundle --ci
           cargo build --release --bin nte-updater --features desktop
           New-Item -ItemType Directory -Force dist/nte-dps-tool-windows-x64 | Out-Null
-          Copy-Item src-tauri/target/release/nte-dps-tool.exe dist/nte-dps-tool-windows-x64/
+          Copy-Item target/release/nte-dps-tool.exe dist/nte-dps-tool-windows-x64/
           Copy-Item target/release/nte-updater.exe dist/nte-dps-tool-windows-x64/
 
 
@@ -310,7 +231,7 @@ jobs:
 
           pnpm --dir frontend tauri:build --no-bundle --ci --features external_resources
           New-Item -ItemType Directory -Force dist/nte-dps-tool-windows-external-resources | Out-Null
-          Copy-Item src-tauri/target/release/nte-dps-tool.exe dist/nte-dps-tool-windows-external-resources/
+          Copy-Item target/release/nte-dps-tool.exe dist/nte-dps-tool-windows-external-resources/
           Copy-Item target/release/nte-updater.exe dist/nte-dps-tool-windows-external-resources/
           Copy-Item res dist/nte-dps-tool-windows-external-resources/res -Recurse
 

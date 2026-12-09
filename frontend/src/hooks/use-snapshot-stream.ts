@@ -62,8 +62,16 @@ export function useSnapshotStream<Snapshot, Event = Snapshot>({
   const openStream = useEffectEvent(subscribe);
   const reduceStreamEvent = useEffectEvent(reduceEvent);
   const reduceInitial = useEffectEvent(
-    (current: Snapshot | null, incoming: Snapshot) =>
-      acceptInitial ? acceptInitial(current, incoming) : incoming,
+    (
+      current: Snapshot | null,
+      incoming: Snapshot,
+      receivedStreamEvent: boolean,
+    ) =>
+      acceptInitial
+        ? acceptInitial(current, incoming)
+        : receivedStreamEvent
+          ? null
+          : incoming,
   );
   const notifyApplied = useEffectEvent(
     (snapshot: Snapshot, source: "initial" | "stream" | "manual") => {
@@ -100,7 +108,11 @@ export function useSnapshotStream<Snapshot, Event = Snapshot>({
     void loadSnapshot()
       .then((snapshot) => {
         if (!active) return;
-        const next = reduceInitial(snapshotRef.current, snapshot);
+        const next = reduceInitial(
+          snapshotRef.current,
+          snapshot,
+          receivedInEffect,
+        );
         if (next !== null) {
           snapshotRef.current = next;
           setState({ status: "ready", snapshot: next });

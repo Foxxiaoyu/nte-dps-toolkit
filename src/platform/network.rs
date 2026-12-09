@@ -215,6 +215,7 @@ fn find_process_id(executable: &str) -> Result<Option<u32>, NetworkProbeFailure>
 }
 
 fn tcp_connections_for_pid(pid: u32) -> Result<Vec<GameNetwork>, NetworkProbeFailure> {
+    const MAX_TCP_TABLE_ATTEMPTS: usize = 3;
     // SAFETY: The buffer size is obtained from GetExtendedTcpTable and rows are read unaligned
     // because the table starts immediately after its 32-bit count.
     unsafe {
@@ -236,29 +237,38 @@ fn tcp_connections_for_pid(pid: u32) -> Result<Vec<GameNetwork>, NetworkProbeFai
                 format!("GetExtendedTcpTable size query failed with Win32 error {first}"),
             ));
         }
-        let requested_size = size as usize;
-        if requested_size < size_of::<u32>() || requested_size > MAX_TCP_TABLE_BYTES {
-            return Err(NetworkProbeFailure::new(
-                NetworkProbeErrorCode::TcpTableInvalidSize,
-                format!("GetExtendedTcpTable requested invalid buffer size {requested_size}"),
-            ));
-        }
-        let mut buffer = vec![0_u8; requested_size];
-        let result = GetExtendedTcpTable(
-            buffer.as_mut_ptr().cast(),
-            &mut size,
-            0,
-            AF_INET as u32,
-            TCP_TABLE_OWNER_PID_ALL,
-            0,
-        );
-        if result != 0 {
+
+        let mut buffer = Vec::new();
+        let mut returned_size = 0_usize;
+        for attempt in 0..MAX_TCP_TABLE_ATTEMPTS {
+            let requested_size = size as usize;
+            if requested_size < size_of::<u32>() || requested_size > MAX_TCP_TABLE_BYTES {
+                return Err(NetworkProbeFailure::new(
+                    NetworkProbeErrorCode::TcpTableInvalidSize,
+                    format!("GetExtendedTcpTable requested invalid buffer size {requested_size}"),
+                ));
+            }
+            buffer.resize(requested_size, 0);
+            let result = GetExtendedTcpTable(
+                buffer.as_mut_ptr().cast(),
+                &mut size,
+                0,
+                AF_INET as u32,
+                TCP_TABLE_OWNER_PID_ALL,
+                0,
+            );
+            if result == 0 {
+                returned_size = size as usize;
+                break;
+            }
+            if result == ERROR_INSUFFICIENT_BUFFER && attempt + 1 < MAX_TCP_TABLE_ATTEMPTS {
+                continue;
+            }
             return Err(NetworkProbeFailure::new(
                 NetworkProbeErrorCode::TcpTableQueryFailed,
                 format!("GetExtendedTcpTable failed with Win32 error {result}"),
             ));
         }
-        let returned_size = size as usize;
         if returned_size < size_of::<u32>() || returned_size > buffer.len() {
             return Err(NetworkProbeFailure::new(
                 NetworkProbeErrorCode::TcpTableInvalidSize,

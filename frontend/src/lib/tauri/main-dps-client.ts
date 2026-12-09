@@ -29,7 +29,7 @@ export const mainDpsClient = {
   newRound: () => snapshot("start_main_dps_new_round"),
   setOnboardingStep: (step: number) =>
     snapshot("set_main_dps_onboarding_step", { step }),
-  finishOnboarding: (hudPreset: HudPreset) =>
+  finishOnboarding: (hudPreset: HudPreset | null) =>
     snapshot("finish_main_dps_onboarding", { hudPreset }),
   setPaused: (paused: boolean) => snapshot("set_main_dps_paused", { paused }),
   selectRound: (recordId: string | null) =>
@@ -44,6 +44,7 @@ export const mainDpsClient = {
   openConsoleShortcut: (target: ConsoleShortcutTarget) =>
     command("open_main_dps_console_shortcut", { target }),
   openHud: () => command("open_main_dps_hud"),
+  openAbyssValues: () => command("open_main_dps_abyss_values"),
   openCharacterDetails: (characterId: number) =>
     command("open_main_dps_character_details", { characterId }),
   openTeamDetails: (filter: Exclude<MainDpsDetailFilter, "qteType"> = "all") =>
@@ -83,6 +84,6 @@ export const mainDpsClient = {
       onEvent: (event) => onSnapshot(event.payload),
       onError,
     });
-    return () => void close().catch(onError);
+    return () => void close().catch(() => undefined);
   },
 };

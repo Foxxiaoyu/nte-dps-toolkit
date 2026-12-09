@@ -36,12 +36,12 @@ export const mainDpsDetailClient = {
     invokeCommand<MainDpsDetailSnapshot>("set_main_dps_detail_columns", {
       columns,
     }),
-  startCapture: () =>
-    invokeCommand<unknown>("start_main_dps_capture", { replaceCurrent: false }),
-  importReplay: () =>
+  startCapture: (replaceCurrent = false) =>
+    invokeCommand<unknown>("start_main_dps_capture", { replaceCurrent }),
+  importReplay: (replaceCurrent = false) =>
     invokeCommand<unknown>("import_main_dps_replay", {
       kind: "json",
-      replaceCurrent: false,
+      replaceCurrent,
     }),
   subscribeRequested: (onRequested: () => void): Promise<UnlistenFn> =>
     listen("main-dps-detail-requested", onRequested),
@@ -56,6 +56,6 @@ export const mainDpsDetailClient = {
       onEvent: onSnapshot,
       onError,
     });
-    return () => void close().catch(onError);
+    return () => void close().catch(() => undefined);
   },
 };

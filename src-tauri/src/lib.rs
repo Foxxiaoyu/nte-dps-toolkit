@@ -41,15 +41,22 @@ pub fn run() {
                 }
             }
         })
-        .on_window_event(|window, event| {
-            if matches!(event, tauri::WindowEvent::Destroyed)
-                && window
+        .on_window_event(|window, event| match event {
+            tauri::WindowEvent::Destroyed => {
+                if window
                     .state::<AppState>()
                     .stop_streams_for_window(window.label())
                     .is_err()
-            {
-                log::warn!("Window stream registry reset after an interrupted update");
+                {
+                    log::warn!("Window stream registry reset after an interrupted update");
+                }
             }
+            tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) => {
+                window
+                    .state::<AppState>()
+                    .record_dropped_replay_paths(window.label(), paths);
+            }
+            _ => {}
         })
         .setup(|app| {
             let state = app.state::<AppState>();
@@ -79,7 +86,8 @@ pub fn run() {
                 &main_dps_window,
                 app.handle().clone(),
                 state.inner().clone(),
-            );
+                &window_persistence,
+            )?;
             windows::console::initialize(&console_window, state.inner(), &window_persistence)?;
             windows::abyss_values::initialize(
                 &abyss_values_window,
@@ -247,6 +255,7 @@ pub fn run() {
             commands::main_dps::import_main_dps_replay_path,
             commands::main_dps::install_main_dps_update,
             commands::main_dps::minimize_main_dps_window,
+            commands::main_dps::open_main_dps_abyss_values,
             commands::main_dps::open_main_dps_console,
             commands::main_dps::open_main_dps_character_details,
             commands::main_dps::open_main_dps_team_details,
@@ -332,8 +341,12 @@ pub fn run() {
         .expect("Tauri application runtime failed")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
-                if app.state::<AppState>().shutdown_streams().is_err() {
-                    log::warn!("Stream registry reset during application shutdown");
+                app.state::<AppState>().shutdown();
+                #[cfg(windows)]
+                if let Some(runtime) =
+                    app.try_state::<windows::passthrough_hotkey::HudPassthroughHotkeyRuntime>()
+                {
+                    runtime.shutdown();
                 }
                 if let Some(runtime) = app.try_state::<history_runtime::HistoryRuntime>() {
                     runtime.shutdown();

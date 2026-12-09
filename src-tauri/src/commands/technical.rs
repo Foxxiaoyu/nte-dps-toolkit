@@ -27,19 +27,7 @@ pub(crate) fn set_hud_passthrough(
     window: WebviewWindow,
 ) -> Result<TechnicalSnapshot, CommandError> {
     hud::validate_window(&window)?;
-    hud::set_passthrough(&window, &state, enabled)?;
-    let message_key = if enabled {
-        "HUD passthrough on; press {} to enter edit mode"
-    } else {
-        "HUD edit mode on; press {} to return to game passthrough"
-    };
-    island::publish_notice(
-        &app,
-        state.inner(),
-        IslandTone::Info,
-        message_key,
-        vec![state.passthrough_hotkey().label().to_owned()],
-    )?;
+    crate::windows::set_hud_passthrough(&app, &window, state.inner(), enabled)?;
     state.snapshot().map_err(CommandError::from)
 }
 
