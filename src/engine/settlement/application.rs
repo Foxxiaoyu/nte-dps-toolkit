@@ -1,9 +1,11 @@
 //! Durable identities and application events. No timestamp/amount matching.
-use super::{Change, Damage, MessageKey};
-use crate::engine::model::{CharacterInfo, Hit, HitCharacterSource, HitDirection};
+use super::{Attribution, Change, Damage, MessageKey, SkillCatalog, effect_index_for_source};
+use crate::engine::model::{
+    CharacterInfo, Hit, HitCharacterSource, HitDirection, direct_damage_category,
+};
 use crate::engine::parser::DamageDisplayType;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct MessageIdentity {
@@ -83,6 +85,95 @@ pub fn project(
     }
 }
 
+// Before packet capture stored DamageTypeEX, archives kept the matched effect
+// index. Enrich only the selected round in memory, before rebuilding indexes.
+// Remove this read path when pre-DamageTypeEX archives are retired.
+pub(crate) fn restore_packet_effects<'a>(
+    hits: impl Iterator<Item = &'a mut Hit>,
+) -> Result<(), &'static str> {
+    let mut missing = hits
+        .filter_map(|hit| {
+            let index = hit.gameplay_effect_index?;
+            (hit.direction.is_outgoing()
+                && hit.damage_attribute.is_none()
+                && matches!(
+                    hit.exact.as_ref()?.attribution,
+                    Attribution::ExactRequestAssetGroup | Attribution::SkillUnresolved
+                ))
+            .then_some((hit, index))
+        })
+        .peekable();
+    if missing.peek().is_none() {
+        return Ok(());
+    }
+    let catalog = SkillCatalog::bundled()?;
+    let mut v8_connections = HashSet::new();
+    let mut pending = Vec::new();
+    for (hit, index) in missing {
+        let mapped_index = effect_index_for_source(Some(hit.char_id), index);
+        let Some(effect) = catalog.mechanics.get(&mapped_index) else {
+            continue;
+        };
+        if effect.owner.is_some_and(|owner| owner != hit.char_id) {
+            continue;
+        }
+        if let Some(name) = &hit.gameplay_effect_name {
+            if name != &effect.effect_name {
+                continue;
+            }
+        } else {
+            let Ok(skill) = catalog.skill(hit.char_id, std::iter::once(Some(index))) else {
+                continue;
+            };
+            hit.gameplay_effect_name = Some(effect.effect_name.clone());
+            hit.ability_name = Some(skill.key.clone());
+            hit.damage_name.clone_from(&skill.name);
+            if let Some(evidence) = &mut hit.exact {
+                evidence.attribution = Attribution::ExactRequestAssetGroup;
+            }
+        }
+        if let Some(label) = &effect.display_name
+            && hit
+                .damage_component
+                .as_deref()
+                .is_some_and(|name| name.starts_with("GE "))
+        {
+            hit.damage_component = Some(label.clone());
+        }
+        if let Some(attribute) = effect.attribute_for_version(None) {
+            restore_attribute(hit, attribute);
+            // Old archives omit the request version. Only a v8-exclusive Nitsa
+            // effect on this connection can disambiguate her two ultimate hits.
+            if hit.char_id == 1078
+                && matches!(mapped_index, 7258 | 7371 | 7372)
+                && let Some(key) = packet_connection(hit)
+            {
+                v8_connections.insert(key);
+            }
+        } else if let Some(attribute) = effect.damage_attribute {
+            pending.push((hit, attribute));
+        }
+    }
+    for (hit, attribute) in pending {
+        if packet_connection(hit).is_some_and(|key| v8_connections.contains(&key)) {
+            restore_attribute(hit, attribute);
+        }
+    }
+    Ok(())
+}
+
+fn packet_connection(hit: &Hit) -> Option<(&str, &str)> {
+    let message = &hit.exact.as_ref()?.message;
+    Some((&message.generation, &message.connection))
+}
+
+fn restore_attribute(hit: &mut Hit, attribute: &str) {
+    hit.damage_attribute = Some(attribute.to_owned());
+    if hit.attack_type.is_none() {
+        hit.attack_type = direct_damage_category(Some(attribute)).map(str::to_owned);
+    }
+}
+
 fn to_hit(
     row: &Damage,
     identity: &MessageIdentity,
@@ -114,6 +205,11 @@ fn to_hit(
     let special = DamageDisplayType::try_from(row.display_type)
         .ok()
         .and_then(|d| d.damage_name().map(|name| (name, d.attack_type())));
+    let attribute = if direction.is_outgoing() {
+        row.damage_attribute.as_deref()
+    } else {
+        None
+    };
     let hp = f64::from(f32::from_bits(row.current_hp_bits));
     let before = row
         .hp_before_request_bits
@@ -175,8 +271,10 @@ fn to_hit(
         damage_component: (special.is_none() || row.display_type == 22)
             .then(|| row.mechanic.clone())
             .flatten(),
-        attack_type: special.and_then(|s| s.1.map(str::to_owned)),
-        damage_attribute: None,
+        attack_type: special
+            .map_or_else(|| direct_damage_category(attribute), |s| s.1)
+            .map(str::to_owned),
+        damage_attribute: attribute.map(str::to_owned),
         follow_up_damage: row
             .hp_adjustment
             .as_ref()

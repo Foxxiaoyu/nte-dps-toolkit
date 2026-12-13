@@ -63,6 +63,7 @@ import {
 } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCharacterAvatar } from "@/hooks/use-character-avatar";
+import { lineLabelKeys } from "@/lib/abyss-lines";
 import { t, tf } from "@/lib/i18n";
 import type { AbyssHalf } from "@/lib/tauri/generated/AbyssHalf";
 import type { HistoryAbyssHalfSnapshot } from "@/lib/tauri/generated/HistoryAbyssHalfSnapshot";
@@ -652,6 +653,11 @@ function RecordDetail({
   onPrediction: (line: AbyssHalf) => void;
 }) {
   const summary = record.summary;
+  const lines = [
+    summary.abyss.firstHalf,
+    summary.abyss.middleHalf,
+    summary.abyss.secondHalf,
+  ].filter((line) => line !== null);
   return (
     <>
       <Card size="sm">
@@ -665,26 +671,38 @@ function RecordDetail({
             )}
             {` / ${t(summary.reactionDamageSeparated ? "Reactions separated from character damage" : "Reactions included in character damage")}`}
           </CardDescription>
-          <CardAction className="flex gap-1">
-            {record.canSetLowerPrediction && (
-              <Button
-                disabled={busy}
-                size="sm"
-                variant="outline"
-                onClick={() => onPrediction("second")}
-              >
-                {t("Set as Lower Prediction")}
-              </Button>
-            )}
-            {record.canSetUpperPrediction && (
-              <Button
-                disabled={busy}
-                size="sm"
-                variant="outline"
-                onClick={() => onPrediction("first")}
-              >
-                {t("Set as Upper Prediction")}
-              </Button>
+          <CardAction className="flex flex-wrap justify-end gap-1">
+            {(
+              [
+                [
+                  "first",
+                  record.canSetUpperPrediction,
+                  "Set as Upper Prediction",
+                ],
+                [
+                  "middle",
+                  record.canSetMiddlePrediction,
+                  "Set as Middle Prediction",
+                ],
+                [
+                  "second",
+                  record.canSetLowerPrediction,
+                  "Set as Lower Prediction",
+                ],
+              ] as const
+            ).map(
+              ([half, available, label]) =>
+                available && (
+                  <Button
+                    key={half}
+                    disabled={busy}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onPrediction(half)}
+                  >
+                    {t(label)}
+                  </Button>
+                ),
             )}
             <Tooltip>
               <TooltipTrigger
@@ -731,7 +749,7 @@ function RecordDetail({
             />
             <Metric
               label="Parse Quality"
-              value={tf("{} hits / {} pending", [
+              value={tf("{} hits / {} unmapped when saved", [
                 summary.quality.hitCount,
                 summary.quality.unmappedSkillHits,
               ])}
@@ -743,23 +761,24 @@ function RecordDetail({
               {t("Packets")}: {summary.quality.packetCount}
             </span>
             <span>
-              {t("Unmapped skill hits")}: {summary.quality.unmappedSkillHits}
-            </span>
-            <span>
               {t("Unknown character hits")}:{" "}
               {summary.quality.unknownCharacterHits}
             </span>
           </div>
         </CardContent>
       </Card>
-      {summary.abyss.firstHalf !== null || summary.abyss.secondHalf !== null ? (
-        <div className="grid grid-cols-1 gap-4 @min-[980px]/history:grid-cols-2">
-          {summary.abyss.firstHalf && (
-            <HalfCard half={summary.abyss.firstHalf} />
+      {lines.length > 0 ? (
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-4",
+            lines.length === 3
+              ? "@min-[1180px]/history:grid-cols-3"
+              : "@min-[980px]/history:grid-cols-2",
           )}
-          {summary.abyss.secondHalf && (
-            <HalfCard half={summary.abyss.secondHalf} />
-          )}
+        >
+          {lines.map((line) => (
+            <HalfCard key={line.half} half={line} />
+          ))}
         </div>
       ) : (
         <Breakdown
@@ -777,9 +796,7 @@ function HalfCard({ half }: { half: HistoryAbyssHalfSnapshot }) {
   return (
     <Card className="@container/half">
       <CardHeader>
-        <CardTitle>
-          {t(half.half === "first" ? "First Half" : "Second Half")}
-        </CardTitle>
+        <CardTitle>{t(lineLabelKeys[half.half])}</CardTitle>
         <CardDescription>
           {number(half.totalDps)} DPS / {number(half.totalDamage)} {t("Damage")}{" "}
           / {formatHistoryDuration(half.durationSeconds)}

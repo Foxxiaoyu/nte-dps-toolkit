@@ -293,6 +293,8 @@ pub(super) struct Damage {
     association: String,
     #[serde(default)]
     damage_attribute: String,
+    damage_type: Option<u8>,
+    damage_type_known: Option<bool>,
     #[serde(default)]
     damage_lane: String,
 }
@@ -582,6 +584,45 @@ impl ReportCursor {
     }
 }
 
+impl Damage {
+    fn observed_attribute(&self) -> Option<&str> {
+        if self.damage_type_known == Some(false) {
+            return None;
+        }
+        // Older push frames (before damageAttribute was added) carry only
+        // EExecutionDamageTypeEX. Keep this fallback while those plugins are supported.
+        let attribute = if self.damage_attribute.is_empty() {
+            const ELEMENTS: [&str; 9] = [
+                "normal",
+                "cosmos",
+                "nature",
+                "incantation",
+                "chaos",
+                "psyche",
+                "lakshana",
+                "psychically",
+                "true",
+            ];
+            *ELEMENTS.get(usize::from(self.damage_type?))?
+        } else {
+            &self.damage_attribute
+        };
+        Some(match attribute {
+            "normal" | "physical" => "物理",
+            "cosmos" => "光",
+            "nature" => "灵",
+            "incantation" => "咒",
+            "chaos" => "暗",
+            "psyche" => "魂",
+            "lakshana" => "相",
+            "psychically" => "心灵",
+            "true" => "真实",
+            "unknown" | "none" => return None,
+            other => other,
+        })
+    }
+}
+
 fn project_damage(
     event: &Damage,
     participants: &HashMap<i32, &Participant>,
@@ -604,6 +645,14 @@ fn project_damage(
         .display_type
         .and_then(|v| crate::engine::parser::DamageDisplayType::try_from(v).ok())
         .and_then(|v| v.damage_name().map(|name| (name, v.attack_type())));
+    let attribute = event.observed_attribute();
+    let attack_type = match special {
+        Some((_, category)) => category,
+        None if event.direction == "outgoing" && event.damage_lane != "reaction" => {
+            crate::engine::model::direct_damage_category(attribute)
+        }
+        None => None,
+    };
     let effect = event
         .attack_detail_key
         .strip_suffix("_C")
@@ -660,9 +709,8 @@ fn project_damage(
             .map(|v| v.0.to_owned())
             .or_else(|| (!event.skill_name.is_empty()).then(|| event.skill_name.clone())),
         damage_component: component,
-        attack_type: special.and_then(|v| v.1.map(str::to_owned)),
-        damage_attribute: (!event.damage_attribute.is_empty())
-            .then(|| event.damage_attribute.clone()),
+        attack_type: attack_type.map(str::to_owned),
+        damage_attribute: attribute.map(str::to_owned),
         follow_up_damage: 0.0,
         follow_up_timestamp: None,
         follow_up_damage_name: None,

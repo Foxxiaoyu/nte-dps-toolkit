@@ -14,6 +14,7 @@ pub fn export_team_data(
     subtract_time_stop: bool,
     separate_reaction_damage: bool,
     imported_upper: Option<TeamDps>,
+    imported_middle: Option<TeamDps>,
     imported_lower: Option<TeamDps>,
 ) -> Option<TeamDpsExport> {
     let stats = state
@@ -26,24 +27,19 @@ pub fn export_team_data(
         state.duration_with_time_stop(subtract_time_stop),
         stats.iter(),
     );
-    let upper = snapshot_party_team(
-        &state.abyss.first_half,
-        subtract_time_stop,
-        separate_reaction_damage,
+    let party = |party| snapshot_party_team(party, subtract_time_stop, separate_reaction_damage);
+    let upper = party(&state.abyss.first_half).or(imported_upper);
+    let middle = party(&state.abyss.middle_half).or(imported_middle);
+    let lower = party(&state.abyss.second_half).or(imported_lower);
+    (single.is_some() || upper.is_some() || middle.is_some() || lower.is_some()).then_some(
+        TeamDpsExport {
+            version: TEAM_DPS_EXPORT_VERSION,
+            single,
+            upper,
+            middle,
+            lower,
+        },
     )
-    .or(imported_upper);
-    let lower = snapshot_party_team(
-        &state.abyss.second_half,
-        subtract_time_stop,
-        separate_reaction_damage,
-    )
-    .or(imported_lower);
-    (single.is_some() || upper.is_some() || lower.is_some()).then_some(TeamDpsExport {
-        version: TEAM_DPS_EXPORT_VERSION,
-        single,
-        upper,
-        lower,
-    })
 }
 
 pub fn parse_team_data(json: &str) -> Result<TeamDpsExport, &'static str> {
@@ -55,13 +51,11 @@ pub fn parse_team_data(json: &str) -> Result<TeamDpsExport, &'static str> {
     if export.version != TEAM_DPS_EXPORT_VERSION {
         return Err("team data version is unsupported");
     }
-    if export.single.is_none() && export.upper.is_none() && export.lower.is_none() {
+    let teams = [&export.single, &export.upper, &export.middle, &export.lower];
+    if teams.iter().all(|team| team.is_none()) {
         return Err("team data contains no team");
     }
-    for team in [&export.single, &export.upper, &export.lower]
-        .into_iter()
-        .flatten()
-    {
+    for team in teams.into_iter().flatten() {
         validate_team(team)?;
     }
     Ok(export)
@@ -163,6 +157,9 @@ mod tests {
         );
         assert!(parse_team_data(r#"{"version":2,"single":{"dps":100}}"#).is_err());
         assert!(parse_team_data(r#"{"version":1}"#).is_err());
+        let middle = parse_team_data(r#"{"version":1,"middle":{"dps":150,"members":[]}}"#).unwrap();
+        assert_eq!(middle.middle.unwrap().dps, 150.0);
+        assert!(parse_team_data(r#"{"version":1,"middle":{"dps":-1,"members":[]}}"#).is_err());
         assert!(parse_team_data(r#"{"version":1,"single":{"dps":-1}}"#).is_err());
         let oversized_name = "界".repeat(TEAM_DPS_MAX_MEMBER_NAME_BYTES);
         let oversized = format!(

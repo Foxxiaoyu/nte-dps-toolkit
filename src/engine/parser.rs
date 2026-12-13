@@ -450,6 +450,7 @@ pub enum DamageDisplayType {
     Fons = 29,
     FonsChii = 30,
     BlackBird = 31,
+    Ellie = 32,
 }
 
 impl TryFrom<i32> for DamageDisplayType {
@@ -489,6 +490,7 @@ impl TryFrom<i32> for DamageDisplayType {
             29 => Ok(Self::Fons),
             30 => Ok(Self::FonsChii),
             31 => Ok(Self::BlackBird),
+            32 => Ok(Self::Ellie),
             _ => Err(()),
         }
     }
@@ -4386,6 +4388,33 @@ mod character_tests {
         // The current CN table gives row 1091 its own AvatarId but reuses the name of 1004.
         assert_eq!(characters[&1091].name_zh, characters[&1004].name_zh);
         assert_eq!(characters[&1090].name_zh, "曳尔沐");
+
+        let eri = characters.get(&1044).expect("绘莉 should be bundled");
+        assert_eq!(eri.name_zh, "绘莉");
+        assert_eq!(eri.name_en, "Eri");
+        assert_eq!(eri.attribute.as_deref(), Some("咒"));
+        assert_eq!(
+            eri.avatar.as_deref(),
+            Some("res/images/characters/200_Fashion_1044_0.png")
+        );
+
+        let nitsa = characters.get(&1078).expect("妮夏 should be bundled");
+        assert_eq!(nitsa.name_zh, "妮夏");
+        assert_eq!(nitsa.name_en, "Nitsa");
+        assert_eq!(nitsa.attribute.as_deref(), Some("魂"));
+        assert_eq!(
+            nitsa.avatar.as_deref(),
+            Some("res/images/characters/200_Fashion_1078_0.png")
+        );
+
+        assert!(
+            !characters.contains_key(&1094),
+            "removed unshipped row 1094 must not leak into bundled characters"
+        );
+        assert!(
+            !characters.contains_key(&1098),
+            "alias row 1098 (AvatarID -> 1078) must not leak into bundled characters"
+        );
     }
 
     #[test]
@@ -4561,6 +4590,18 @@ mod character_tests {
             names.get("GA_Akane_Skill").map(String::as_str),
             Some("律动音浪")
         );
+        for (ability, expected) in [
+            ("GA_Eri044_Melee", "牵丝"),
+            ("GA_Eri044_Skill", "幕间曲"),
+            ("GA_Eri044_UltraSkill", "提线者之舞"),
+            ("GA_Eri044_QTE", "场面调度"),
+            ("GA_Nitsa_Melee", "封锁"),
+            ("GA_Nitsa_Skill", "诱发恐惧"),
+            ("GA_Nitsa_UltraSkill", "心渊的囚兽"),
+            ("GA_Nitsa_QTE", "最后的拼图"),
+        ] {
+            assert_eq!(names.get(ability).map(String::as_str), Some(expected));
+        }
     }
 
     #[test]
@@ -4778,6 +4819,37 @@ mod character_tests {
         assert_eq!(zankou_dot.owner_character_id, Some(1036));
         assert_eq!(zankou_dot.ability_name.as_deref(), Some("GA_Zankou_Melee"));
 
+        let eri_evade = catalog
+            .skill("GE_Player_Eri044_PerfectEvadeAttack_Damage")
+            .unwrap();
+        assert_eq!(eri_evade.attack_type, "闪避反击");
+        assert!(catalog.skill("GE_Player_Eri044_Spread_Damage").is_none());
+        assert_eq!(
+            catalog
+                .skill("GE_Player_Exe_CloneAtk_Damage")
+                .unwrap()
+                .owner_character_id,
+            Some(1074)
+        );
+        let nitsa_evade = catalog
+            .skill("GE_Player_Nitsa_PerfectEvadeAttack_Damage")
+            .unwrap();
+        assert_eq!(nitsa_evade.owner_character_id, None);
+        assert_eq!(nitsa_evade.attack_type, "闪避反击");
+        let nitsa_blur = catalog.skill("GE_Player_Nitsa_Blur_1_Damage").unwrap();
+        assert_eq!(nitsa_blur.owner_character_id, Some(1078));
+        let nitsa_front = catalog.skill("GE_Player_Nitsa_Passive1_Damage").unwrap();
+        assert_eq!(nitsa_front.owner_character_id, None);
+        assert_eq!(nitsa_front.ability_name, None);
+        assert_eq!(nitsa_front.attack_type, "Passive Damage");
+        let nitsa_off_field = catalog.skill("GE_Player_Nitsa_Passive1_1_Damage").unwrap();
+        assert_eq!(nitsa_off_field.owner_character_id, Some(1078));
+        assert_eq!(
+            nitsa_off_field.ability_name.as_deref(),
+            Some("GA_Nitsa_Passive_1")
+        );
+        assert_eq!(nitsa_off_field.attack_type, "Passive Damage");
+
         let names = load_gameplay_effect_semantic_names(
             Path::new(GAMEPLAY_EFFECT_SEMANTICS_PATH),
             Language::SimplifiedChinese,
@@ -4790,6 +4862,30 @@ mod character_tests {
         assert_eq!(
             names.get("GE_ActorReaction_1_1019_Damage"),
             Some(&("复制创生花".to_owned(), true))
+        );
+        assert_eq!(
+            names.get("GE_Player_Eri044_PerfectEvadeAttack_Damage"),
+            Some(&("极限反击：返场再演".to_owned(), false))
+        );
+        assert_eq!(
+            names.get("GE_Player_Eri044_Spread_Damage"),
+            Some(&("提线伤害".to_owned(), false))
+        );
+        assert_eq!(
+            names.get("GE_Player_Nitsa_PerfectEvadeAttack_Damage"),
+            Some(&("极限反击：弃兵".to_owned(), false))
+        );
+        assert_eq!(
+            names.get("GE_Player_Nitsa_Blur_1_Damage"),
+            Some(&("心灵的破绽".to_owned(), false))
+        );
+        assert_eq!(
+            names.get("GE_Player_Nitsa_Passive1_Damage"),
+            Some(&("妮夏·闪将前台追加伤害".to_owned(), false))
+        );
+        assert_eq!(
+            names.get("GE_Player_Nitsa_Passive1_1_Damage"),
+            Some(&("妮夏·闪将追加伤害".to_owned(), false))
         );
         assert!(!names.contains_key("GE_Player_Nanally_UltraSkill3_Damage"));
     }
@@ -5131,6 +5227,7 @@ mod character_tests {
             DamageDisplayType::AnHunReactionFollow,
             DamageDisplayType::HunXiangReactionFollow,
             DamageDisplayType::XiangGuangReactionFollow,
+            DamageDisplayType::Ellie,
         ] {
             let mut payload = vec![0_u8; 104];
             write_client_fight_additional_damage(
@@ -5186,7 +5283,7 @@ mod character_tests {
         write_bytes_at_bit(
             &mut unknown_display,
             3 + CLIENT_FIGHT_DATA_FOURTH_WRAPPER_VALUE_BIT_OFFSET,
-            &32_i32.to_le_bytes(),
+            &33_i32.to_le_bytes(),
         );
         assert!(parse_server_damage_settlements(&unknown_display).is_empty());
     }
@@ -5228,7 +5325,13 @@ mod character_tests {
             DamageDisplayType::try_from(31),
             Ok(DamageDisplayType::BlackBird)
         );
-        assert!(DamageDisplayType::try_from(32).is_err());
+        assert_eq!(
+            DamageDisplayType::try_from(32),
+            Ok(DamageDisplayType::Ellie)
+        );
+        assert_eq!(DamageDisplayType::Ellie.damage_name(), None);
+        assert_eq!(DamageDisplayType::Ellie.attack_type(), None);
+        assert!(DamageDisplayType::try_from(33).is_err());
         assert_eq!(DamageDisplayType::None.attack_type(), None);
     }
 
@@ -6038,9 +6141,21 @@ mod empty_curtain_tests {
         assert_eq!(catalog.curves.len(), 74);
         assert_eq!(catalog.suits.len(), 12);
         assert_eq!(catalog.shapes.len(), 12);
-        for character in [1036, 1042, 1057, 1072] {
+        for character in [1036, 1042, 1044, 1057, 1072, 1074, 1078, 1090] {
             assert!(catalog.plans.contains_key(&character));
         }
+        assert!(
+            !catalog
+                .valid_module_positions(1044, "cell3_style1_1_Orange")
+                .expect("1044 should have equipment metadata")
+                .is_empty()
+        );
+        assert!(
+            !catalog
+                .valid_module_positions(1078, "cell2_style1_1_Orange")
+                .expect("1078 should have equipment metadata")
+                .is_empty()
+        );
         assert_eq!(catalog.main_stat_value(item, "AtkAdd", 20), Some(63.0));
         assert_eq!(catalog.main_stat_value(item, "HPMaxAdd", 20), Some(840.0));
     }

@@ -8,6 +8,13 @@
       "damage_name_zh": "鸫歌·黯星强化结算",
       "damage_name_ja": "BlackBird: Enhanced Nova Settlement"
     },
+    "GE_Player_Eri044_Spread_Damage": {
+      "display_only": true,
+      "show_parent_ability": false,
+      "damage_name_en": "String Transfer Damage",
+      "damage_name_zh": "提线伤害",
+      "damage_name_ja": "提线伤害"
+    },
     "GE_Parry_Damage": {
       "show_parent_ability": false,
       "damage_name_en": "Rail Counter",
@@ -206,6 +213,12 @@
       "damage_name_zh": "极限反击：虚徊",
       "damage_name_ja": "極限回避反撃"
     },
+    "GE_Player_Eri044_PerfectEvadeAttack_Damage": {
+      "show_parent_ability": false,
+      "damage_name_en": "Perfect Dodge Counter",
+      "damage_name_zh": "极限反击：返场再演",
+      "damage_name_ja": "極限回避反撃"
+    },
     "GE_ActorReaction_1_Damage": {
       "attack_type": "创生花",
       "show_parent_ability": false,
@@ -372,6 +385,22 @@
       "damage_name_en": "威慑凝视",
       "damage_name_ja": "威慑凝视"
     },
+    "GE_Player_Nitsa_Passive1_Damage": {
+      "attack_type": "Passive Damage",
+      "show_parent_ability": false,
+      "damage_name_en": "Nitsa: Discovered Check Front Bonus",
+      "damage_name_zh": "妮夏·闪将前台追加伤害",
+      "damage_name_ja": "Nitsa: Discovered Check Front Bonus"
+    },
+    "GE_Player_Nitsa_Passive1_1_Damage": {
+      "owner_character_id": 1078,
+      "ability": "GA_Nitsa_Passive_1",
+      "attack_type": "Passive Damage",
+      "show_parent_ability": false,
+      "damage_name_en": "Nitsa: Discovered Check Bonus",
+      "damage_name_zh": "妮夏·闪将追加伤害",
+      "damage_name_ja": "Nitsa: Discovered Check Bonus"
+    },
     "GE_Player_Skia_ShadowAtk1_Damage": {
       "owner_character_id": 1008,
       "damage_name_en": "Fang Thrust (2 Stacks)",
@@ -474,12 +503,14 @@
     },
     "GE_Player_Cang_AirAttack_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1023,
       "damage_name_zh": "于风中",
       "damage_name_en": "于风中",
       "damage_name_ja": "于风中"
     },
     "GE_Player_Cang_Skill_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1023,
       "damage_name_zh": "天地之心",
       "damage_name_en": "天地之心",
       "damage_name_ja": "天地之心"
@@ -521,180 +552,210 @@
     },
     "GE_Player_Shinku_UltraSkill1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
       "damage_name_en": "极轨终结：沸血赤红",
       "damage_name_ja": "极轨终结：沸血赤红"
     },
     "GE_Player_Shinku_UltraSkill2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
       "damage_name_en": "极轨终结：沸血赤红",
       "damage_name_ja": "极轨终结：沸血赤红"
     },
     "GE_Player_Shinku_UltraSkill3_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
       "damage_name_en": "极轨终结：沸血赤红",
       "damage_name_ja": "极轨终结：沸血赤红"
     },
     "GE_Player_Shinku_UltraSkill4_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
       "damage_name_en": "极轨终结：沸血赤红",
       "damage_name_ja": "极轨终结：沸血赤红"
     },
     "GE_Player_Shinku_UltraSkill5_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
       "damage_name_en": "极轨终结：沸血赤红",
       "damage_name_ja": "极轨终结：沸血赤红"
     },
     "GE_Player_Shinku_UltraSkill_Rage_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：处决的龙炎",
       "damage_name_en": "极轨终结：处决的龙炎",
       "damage_name_ja": "极轨终结：处决的龙炎"
     },
     "GE_Player_Shinku_UltraSkill2_Rage_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：处决的龙炎",
       "damage_name_en": "极轨终结：处决的龙炎",
       "damage_name_ja": "极轨终结：处决的龙炎"
     },
     "GE_Player_Zankou_Branch1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "绰影",
       "damage_name_en": "绰影",
       "damage_name_ja": "绰影"
     },
     "GE_Player_Zankou_Branch3_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "绰影",
       "damage_name_en": "绰影",
       "damage_name_ja": "绰影"
     },
     "GE_Player_Zankou_MagicBranch1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "落月",
       "damage_name_en": "落月",
       "damage_name_ja": "落月"
     },
     "GE_Player_Zankou_MagicBranch2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "落月",
       "damage_name_en": "落月",
       "damage_name_ja": "落月"
     },
     "GE_Player_Zankou_MagicBranch3_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "落月",
       "damage_name_en": "落月",
       "damage_name_ja": "落月"
     },
     "GE_Player_Zankou_MagicBranch4_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "落月",
       "damage_name_en": "落月",
       "damage_name_ja": "落月"
     },
     "GE_Player_Zankou_Skill2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
       "damage_name_en": "绯影闪",
       "damage_name_ja": "绯影闪"
     },
     "GE_Player_Zankou_Skill2_1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
       "damage_name_en": "绯影闪",
       "damage_name_ja": "绯影闪"
     },
     "GE_Player_Zankou_Skill1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
       "damage_name_en": "绯影闪",
       "damage_name_ja": "绯影闪"
     },
     "GE_Player_Zankou_Skill1_1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
       "damage_name_en": "绯影闪",
       "damage_name_ja": "绯影闪"
     },
     "GE_Player_Zankou_Skill4_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "离魂错",
       "damage_name_en": "离魂错",
       "damage_name_ja": "离魂错"
     },
     "GE_Player_Zankou_Skill4_1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "离魂错",
       "damage_name_en": "离魂错",
       "damage_name_ja": "离魂错"
     },
     "GE_Player_Zankou_Skill4_2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "离魂错",
       "damage_name_en": "离魂错",
       "damage_name_ja": "离魂错"
     },
     "GE_Player_Zankou_Skill3_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "离魂错",
       "damage_name_en": "离魂错",
       "damage_name_ja": "离魂错"
     },
     "GE_Player_Zankou_Skill3_1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "离魂错",
       "damage_name_en": "离魂错",
       "damage_name_ja": "离魂错"
     },
     "GE_Player_Zankou_Skill3_2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "离魂错",
       "damage_name_en": "离魂错",
       "damage_name_ja": "离魂错"
     },
     "GE_Player_Zankou_QTE_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "饲火",
       "damage_name_en": "饲火",
       "damage_name_ja": "饲火"
     },
     "GE_Player_Zankou_UltraSkill1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
       "damage_name_en": "焚天烬灭舞",
       "damage_name_ja": "焚天烬灭舞"
     },
     "GE_Player_Zankou_UltraSkill2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
       "damage_name_en": "焚天烬灭舞",
       "damage_name_ja": "焚天烬灭舞"
     },
     "GE_Player_Zankou_ForceUltraSkill1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
       "damage_name_en": "焚天烬灭舞",
       "damage_name_ja": "焚天烬灭舞"
     },
     "GE_Player_Zankou_ForceUltraSkill2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
       "damage_name_en": "焚天烬灭舞",
       "damage_name_ja": "焚天烬灭舞"
     },
     "GE_Player_Zankou_MagicUltraSkill1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "血宴入梦时",
       "damage_name_en": "血宴入梦时",
       "damage_name_ja": "血宴入梦时"
     },
     "GE_Player_Zankou_MagicUltraSkill2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1036,
       "damage_name_zh": "血宴入梦时",
       "damage_name_en": "血宴入梦时",
       "damage_name_ja": "血宴入梦时"
@@ -865,81 +926,204 @@
     },
     "GE_Player_Elyms_Branch1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "干扰故障",
       "damage_name_en": "干扰故障",
       "damage_name_ja": "干扰故障"
     },
     "GE_Player_Elyms_Branch2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "干扰故障",
       "damage_name_en": "干扰故障",
       "damage_name_ja": "干扰故障"
     },
     "GE_Player_Elyms_Branch3_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "干扰故障",
       "damage_name_en": "干扰故障",
       "damage_name_ja": "干扰故障"
     },
     "GE_Player_Elyms_Aim_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "记忆锚点",
       "damage_name_en": "记忆锚点",
       "damage_name_ja": "记忆锚点"
     },
     "GE_Player_Elyms_AirAttack_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "坠落梦",
       "damage_name_en": "坠落梦",
       "damage_name_ja": "坠落梦"
     },
     "GE_Player_Elyms_Skill1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "离去的人们",
       "damage_name_en": "离去的人们",
       "damage_name_ja": "离去的人们"
     },
     "GE_Player_Elyms_Skill1_1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "离去的人们",
       "damage_name_en": "离去的人们",
       "damage_name_ja": "离去的人们"
     },
     "GE_Player_Elyms_Skill1_2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "离去的人们",
       "damage_name_en": "离去的人们",
       "damage_name_ja": "离去的人们"
     },
     "GE_Player_Elyms_Skill2_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "不连续的存在",
       "damage_name_en": "不连续的存在",
       "damage_name_ja": "不连续的存在"
     },
     "GE_Player_Elyms_Skill2_1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "不连续的存在",
       "damage_name_en": "不连续的存在",
       "damage_name_ja": "不连续的存在"
     },
     "GE_Player_Elyms_Skill3_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "对你说再见",
       "damage_name_en": "对你说再见",
       "damage_name_ja": "对你说再见"
     },
     "GE_Player_Elyms_Skill3_1_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "对你说再见",
       "damage_name_en": "对你说再见",
       "damage_name_ja": "对你说再见"
     },
     "GE_Player_Elyms_QTE_Damage": {
       "show_parent_ability": false,
+      "owner_character_id": 1090,
       "damage_name_zh": "我在",
       "damage_name_en": "我在",
       "damage_name_ja": "我在"
+    },
+    "GE_Player_Exe_CloneAtk_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1074,
+      "damage_name_zh": "数字残像",
+      "damage_name_en": "数字残像",
+      "damage_name_ja": "数字残像"
+    },
+    "GE_Player_Exe_UltraSkill1_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1074,
+      "damage_name_zh": "极轨终结：失配拓扑",
+      "damage_name_en": "极轨终结：失配拓扑",
+      "damage_name_ja": "极轨终结：失配拓扑"
+    },
+    "GE_Player_Exe_UltraSkill2_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1074,
+      "damage_name_zh": "极轨终结：失配拓扑",
+      "damage_name_en": "极轨终结：失配拓扑",
+      "damage_name_ja": "极轨终结：失配拓扑"
+    },
+    "GE_Player_Nitsa_Skill1_1_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "诱发恐惧",
+      "damage_name_en": "诱发恐惧",
+      "damage_name_ja": "诱发恐惧"
+    },
+    "GE_Player_Nitsa_Skill1_2_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "诱发恐惧",
+      "damage_name_en": "诱发恐惧",
+      "damage_name_ja": "诱发恐惧"
+    },
+    "GE_Player_Nitsa_Skill1_3_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "诱发恐惧",
+      "damage_name_en": "诱发恐惧",
+      "damage_name_ja": "诱发恐惧"
+    },
+    "GE_Player_Nitsa_Skill1_4_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "诱发恐惧",
+      "damage_name_en": "诱发恐惧",
+      "damage_name_ja": "诱发恐惧"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_1_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "将军",
+      "damage_name_en": "将军",
+      "damage_name_ja": "将军"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_2_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "将军",
+      "damage_name_en": "将军",
+      "damage_name_ja": "将军"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_3_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "将军",
+      "damage_name_en": "将军",
+      "damage_name_ja": "将军"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_4_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "将军",
+      "damage_name_en": "将军",
+      "damage_name_ja": "将军"
+    },
+    "GE_Player_Nitsa_UltraSkill_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "极轨终结：心渊的囚兽",
+      "damage_name_en": "极轨终结：心渊的囚兽",
+      "damage_name_ja": "极轨终结：心渊的囚兽"
+    },
+    "GE_Player_Nitsa_UltraSkill_Damage1": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "极轨终结：心渊的囚兽",
+      "damage_name_en": "极轨终结：心渊的囚兽",
+      "damage_name_ja": "极轨终结：心渊的囚兽"
+    },
+    "GE_Player_Nitsa_PerfectEvadeAttack_Damage": {
+      "show_parent_ability": false,
+      "damage_name_en": "Perfect Dodge Counter",
+      "damage_name_zh": "极限反击：弃兵",
+      "damage_name_ja": "極限回避反撃"
+    },
+    "GE_Player_Nitsa_Blur_1_Damage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_en": "心灵的破绽",
+      "damage_name_zh": "心灵的破绽",
+      "damage_name_ja": "心灵的破绽"
+    },
+    "GE_AbyssCard_T_004_Damage": {
+      "show_parent_ability": false,
+      "damage_name_en": "Instant Judgment",
+      "damage_name_zh": "顷刻裁决",
+      "damage_name_ja": "瞬時の裁決"
     }
   }
 }

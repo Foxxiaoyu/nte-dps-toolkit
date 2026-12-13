@@ -47,7 +47,7 @@ import type { SkillsCharacterSnapshot } from "@/lib/tauri/generated/SkillsCharac
 import type { SkillsDiagnosticsSnapshot } from "@/lib/tauri/generated/SkillsDiagnosticsSnapshot";
 import type { SkillsRowSnapshot } from "@/lib/tauri/generated/SkillsRowSnapshot";
 import type { SkillsSnapshot } from "@/lib/tauri/generated/SkillsSnapshot";
-import type { TimelineScope } from "@/lib/tauri/generated/TimelineScope";
+import { battleScopes } from "@/lib/abyss-lines";
 import { type CommandError } from "@/lib/tauri/command-error";
 import { cn } from "@/lib/utils";
 
@@ -64,11 +64,6 @@ import {
 } from "./skills-ui-model";
 import { useSkills } from "./use-skills";
 
-const SCOPES: Array<{ id: TimelineScope; labelKey: string }> = [
-  { id: "all", labelKey: "Whole Battle" },
-  { id: "upper", labelKey: "First Half" },
-  { id: "lower", labelKey: "Second Half" },
-];
 const NUMBER_FORMATTER = new Intl.NumberFormat();
 
 export function SkillsPage() {
@@ -105,7 +100,7 @@ export function SkillsPage() {
           </PageDescription>
         </div>
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted/55 p-1">
-          {SCOPES.map((item) => (
+          {battleScopes.map((item) => (
             <Button
               key={item.id}
               size="sm"

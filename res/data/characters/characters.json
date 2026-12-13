@@ -104,6 +104,14 @@
       "name_zh": "黑羽",
       "verified": true
     },
+    "1044": {
+      "attribute": "咒",
+      "avatar": "res/images/characters/200_Fashion_1044_0.png",
+      "codename": "Eri",
+      "name_en": "Eri",
+      "name_zh": "绘莉",
+      "verified": true
+    },
     "1046": {
       "attribute": "光",
       "avatar": "res/images/characters/player_046.png",
@@ -214,6 +222,14 @@
       "codename": "shinku",
       "name_en": "shinku",
       "name_zh": "真红",
+      "verified": true
+    },
+    "1078": {
+      "attribute": "魂",
+      "avatar": "res/images/characters/200_Fashion_1078_0.png",
+      "codename": "Nitsa",
+      "name_en": "Nitsa",
+      "name_zh": "妮夏",
       "verified": true
     },
     "1090": {

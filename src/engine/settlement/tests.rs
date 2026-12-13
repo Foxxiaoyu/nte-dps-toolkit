@@ -36,6 +36,7 @@ fn request() -> Request {
     Request {
         key: key(),
         targets: vec![RequestTarget {
+            netfight_version: Some(8),
             source: actor(1),
             target: enemy(0),
             effect_index: Some(9),
@@ -84,6 +85,7 @@ fn hp_ledger() -> Ledger {
             unbalance_label: false,
             effect_name: "GE_fixture".into(),
             display_name: Some("Nightmare".into()),
+            damage_attribute: None,
             max_hp_reduction_percent: 200,
             owner: Some(1),
         },
@@ -303,6 +305,113 @@ fn same_species_tail_fields_and_order_are_distinct() {
     assert_eq!(c.rows.len(), 2);
     assert_eq!(c.rows[0].max_hp_at_request_bits, Some(2000f32.to_bits()));
     assert_eq!(c.rows[1].max_hp_at_request_bits, Some(1000f32.to_bits()));
+}
+
+#[test]
+fn mixed_ability_segments_keep_their_effect_element_and_server_categories() {
+    use crate::engine::{
+        model::{CombatState, PSYCHIC_DAMAGE},
+        parser::{CHARACTER_DATA_PATH, load_characters},
+    };
+
+    let characters = load_characters(std::path::Path::new(CHARACTER_DATA_PATH)).unwrap();
+    let mut ledger = Ledger::new(32, SkillCatalog::bundled().unwrap());
+    let mut state = CombatState::default();
+    for (message, (index, category, element, label)) in [
+        (6845, 0, Some("魂"), Some("魂")),
+        (6858, 0, Some("心灵"), Some(PSYCHIC_DAMAGE)),
+        (7371, 0, Some("心灵"), Some(PSYCHIC_DAMAGE)),
+        (7372, 0, Some("心灵"), Some(PSYCHIC_DAMAGE)),
+        (7276, 0, Some("心灵"), Some(PSYCHIC_DAMAGE)),
+        (7277, 0, Some("心灵"), Some(PSYCHIC_DAMAGE)),
+        (7041, 0, Some("魂"), Some("魂")),
+        (7040, 0, Some("心灵"), Some(PSYCHIC_DAMAGE)),
+        (7087, 0, Some("心灵"), Some(PSYCHIC_DAMAGE)),
+        (2004, 0, Some("物理"), None),
+        (7371, 22, None, Some("倾陷伤害")),
+        (7371, 31, None, Some("恶意")),
+        (7371, 25, None, Some("浊燃")),
+        (99999, 0, None, None),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut r = request();
+        r.key.message = message as i64;
+        r.targets[0].source = actor(1078);
+        r.targets[0].effect_index = Some(index);
+        let mut s = settlement();
+        s.key = r.key;
+        s.source = actor(1078);
+        s.targets[0].components[0].display_type = category;
+        ledger.request(r).unwrap();
+        let change = ledger.settlement(s).unwrap().unwrap();
+        let projection = application::project(change, "mixed", "test", 1.0, &characters, true);
+        let hit = &projection.hits[0];
+        assert_eq!(hit.damage_attribute.as_deref(), element, "effect {index}");
+        assert_eq!(hit.attack_type.as_deref(), label, "effect {index}");
+        assert_eq!(hit.gameplay_effect_index, Some(index));
+        if category == 0 && matches!(index, 6845 | 6858 | 7371 | 7372 | 7276 | 7277) {
+            assert_eq!(hit.ability_name.as_deref(), Some("GA_Nitsa_Melee"));
+            assert_eq!(hit.damage_name.as_deref(), Some("封锁"));
+        }
+        if index == 2004 {
+            assert_eq!(hit.damage_component.as_deref(), Some("顷刻裁决"));
+        }
+        state.apply_exact_projection(projection).unwrap();
+    }
+    let skills = state.skill_breakdown(Some(1078));
+    let psychic = skills
+        .rows
+        .iter()
+        .find(|r| r.name == PSYCHIC_DAMAGE)
+        .unwrap();
+    assert_eq!((psychic.hits, psychic.damage), (7, 1050.0));
+}
+
+#[test]
+fn old_packet_details_recover_confirmed_moves_and_keep_observed_attributes() {
+    use crate::engine::{
+        model::PSYCHIC_DAMAGE,
+        parser::{CHARACTER_DATA_PATH, load_characters},
+    };
+
+    let characters = load_characters(std::path::Path::new(CHARACTER_DATA_PATH)).unwrap();
+    let mut r = request();
+    r.targets[0].source = actor(1078);
+    r.targets[0].effect_index = Some(7371);
+    let mut s = settlement();
+    s.source = actor(1078);
+    let mut old = Ledger::new(1, SkillCatalog::default());
+    old.request(r).unwrap();
+    let change = old.settlement(s).unwrap().unwrap();
+    let mut hits = application::project(change, "old", "test", 1.0, &characters, true).hits;
+    let mut recorded = hits[0].clone();
+    recorded.damage_attribute = Some("魂".into());
+    let mut different_owner = hits[0].clone();
+    different_owner.char_id = 1042;
+    let mut different_effect = hits[0].clone();
+    different_effect.gameplay_effect_name = Some("GE_Previous".into());
+    let mut ultimate = hits[0].clone();
+    ultimate.gameplay_effect_index = Some(7040);
+    let mut other_connection = ultimate.clone();
+    other_connection.exact.as_mut().unwrap().message.connection = "unrelated".into();
+    hits.insert(0, ultimate);
+    hits.extend([recorded, different_owner, different_effect]);
+    hits.push(other_connection);
+    application::restore_packet_effects(hits.iter_mut()).unwrap();
+    assert_eq!(hits[0].attack_type.as_deref(), Some(PSYCHIC_DAMAGE));
+    assert_eq!(hits[1].damage_name.as_deref(), Some("封锁"));
+    assert_eq!(hits[1].attack_type.as_deref(), Some(PSYCHIC_DAMAGE));
+    assert_eq!(hits[1].damage, 150.0);
+    assert_eq!(hits[2].damage_attribute.as_deref(), Some("魂"));
+    assert!(
+        hits[3..5]
+            .iter()
+            .all(|h| h.damage_attribute.is_none() && h.ability_name.is_none())
+    );
+    assert_eq!(hits[5].damage_attribute, None);
+    assert_eq!(hits[5].attack_type, None);
 }
 
 #[test]
@@ -534,4 +643,23 @@ fn recovery_is_deduplicated_and_breaks_only_its_targets_hp_witness_chain() {
             .hp_adjustment
             .is_some()
     );
+}
+
+#[test]
+fn ellie_display_type_is_accepted_while_max_remains_unknown_category() {
+    let mut l = ledger();
+    l.request(request()).unwrap();
+    let mut ellie = settlement();
+    ellie.targets[0].components[0].display_type = 32;
+    let c = l.settlement(ellie).unwrap().unwrap();
+    assert_eq!(c.rows[0].attribution, Attribution::ExactRequestAssetGroup);
+    assert_eq!(c.rows[0].skill_key.as_deref(), Some("GA_A"));
+
+    let mut l = ledger();
+    l.request(request()).unwrap();
+    let mut unknown = settlement();
+    unknown.targets[0].components[0].display_type = 33;
+    let c = l.settlement(unknown).unwrap().unwrap();
+    assert_eq!(c.rows[0].attribution, Attribution::UnknownCategory);
+    assert_eq!(c.rows[0].skill_key, None);
 }

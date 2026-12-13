@@ -236,6 +236,12 @@ mod tests {
             ("Buff_Fork_xiangdao_5_1_C", "灵感终结者"),
             ("Buff_Equipment_Nature2_4_C", "森林萤火之心"),
             ("GE_CoolDownBase_C", "技能冷却状态"),
+            ("Buff_Ellie044_Level1_C", "序幕：很久很久以前"),
+            ("Buff_Fork_Ellie_Effect_C", "花匣剧场Ⅰ"),
+            ("Buff_Fork_Nitsa_Lv1_C", "「陷阵孤卒」"),
+            ("Buff_Fork_Nitsa_Akansoul_C", "「升变」"),
+            ("Buff_Nitsa078_Passive1_DamUp_C", "闪将"),
+            ("Buff_Nitsa_Level1_C", "星坠于初春的雪"),
         ] {
             let mut row = effect(key);
             catalog.localize(&mut row, Language::SimplifiedChinese);

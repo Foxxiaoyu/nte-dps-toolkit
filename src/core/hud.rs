@@ -40,23 +40,6 @@ pub enum HudDataState {
     Live,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-#[cfg_attr(feature = "tauri_frontend", derive(ts_rs::TS))]
-#[serde(rename_all = "snake_case")]
-pub enum HudAbyssHalf {
-    First,
-    Second,
-}
-
-impl From<AbyssHalf> for HudAbyssHalf {
-    fn from(value: AbyssHalf) -> Self {
-        match value {
-            AbyssHalf::First => Self::First,
-            AbyssHalf::Second => Self::Second,
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[cfg_attr(feature = "tauri_frontend", derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
@@ -124,7 +107,8 @@ pub struct HudCharacterSnapshot {
 pub struct HudStatusSnapshot {
     pub abyss_detected: bool,
     pub abyss_floor: Option<u32>,
-    pub abyss_half: Option<HudAbyssHalf>,
+    pub abyss_half: Option<AbyssHalf>,
+    pub abyss_has_middle: bool,
     pub abyss_success: bool,
 }
 
@@ -275,7 +259,9 @@ pub fn project_hud(
         status: HudStatusSnapshot {
             abyss_detected: state.abyss.is_active(),
             abyss_floor: state.abyss.floor,
-            abyss_half: selected_half.map(HudAbyssHalf::from),
+            abyss_half: selected_half,
+            abyss_has_middle: state.abyss.middle_half_at.is_some()
+                || !state.abyss.middle_half.hits.is_empty(),
             abyss_success: state.abyss.success_at.is_some(),
         },
         timeline,

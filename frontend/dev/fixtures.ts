@@ -149,6 +149,7 @@ export function historyFixture(): HistorySnapshot {
         hasDetails: true,
         partyLabel: "真红 · 哈索尔 · 娜娜莉",
         canSetUpperPrediction: true,
+        canSetMiddlePrediction: true,
         canSetLowerPrediction: true,
         summary: {
           durationSeconds: 48,
@@ -190,6 +191,7 @@ export function historyFixture(): HistorySnapshot {
             activeHalf: null,
             success: false,
             firstHalf: null,
+            middleHalf: null,
             secondHalf: null,
           },
           quality: {

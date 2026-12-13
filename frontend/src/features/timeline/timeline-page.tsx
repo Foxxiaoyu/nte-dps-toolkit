@@ -33,17 +33,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { t } from "@/lib/i18n";
 import type { TimelineDpsViewMode } from "@/lib/tauri/generated/TimelineDpsViewMode";
-import type { TimelineScope } from "@/lib/tauri/generated/TimelineScope";
+import { battleScopes } from "@/lib/abyss-lines";
 import { cn } from "@/lib/utils";
 
 import { TimelineChart } from "./timeline-chart";
 import { useTimeline } from "./use-timeline";
-
-const SCOPES: Array<{ id: TimelineScope; labelKey: string }> = [
-  { id: "all", labelKey: "Whole Battle" },
-  { id: "upper", labelKey: "First Half" },
-  { id: "lower", labelKey: "Second Half" },
-];
 
 export function TimelinePage() {
   const {
@@ -107,7 +101,7 @@ export function TimelinePage() {
           </PageDescription>
         </div>
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1">
-          {SCOPES.map((item) => (
+          {battleScopes.map((item) => (
             <Button
               key={item.id}
               size="sm"

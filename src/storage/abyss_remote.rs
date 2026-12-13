@@ -7,8 +7,8 @@
 //!   cache entry is absent;
 //! - exactly four bounded JSON entries are accepted, and the engine validates
 //!   their structure before the cached manifest becomes authoritative;
-//! - a previously verified cache may be used when refresh fails, and that
-//!   stale state is surfaced to the UI.
+//! - a portable preview package or a cached copy after a refresh failure
+//!   is verified locally and marked as cached in the UI.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -115,22 +115,29 @@ struct AbyssArtifact {
 }
 
 pub fn load_latest_abyss_dataset() -> Result<LoadedAbyssDataset, AbyssRemoteError> {
+    let root = paths::software_dir();
+    // A preview ships its own manifest. Never mix it with the public channel
+    // or overwrite the user's normal cache, even if the preview is damaged.
+    let preview = root.join("res/data/abyss");
+    if preview
+        .join(CACHE_MANIFEST)
+        .try_exists()
+        .map_err(AbyssRemoteError::Cache)?
+    {
+        return load_cached_dataset(&preview);
+    }
     let _guard = REMOTE_LOAD_LOCK
         .lock()
         .map_err(|_| AbyssRemoteError::RuntimeUnavailable)?;
-    let cache_root = paths::software_dir().join(CACHE_DIRECTORY);
+    let cache_root = root.join(CACHE_DIRECTORY);
     match refresh_dataset(&cache_root) {
         Ok(dataset) => Ok(dataset),
-        Err(refresh) => match load_cached_dataset(&cache_root) {
-            Ok(mut cached) => {
-                cached.stale = true;
-                Ok(cached)
-            }
-            Err(cache) => Err(AbyssRemoteError::RefreshAndCacheFailed {
+        Err(refresh) => load_cached_dataset(&cache_root).map_err(|cache| {
+            AbyssRemoteError::RefreshAndCacheFailed {
                 refresh: refresh.to_string(),
                 cache: cache.to_string(),
-            }),
-        },
+            }
+        }),
     }
 }
 
@@ -520,7 +527,7 @@ mod tests {
     }
 
     #[test]
-    fn verified_cache_restores_dataset_as_stale() {
+    fn local_package_requires_matching_archive_and_is_marked_as_cached() {
         let (archive, expanded) = zip_tables(&valid_tables());
         let manifest = manifest_for(&archive, expanded);
         let root = std::env::temp_dir().join(format!(
@@ -540,6 +547,15 @@ mod tests {
 
         assert!(loaded.stale);
         assert_eq!(loaded.dataset.seasons.len(), 1);
+        fs::write(
+            root.join(archive_filename(&manifest)),
+            vec![0; manifest.artifact.size as usize],
+        )
+        .expect("damage archive without changing its size");
+        assert!(matches!(
+            load_cached_dataset(&root),
+            Err(AbyssRemoteError::HashMismatch)
+        ));
         fs::remove_dir_all(root).expect("remove cache fixture");
     }
 
@@ -562,10 +578,54 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "run beside the portable preview package with NTE_TEST_ABYSS_SEASON set"]
+    fn portable_package_loads_floor_twelve_without_using_the_public_cache() {
+        use crate::engine::abyss_data::{AbyssRoute, AbyssTimerMode};
+
+        let season = std::env::var("NTE_TEST_ABYSS_SEASON")
+            .unwrap()
+            .parse::<u32>()
+            .unwrap();
+        let loaded = load_latest_abyss_dataset().expect("load portable package");
+        assert!(loaded.stale);
+        assert_eq!(loaded.dataset.seasons.last().unwrap().season, season);
+        let floor = loaded.dataset.floor(season, 12).expect("floor 12");
+        let mut expected = vec![AbyssRoute::First, AbyssRoute::Second];
+        if season == 17 {
+            expected.insert(1, AbyssRoute::Middle);
+            assert_eq!(floor.timer_mode, AbyssTimerMode::Independent);
+            assert!(
+                floor
+                    .routes
+                    .iter()
+                    .all(|route| route.max_seconds == Some(300.0))
+            );
+        }
+        assert_eq!(
+            floor
+                .routes
+                .iter()
+                .map(|route| route.route)
+                .collect::<Vec<_>>(),
+            expected
+        );
+        for route in expected {
+            assert!(
+                floor
+                    .monsters
+                    .iter()
+                    .any(|monster| monster.route == Some(route) && monster.stats.hp_max_base > 0.0)
+            );
+        }
+    }
+
+    #[test]
     #[ignore = "requires the live official HTTPS endpoint"]
     fn loads_live_official_package_and_reports_current_metadata() {
         let loaded = load_latest_abyss_dataset().expect("load official abyss data");
-        assert_eq!(loaded.dataset.seasons.len(), 10);
+        let latest = loaded.dataset.seasons.last().expect("official season");
+        assert!(!latest.floors.is_empty());
+        println!("latest official season {}", latest.season);
         assert!(!loaded.data_version.is_empty());
         assert!(!loaded.stale);
     }

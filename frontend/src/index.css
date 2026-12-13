@@ -1,12 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "./styles/theme.css";
 @import "./styles/ui-foundation.css";
 @import "./styles/console.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant data-open (&:where([data-open]:not([data-open="false"]), [data-state="open"]));
+@custom-variant data-closed (&:where([data-closed]:not([data-closed="false"]), [data-state="closed"]));
+@custom-variant data-checked (&:where([data-checked]:not([data-checked="false"]), [data-state="checked"]));
+@custom-variant data-unchecked (&:where([data-unchecked]:not([data-unchecked="false"]), [data-state="unchecked"]));
+@custom-variant data-disabled (&:where([data-disabled]:not([data-disabled="false"])));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
 @theme inline {
   --text-xs: var(--ui-font-caption);

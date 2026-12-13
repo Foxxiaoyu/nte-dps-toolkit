@@ -2,4 +2,4 @@
 import type { AbyssHalf } from "./AbyssHalf";
 import type { HistoryAbyssHalfSnapshot } from "./HistoryAbyssHalfSnapshot";
 
-export type HistoryAbyssSnapshot = { detected: boolean, floor: number | null, activeHalf: AbyssHalf | null, success: boolean, firstHalf: HistoryAbyssHalfSnapshot | null, secondHalf: HistoryAbyssHalfSnapshot | null, };
+export type HistoryAbyssSnapshot = { detected: boolean, floor: number | null, activeHalf: AbyssHalf | null, success: boolean, firstHalf: HistoryAbyssHalfSnapshot | null, middleHalf: HistoryAbyssHalfSnapshot | null, secondHalf: HistoryAbyssHalfSnapshot | null, };

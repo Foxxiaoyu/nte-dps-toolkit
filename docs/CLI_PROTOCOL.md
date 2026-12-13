@@ -396,7 +396,7 @@ content are never sent to stdout.
 `subtract_time_stop` is required and selects the same timing calculation used by
 the GUI. The result is null before any combat or abyss data exists. Otherwise it
 contains total duration, damage, maximum-HP reduction, DPS, damage taken, hit
-count, character rows, skill rows, both abyss halves, and the redacted
+count, character rows, skill rows, per-line Abyss summaries, and the redacted
 parse-quality counters. `max_hp_reduction` is the authoritative aggregate of
 maximum-HP reduction and remains separate from `total_damage`. Stable
 `dps_time_mode` values are `subtract_time_stop` and `wall_clock`; quality source
@@ -404,6 +404,10 @@ values are `live`, `pcapng_replay`, `json_replay`, and `unknown`. Each skill row
 `name` prefers a stable ability or GameplayEffect grouping key over a localized
 UI snapshot; optional `ability_name` and `gameplay_effect_name` fields expose the
 stable GA/GE identifiers when available.
+
+From season 17, floor 12 has three lines. The Abyss summary includes
+`middle_half` when middle-line combat is recorded. `first_half` and `second_half`
+continue to identify the upper and lower lines.
 
 In `subtract_time_stop` mode, the native plugin observes the authoritative
 `AHTPlayerController::IsGamePausedByType` state. A zero-to-nonzero transition
@@ -519,7 +523,7 @@ beyond `total_hits + 1` returns `BATTLE_AXIS_CURSOR_INVALID`.
 }
 ```
 
-`scope` is `all`, `upper`, or `lower`. `bucket_seconds` is required, finite,
+`scope` is `all`, `upper`, `middle`, or `lower`. `bucket_seconds` is required, finite,
 and from 0.2 through 10 seconds. The response reuses Core's authoritative
 timeline projection and includes characters, buckets, per-character DPS rows,
 markers, time-stop intervals, and simplified segments. Timeline interval items

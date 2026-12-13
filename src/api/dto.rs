@@ -322,6 +322,8 @@ pub struct BattleAbyssDto {
     pub active_half: Option<String>,
     pub success: bool,
     pub first_half: Option<BattleAbyssHalfDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub middle_half: Option<BattleAbyssHalfDto>,
     pub second_half: Option<BattleAbyssHalfDto>,
 }
 
@@ -333,6 +335,7 @@ impl From<&CombatSessionAbyssSummary> for BattleAbyssDto {
             active_half: summary.active_half.map(|half| half.label().to_owned()),
             success: summary.success,
             first_half: summary.first_half.as_ref().map(BattleAbyssHalfDto::from),
+            middle_half: summary.middle_half.as_ref().map(BattleAbyssHalfDto::from),
             second_half: summary.second_half.as_ref().map(BattleAbyssHalfDto::from),
         }
     }

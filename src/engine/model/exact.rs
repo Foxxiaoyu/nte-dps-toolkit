@@ -149,7 +149,7 @@ impl CombatState {
                     at += 1;
                     keep
                 });
-                for half in [AbyssHalf::First, AbyssHalf::Second] {
+                for half in AbyssHalf::ALL {
                     let party = self.abyss.half_mut(half);
                     let old_len = party.hits.len();
                     party.hits.retain(|h| {
@@ -247,6 +247,8 @@ impl CombatState {
                 if old.exact == new.exact
                     && old.ability_name == new.ability_name
                     && old.damage_name == new.damage_name
+                    && old.damage_attribute == new.damage_attribute
+                    && old.attack_type == new.attack_type
                     && old.gameplay_effect_index == new.gameplay_effect_index
                     && old.damage_component == new.damage_component
                     && old.gameplay_effect_name == new.gameplay_effect_name
@@ -422,6 +424,7 @@ mod tests {
             },
             mechanic: None,
             effect_name: None,
+            damage_attribute: None,
             hp_adjustment: None,
         };
         let characters = HashMap::from([(
@@ -729,6 +732,11 @@ mod tests {
         assert_eq!(s.total_damage, 100.0);
         assert_eq!(s.hits[0].timestamp, 1.0);
         assert_eq!(s.hits_generation, generation + 1);
+        update.hits[0].damage_attribute = Some("心灵".into());
+        update.hits[0].attack_type = Some(PSYCHIC_DAMAGE.into());
+        assert!(s.apply_exact_projection(update.clone()).unwrap());
+        assert_eq!(s.skill_breakdown(Some(1)).rows[0].name, PSYCHIC_DAMAGE);
+        assert_eq!(s.total_damage, 100.0);
         assert_eq!(
             apply_engine_event(&mut s, EngineEvent::ExactSettlement(Box::new(update))),
             CoreSignal::Unchanged

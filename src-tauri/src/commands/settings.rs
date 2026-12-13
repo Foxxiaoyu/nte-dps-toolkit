@@ -1042,6 +1042,7 @@ mod tests {
                 }],
             }),
             upper: None,
+            middle: None,
             lower: None,
         };
 

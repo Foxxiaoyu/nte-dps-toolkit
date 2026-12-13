@@ -99,6 +99,7 @@ fn automatic_midstream_capture_reaches_main_dps_display_contract() {
         .map(|v| v.parse::<f64>().unwrap());
     let display_half = match std::env::var("NTE_TEST_ABYSS_HALF").ok().as_deref() {
         None | Some("first") => AbyssHalf::First,
+        Some("middle") => AbyssHalf::Middle,
         Some("second") => AbyssHalf::Second,
         Some(_) => panic!("unsupported acceptance half"),
     };
@@ -1903,6 +1904,7 @@ fn abyss_team_mutations_keep_each_prediction_line_explicit() {
         version: nte_dps_tool::engine::model::TEAM_DPS_EXPORT_VERSION,
         single: Some(team.clone()),
         upper: None,
+        middle: None,
         lower: None,
     };
 
@@ -3558,6 +3560,7 @@ fn middle_prediction_team_persists_across_two_half_export_import() {
                 dps: 1111.0,
                 members: vec![],
             }),
+            middle: None,
             lower: Some(TeamDps {
                 dps: 3333.0,
                 members: vec![],

@@ -188,13 +188,17 @@ fn load_mechanics(catalog: &mut SkillCatalog) -> Result<(), &'static str> {
     };
     let mapping = resource(crate::engine::parser::GAMEPLAY_EFFECT_MAPPING_PATH)?;
     let semantics = resource(crate::engine::parser::GAMEPLAY_EFFECT_SEMANTICS_PATH)?;
+    let damage = resource(crate::engine::parser::SKILL_DAMAGE_DATA_PATH)?;
+    let skills = damage[0]["Rows"]
+        .as_object()
+        .ok_or("exact_skill_damage_invalid")?;
     let rows = mapping[0]["Rows"]
         .as_object()
         .ok_or("exact_mechanic_mapping_invalid")?;
     let labels = semantics["effects"]
         .as_object()
         .ok_or("exact_mechanic_semantics_invalid")?;
-    if rows.len() > 16384 || labels.len() > 16384 {
+    if rows.len() > 16384 || labels.len() > 16384 || skills.len() > 16384 {
         return Err("exact_mechanic_budget");
     }
     let mut unique = HashMap::<u32, Option<super::EffectMechanic>>::new();
@@ -227,6 +231,10 @@ fn load_mechanics(catalog: &mut SkillCatalog) -> Result<(), &'static str> {
                 == Some(crate::engine::model::UNBALANCE_ATTACK_TYPE),
             effect_name: name.clone(),
             display_name: display.map(str::to_owned),
+            damage_attribute: skills
+                .get(name)
+                .and_then(|row| row["DamageTypeEX"].as_str())
+                .and_then(execution_damage_attribute),
             max_hp_reduction_percent: percent as u32,
             owner,
         };
@@ -240,6 +248,25 @@ fn load_mechanics(catalog: &mut SkillCatalog) -> Result<(), &'static str> {
         .filter_map(|(key, value)| value.map(|v| (key, v)))
         .collect();
     Ok(())
+}
+
+// DamageTypeEX belongs to an individual GameplayEffect. Neither the character
+// element nor the parent ability identifies it for mixed skills.
+fn execution_damage_attribute(value: &str) -> Option<&'static str> {
+    Some(
+        match value.strip_prefix("EExecutionDamageTypeEX::DAMAGE_TYPE_")? {
+            "NORMAL" => "物理",
+            "COSMOS" => "光",
+            "NATURE" => "灵",
+            "INCANTATION" => "咒",
+            "CHAOS" => "暗",
+            "PSYCHE" => "魂",
+            "LAKSHANA" => "相",
+            "PSYCHICALLY" => "心灵",
+            "TRUE" => "真实",
+            _ => return None,
+        },
+    )
 }
 
 pub(super) fn new_generation() -> Result<String, &'static str> {
@@ -376,9 +403,25 @@ mod tests {
             (6114, "失乐鸟·协同攻击"),
             (4457, "桀桀熊·act08第1段"),
             (1324, "墨菲克斯·act10攻击"),
+            (6791, "提线伤害"),
+            (6979, "极限反击：返场再演"),
+            (6797, "心灵的破绽"),
+            (6989, "极限反击：弃兵"),
+            (7087, "妮夏·闪将前台追加伤害"),
+            (7258, "妮夏·闪将追加伤害"),
         ] {
             assert_eq!(c.mechanics[&index].display_name.as_deref(), Some(label));
             assert_eq!(c.mechanics[&index].max_hp_reduction_percent, 0);
+        }
+        for (index, effect_name, owner) in [
+            (6791, "GE_Player_Eri044_Spread_Damage", None),
+            (6797, "GE_Player_Nitsa_Blur_1_Damage", Some(1078)),
+            (6989, "GE_Player_Nitsa_PerfectEvadeAttack_Damage", None),
+            (7087, "GE_Player_Nitsa_Passive1_Damage", None),
+            (7258, "GE_Player_Nitsa_Passive1_1_Damage", Some(1078)),
+        ] {
+            assert_eq!(c.mechanics[&index].effect_name, effect_name);
+            assert_eq!(c.mechanics[&index].owner, owner);
         }
         assert!(
             c.effects.is_empty(),
@@ -404,7 +447,11 @@ mod tests {
             catalog_path: catalog_path.to_str().unwrap().to_owned(),
         })
         .unwrap();
-        for (key, owner) in [("GA_BlackBird_Melee", 1042), ("GA_Akane_Skill", 1057)] {
+        for (key, owner) in [
+            ("GA_BlackBird_Melee", 1042),
+            ("GA_Eri044_UltraSkill", 1044),
+            ("GA_Akane_Skill", 1057),
+        ] {
             assert!(
                 runtime
                     .ledger
@@ -416,6 +463,18 @@ mod tests {
                         skill.key == key && skill.owners.contains(&owner) && skill.name.is_some()
                     })
             );
+        }
+        for (index, key, owner, name) in [
+            (6795, "GA_Nitsa_Skill", 1078, "诱发恐惧"),
+            (7040, "GA_Nitsa_UltraSkill", 1078, "心渊的囚兽"),
+            (7371, "GA_Nitsa_Melee", 1078, "封锁"),
+            (7372, "GA_Nitsa_Melee", 1078, "封锁"),
+        ] {
+            assert!(runtime.ledger.catalog.effects[&index].iter().any(|skill| {
+                skill.key == key
+                    && skill.owners.contains(&owner)
+                    && skill.name.as_deref() == Some(name)
+            }));
         }
         let document = json_file(&catalog_path, 128 * 1024 * 1024).unwrap();
         for effect in document["damageEffects"].as_object().unwrap().values() {

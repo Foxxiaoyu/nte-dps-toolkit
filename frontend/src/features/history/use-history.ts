@@ -289,9 +289,11 @@ export function useHistory() {
         )
       ) {
         setStatusMessageKey(
-          line === "first"
-            ? "Set as the upper-line prediction team"
-            : "Set as the lower-line prediction team",
+          {
+            first: "Set as the upper-line prediction team",
+            middle: "Set as the middle-line prediction team",
+            second: "Set as the lower-line prediction team",
+          }[line],
         );
       }
     },

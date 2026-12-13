@@ -58,6 +58,7 @@ const snapshot = (sequence: string): TechnicalSnapshot => ({
       abyssDetected: false,
       abyssFloor: null,
       abyssHalf: null,
+      abyssHasMiddle: false,
       abyssSuccess: false,
     },
     timeline: null,

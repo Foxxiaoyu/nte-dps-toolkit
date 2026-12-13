@@ -50,6 +50,8 @@ pub struct MessageKey {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RequestTarget {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub netfight_version: Option<u8>,
     pub source: ActorRef,
     pub target: ActorRef,
     pub effect_index: Option<u32>,
@@ -118,8 +120,27 @@ pub struct EffectMechanic {
     pub unbalance_label: bool,
     pub effect_name: String,
     pub display_name: Option<String>,
+    pub damage_attribute: Option<&'static str>,
     pub max_hp_reduction_percent: u32,
     pub owner: Option<u32>,
+}
+
+impl EffectMechanic {
+    // The v7 and v8 DT_SkillDamageData rows have opposite DamageTypeEX values
+    // for these two effects, despite identical names and indices. Retire the
+    // v7 values when v7 captures are no longer supported.
+    fn attribute_for_version(&self, version: Option<u8>) -> Option<&'static str> {
+        let v7 = match self.effect_name.as_str() {
+            "GE_Player_Nitsa_UltraSkill_PsychicallyDamage" => "魂",
+            "GE_Player_Nitsa_UltraSkill_PsycheDamage" => "心灵",
+            _ => return self.damage_attribute,
+        };
+        match version {
+            Some(7) => Some(v7),
+            Some(8) => self.damage_attribute,
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -161,6 +182,8 @@ pub struct Damage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damage_attribute: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hp_adjustment: Option<HpAdjustment>,
 }
 
@@ -192,6 +215,48 @@ struct Entry {
     request_conflict: bool,
     settlement_conflict: bool,
     hp_before: Vec<Option<hp::HpWitness>>,
+}
+
+// Before the December table update, these two player effects occupied indices
+// now used by enemies. Keep old captures readable without renumbering wire evidence.
+// Remove the aliases when captures using the previous table are no longer supported.
+fn effect_index_for_source(source: Option<u32>, index: u32) -> u32 {
+    match (source, index) {
+        (Some(1078), 7276) => 7371,
+        (Some(1078), 7277) => 7372,
+        _ => index,
+    }
+}
+
+impl SkillCatalog {
+    fn skill(
+        &self,
+        character: u32,
+        indices: impl Iterator<Item = Option<u32>>,
+    ) -> Result<&Skill, Attribution> {
+        let mut root: Option<&Skill> = None;
+        for index in indices {
+            let index = effect_index_for_source(
+                Some(character),
+                index.ok_or(Attribution::SkillUnresolved)?,
+            );
+            let options = self
+                .effects
+                .get(&index)
+                .filter(|skills| !skills.is_empty() && !self.unresolved_effects.contains(&index))
+                .ok_or(Attribution::SkillUnresolved)?;
+            for skill in options {
+                if root.is_some_and(|first| first.key != skill.key) {
+                    return Err(Attribution::SkillConflict);
+                }
+                if !skill.owners.contains(&character) {
+                    return Err(Attribution::OwnerConflict);
+                }
+                root.get_or_insert(skill);
+            }
+        }
+        root.ok_or(Attribution::RequestMissing)
+    }
 }
 
 /// One generation/connection per instance. Hard capacity failure requires an
@@ -327,12 +392,22 @@ impl Ledger {
                 .collect::<Vec<_>>();
             effects.sort_unstable();
             effects.dedup();
-            let mechanic = (effects.len() == 1)
-                .then(|| self.catalog.mechanics.get(&effects[0]))
-                .flatten();
+            let character_id = request_source.unwrap_or(&settlement.source).character_id();
+            let mechanic = match effects.as_slice() {
+                [index] => self
+                    .catalog
+                    .mechanics
+                    .get(&effect_index_for_source(character_id, *index)),
+                _ => None,
+            };
             let hp_adjustment =
                 self.hp_adjustment(key, target_ordinal, target, &matching, mechanic);
-            let character_id = request_source.unwrap_or(&settlement.source).character_id();
+            let skill = character_id
+                .ok_or(Attribution::SourceUnresolved)
+                .and_then(|id| {
+                    self.catalog
+                        .skill(id, matching.iter().map(|r| r.effect_index))
+                });
             for (component_ordinal, component) in target.components.iter().enumerate() {
                 let mut row = Damage {
                     key,
@@ -355,6 +430,7 @@ impl Ledger {
                         .filter(|m| component.display_type != 22 || m.unbalance_label)
                         .and_then(|m| m.display_name.clone()),
                     effect_name: mechanic.map(|m| m.effect_name.clone()),
+                    damage_attribute: None,
                     hp_adjustment: if component_ordinal == 0 {
                         hp_adjustment.clone()
                     } else {
@@ -363,42 +439,32 @@ impl Ledger {
                 };
                 row.attribution = if matches!(component.display_type, 22..=28 | 31) {
                     Attribution::ExplicitSettlementCategory
-                } else if !(0..=31).contains(&component.display_type) {
+                } else if crate::engine::parser::DamageDisplayType::try_from(component.display_type)
+                    .is_err()
+                {
                     Attribution::UnknownCategory
-                } else if character_id.is_none() {
-                    Attribution::SourceUnresolved
-                } else if matching.is_empty() {
-                    Attribution::RequestMissing
                 } else {
-                    let options: Option<Vec<_>> = matching
-                        .iter()
-                        .map(|r| {
-                            r.effect_index
-                                .filter(|i| !self.catalog.unresolved_effects.contains(i))
-                                .and_then(|i| self.catalog.effects.get(&i))
-                                .filter(|v| !v.is_empty())
-                        })
-                        .collect();
-                    match options {
-                        None => Attribution::SkillUnresolved,
-                        Some(options) => {
-                            let roots: Vec<_> = options.into_iter().flatten().collect();
-                            let first = roots[0];
-                            if roots.iter().any(|r| r.key != first.key) {
-                                Attribution::SkillConflict
-                            } else if roots
-                                .iter()
-                                .any(|r| !r.owners.contains(&character_id.unwrap_or_default()))
-                            {
-                                Attribution::OwnerConflict
-                            } else {
-                                row.skill_key = Some(first.key.clone());
-                                row.skill_name = first.name.clone();
-                                Attribution::ExactRequestAssetGroup
-                            }
+                    match &skill {
+                        Ok(skill) => {
+                            row.skill_key = Some(skill.key.clone());
+                            row.skill_name = skill.name.clone();
+                            Attribution::ExactRequestAssetGroup
                         }
+                        Err(reason) => reason.clone(),
                     }
                 };
+                // Explicit server categories take precedence over the parent GE.
+                if matches!(
+                    row.attribution,
+                    Attribution::ExactRequestAssetGroup | Attribution::SkillUnresolved
+                ) {
+                    row.damage_attribute = mechanic
+                        .filter(|m| m.owner.is_none() || m.owner == character_id)
+                        .and_then(|m| {
+                            m.attribute_for_version(consensus(&matching, |r| r.netfight_version))
+                        })
+                        .map(str::to_owned);
+                }
                 if row.skill_key.is_none()
                     && row.mechanic.is_none()
                     && mechanic.is_some()
@@ -418,10 +484,10 @@ impl Ledger {
     }
 }
 
-fn consensus(
+fn consensus<T: Copy + Eq>(
     rows: &[&RequestTarget],
-    field: impl Fn(&RequestTarget) -> Option<u32>,
-) -> Option<u32> {
+    field: impl Fn(&RequestTarget) -> Option<T>,
+) -> Option<T> {
     let first = field(rows.first()?)?;
     rows.iter()
         .all(|r| field(r) == Some(first))

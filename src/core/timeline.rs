@@ -32,8 +32,21 @@ pub enum TimelineScope {
     Whole,
     #[serde(rename = "upper")]
     First,
+    #[serde(rename = "middle")]
+    Middle,
     #[serde(rename = "lower")]
     Second,
+}
+
+impl TimelineScope {
+    pub(crate) const fn half(self) -> Option<AbyssHalf> {
+        match self {
+            Self::Whole => None,
+            Self::First => Some(AbyssHalf::First),
+            Self::Middle => Some(AbyssHalf::Middle),
+            Self::Second => Some(AbyssHalf::Second),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -135,22 +148,15 @@ pub fn project_timeline(
     options: TimelineProjectionOptions,
 ) -> TimelineProjection {
     let bucket_seconds = sanitize_timeline_bucket_seconds(options.bucket_seconds);
-    let mut series = match options.scope {
-        TimelineScope::Whole => state.timeline_bounded(
+    let mut series = match options.scope.half() {
+        None => state.timeline_bounded(
             f64::from(bucket_seconds),
             options.subtract_time_stop,
             options.max_buckets,
             options.max_roles_per_bucket,
             options.max_characters,
         ),
-        TimelineScope::First => state.abyss.half(AbyssHalf::First).timeline_bounded(
-            f64::from(bucket_seconds),
-            options.subtract_time_stop,
-            options.max_buckets,
-            options.max_roles_per_bucket,
-            options.max_characters,
-        ),
-        TimelineScope::Second => state.abyss.half(AbyssHalf::Second).timeline_bounded(
+        Some(half) => state.abyss.half(half).timeline_bounded(
             f64::from(bucket_seconds),
             options.subtract_time_stop,
             options.max_buckets,
@@ -158,14 +164,11 @@ pub fn project_timeline(
             options.max_characters,
         ),
     };
-    if let (TimelineScope::First | TimelineScope::Second, Some(start), Some(end)) =
-        (options.scope, series.start_timestamp, series.end_timestamp)
-    {
-        let half = match options.scope {
-            TimelineScope::First => AbyssHalf::First,
-            TimelineScope::Second => AbyssHalf::Second,
-            TimelineScope::Whole => unreachable!("whole scope handled above"),
-        };
+    if let (Some(half), Some(start), Some(end)) = (
+        options.scope.half(),
+        series.start_timestamp,
+        series.end_timestamp,
+    ) {
         series.markers = state.abyss.timeline_markers_for_half(half, start, end);
     }
 

@@ -68,10 +68,14 @@ impl TeamImportService {
         let lower = export.lower.or(fallback);
         self.mutate(
             |teams| {
-                if teams.upper == upper && teams.lower == lower {
+                let middle_changed = export.middle.is_some() && teams.middle != export.middle;
+                if teams.upper == upper && teams.lower == lower && !middle_changed {
                     return false;
                 }
                 teams.upper = upper;
+                if export.middle.is_some() {
+                    teams.middle = export.middle;
+                }
                 teams.lower = lower;
                 true
             },
@@ -184,6 +188,7 @@ mod tests {
             version: 1,
             single: None,
             upper: Some(team(10.0)),
+            middle: Some(team(15.0)),
             lower: Some(team(20.0)),
         };
 
@@ -205,6 +210,7 @@ mod tests {
         assert_eq!(publications.load(Ordering::Acquire), 1);
         let snapshot = service.snapshot().expect("snapshot");
         assert_eq!(snapshot.upper.expect("upper").dps, 10.0);
+        assert_eq!(snapshot.middle.expect("middle").dps, 15.0);
         assert_eq!(snapshot.lower.expect("lower").dps, 20.0);
     }
 
@@ -251,6 +257,7 @@ mod tests {
             version: 1,
             single: None,
             upper: Some(team(10.0)),
+            middle: None,
             lower: Some(team(20.0)),
         };
 

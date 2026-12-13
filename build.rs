@@ -12,6 +12,7 @@ const EXCLUDED_EMBEDDED_RESOURCES: &[&str] = &[
     "res/data/asset_manifest.json",
     "res/data/asset_report.json",
     "res/data/core_manifest.json",
+    "res/data/direct_export_report.json",
     "res/icons/app-icon.ico",
 ];
 

@@ -3,4 +3,4 @@
 /**
  * Whole battle or one abyss half; shared by the timeline and skills pages.
  */
-export type TimelineScope = "all" | "upper" | "lower";
+export type TimelineScope = "all" | "upper" | "middle" | "lower";

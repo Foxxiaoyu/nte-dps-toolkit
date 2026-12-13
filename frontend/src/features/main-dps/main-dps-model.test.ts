@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  adjacentAbyssLine,
   characterAccent,
   damagePercent,
   formatMainMetric,
@@ -85,4 +86,17 @@ describe("main DPS view model", () => {
     expect(mainDpsContentState(true)).toBe("replay-loading");
     expect(mainDpsContentState(false)).toBe("ready");
   });
+});
+
+it("steps through a middle line only when present and stops at both ends", () => {
+  const abyss = { detected: true, floor: 12, success: false, hasMiddle: true };
+  expect(adjacentAbyssLine({ ...abyss, half: "first" }, "]")).toBe("middle");
+  expect(adjacentAbyssLine({ ...abyss, half: "middle" }, "]")).toBe("second");
+  expect(adjacentAbyssLine({ ...abyss, half: "second" }, "[")).toBe("middle");
+  expect(adjacentAbyssLine({ ...abyss, half: "middle" }, "[")).toBe("first");
+  expect(adjacentAbyssLine({ ...abyss, half: "first" }, "[")).toBe("first");
+  expect(adjacentAbyssLine({ ...abyss, half: "second" }, "]")).toBe("second");
+  expect(
+    adjacentAbyssLine({ ...abyss, half: "first", hasMiddle: false }, "]"),
+  ).toBe("second");
 });

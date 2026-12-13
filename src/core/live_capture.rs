@@ -1321,8 +1321,7 @@ impl LiveCaptureInner {
         idle_timer: &mut Option<Instant>,
         include_non_abyss: bool,
     ) -> Option<DetachedAbyssRound> {
-        let has_abyss_hits =
-            !state.abyss.first_half.hits.is_empty() || !state.abyss.second_half.hits.is_empty();
+        let has_abyss_hits = state.abyss.has_hits();
         if !has_abyss_hits && !(include_non_abyss && !state.hits.is_empty()) {
             return None;
         }
@@ -1386,6 +1385,7 @@ impl LiveCaptureInner {
                     &event,
                     EngineEvent::Abyss(abyss)
                         if abyss_event_starts_new_round(state.abyss.floor, abyss)
+                            && state.abyss.independent_restart(abyss).is_none()
                 ) || matches!(&event, EngineEvent::ChallengeRestart { .. });
             let post_event_abyss_archive = matches!(&event, EngineEvent::CaptureStopped)
                 || matches!(&event, EngineEvent::Abyss(AbyssEvent::Exit { .. }));
@@ -2676,6 +2676,61 @@ mod tests {
         assert_eq!(cut.source, CaptureQualitySource::JsonReplay);
         assert_eq!(cut.state.total_damage, 321.0);
         assert!(project(&service, |state| state.hits.is_empty()));
+    }
+
+    #[test]
+    fn independent_abyss_lines_archive_once_and_drop_only_the_retried_attempt() {
+        use crate::engine::model::AbyssHalf::{First, Middle, Second};
+        let service = LiveCaptureService::new(LiveCaptureResources::default());
+        for (timestamp, half, character, amount) in [
+            (1.0, First, 1, 100.0),
+            (5.0, Middle, 2, 999.0),
+            (9.0, Middle, 2, 200.0),
+            (13.0, Second, 3, 300.0),
+        ] {
+            process(
+                &service,
+                EngineEvent::Abyss(AbyssEvent::Stage {
+                    timestamp,
+                    floor: Some(12),
+                    half,
+                    allow_late_backfill: false,
+                }),
+            );
+            process(
+                &service,
+                EngineEvent::Abyss(AbyssEvent::RestartDetected { timestamp }),
+            );
+            let EngineEvent::Hit(mut row) = hit(amount) else {
+                unreachable!()
+            };
+            row.timestamp = timestamp + 1.0;
+            row.char_id = character;
+            process(&service, EngineEvent::Hit(row));
+            if amount != 999.0 {
+                process(
+                    &service,
+                    EngineEvent::Abyss(AbyssEvent::Success {
+                        timestamp: timestamp + 2.0,
+                    }),
+                );
+            }
+        }
+        process(
+            &service,
+            EngineEvent::Abyss(AbyssEvent::Exit { timestamp: 16.0 }),
+        );
+        let mut archives = take_archives(&service);
+        assert_eq!(archives.len(), 1);
+        let round = archives.pop().unwrap();
+        assert_eq!(round.summary.total_damage, 600.0);
+        assert_eq!(round.summary.abyss.middle_half.unwrap().total_damage, 200.0);
+        let restored = round.details.into_combat_state();
+        assert_eq!(restored.hits.len(), 3);
+        assert_eq!(restored.abyss.middle_half_at, Some(9.0));
+        for (half, amount) in [(First, 100.0), (Middle, 200.0), (Second, 300.0)] {
+            assert_eq!(restored.abyss.half(half).total_damage, amount);
+        }
     }
 
     #[test]

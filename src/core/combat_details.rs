@@ -1,14 +1,14 @@
 use std::collections::HashMap;
 
 use crate::engine::model::{
-    CharacterInfo, CharacterStats, Hit, IndexedCombatDetailFilter, is_unbalance_damage_hit,
-    reaction_damage_for_hit,
+    CharacterInfo, CharacterStats, Hit, IndexedCombatDetailFilter, PSYCHIC_DAMAGE,
+    is_unbalance_damage_hit, reaction_damage_for_hit,
 };
 
 pub const MALICE_ATTACK_TYPE: &str = "恶意";
 pub const ESPER_CYCLE_PREFIX: &str = "环合·";
 pub const TARGET_HP_RESIDUAL_NAME: &str = "Target HP Residual";
-pub const UNMAPPED_SKILL_ID: &str = "Unmapped Skill";
+pub use crate::engine::model::{UNMAPPED_SKILL_ID, hit_skill_id_ref as hit_skill_name_ref};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CombatDetailMetrics {
@@ -82,19 +82,6 @@ pub fn is_technical_skill_name(value: &str) -> bool {
         || value.starts_with("GE_")
         || value.starts_with("Buff_")
         || value.contains('_')
-}
-
-pub fn hit_skill_name_ref(hit: &Hit) -> &str {
-    if is_malice_hit(hit) {
-        return MALICE_ATTACK_TYPE;
-    }
-    hit.damage_component
-        .as_deref()
-        .or(hit.ability_name.as_deref())
-        .or(hit.gameplay_effect_name.as_deref())
-        .or(hit.damage_name.as_deref())
-        .or(hit.attack_type.as_deref())
-        .unwrap_or(UNMAPPED_SKILL_ID)
 }
 
 /// Stable, frontend-neutral filtering for combat hit detail projections.
@@ -223,7 +210,7 @@ pub fn mixed_damage_digit_key(
         "创生" | "创生花" => Some("Guangling_G"),
         MALICE_ATTACK_TYPE => Some("heiyu"),
         "覆纹" => Some("lingzhou_L"),
-        "黯星" => Some("Anhun_A"),
+        "黯星" | PSYCHIC_DAMAGE => Some("Anhun_A"),
         "浊燃" => Some("Zhouan_A"),
         "延滞" => match source_attribute? {
             "光" => Some("Guangxiang_G"),
@@ -346,14 +333,15 @@ mod tests {
         assert_eq!(reaction_text_key_for_hit(&value), None);
     }
     #[test]
-    fn follow_up_reaction_digits_do_not_require_optional_attribute_metadata() {
+    fn follow_up_digits_do_not_require_optional_attribute_metadata() {
         let mut value = hit(HitDirection::Outgoing, true, Some("普攻"));
-        value.follow_up_attack_type = Some("覆纹".to_owned());
-
-        assert_eq!(value.follow_up_damage_attribute, None);
-        assert_eq!(
-            follow_up_damage_digit_key_for_hit(&value),
-            Some("lingzhou_L")
-        );
+        for (kind, digits) in [
+            ("覆纹", "lingzhou_L"),
+            ("黯星", "Anhun_A"),
+            (PSYCHIC_DAMAGE, "Anhun_A"),
+        ] {
+            value.follow_up_attack_type = Some(kind.to_owned());
+            assert_eq!(follow_up_damage_digit_key_for_hit(&value), Some(digits));
+        }
     }
 }

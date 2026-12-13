@@ -6,7 +6,7 @@ use nte_dps_tool::{
         CoreError,
         hud::{HudCharacterSnapshot, HudDataState, HudSnapshot, HudSummarySnapshot},
     },
-    engine::model::CharacterInfo,
+    engine::model::{AbyssHalf, CharacterInfo},
     storage::{
         config::{AccentColor, MainDpsDisplayConfig, ThemePreset, UiConfig, UiDensity},
         history::MAX_HISTORY_RECORDS,
@@ -346,10 +346,8 @@ impl MainDpsReadoutSnapshot {
             abyss: MainDpsAbyssSnapshot {
                 detected: hud.status.abyss_detected,
                 floor: hud.status.abyss_floor,
-                half: hud.status.abyss_half.map(|half| match half {
-                    nte_dps_tool::core::hud::HudAbyssHalf::First => "first",
-                    nte_dps_tool::core::hud::HudAbyssHalf::Second => "second",
-                }),
+                half: hud.status.abyss_half,
+                has_middle: hud.status.abyss_has_middle,
                 success: hud.status.abyss_success,
             },
         }
@@ -449,7 +447,8 @@ fn localized_character_name(
 pub(crate) struct MainDpsAbyssSnapshot {
     pub detected: bool,
     pub floor: Option<u32>,
-    pub half: Option<&'static str>,
+    pub half: Option<AbyssHalf>,
+    pub has_middle: bool,
     pub success: bool,
 }
 

@@ -8,19 +8,22 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@res": path.resolve(__dirname, "../res"),
+      "@": path.resolve(import.meta.dirname, "./src"),
+      "@res": path.resolve(import.meta.dirname, "../res"),
     },
   },
   build: {
     rollupOptions: {
       input: {
-        "main-dps": path.resolve(__dirname, "main-dps.html"),
-        console: path.resolve(__dirname, "console.html"),
-        hud: path.resolve(__dirname, "hud.html"),
-        notification: path.resolve(__dirname, "notification.html"),
-        "combat-details": path.resolve(__dirname, "combat-details.html"),
-        "abyss-values": path.resolve(__dirname, "abyss-values.html"),
+        "main-dps": path.resolve(import.meta.dirname, "main-dps.html"),
+        console: path.resolve(import.meta.dirname, "console.html"),
+        hud: path.resolve(import.meta.dirname, "hud.html"),
+        notification: path.resolve(import.meta.dirname, "notification.html"),
+        "combat-details": path.resolve(
+          import.meta.dirname,
+          "combat-details.html",
+        ),
+        "abyss-values": path.resolve(import.meta.dirname, "abyss-values.html"),
       },
     },
   },
@@ -28,7 +31,7 @@ export default defineConfig({
     fs: {
       allow: [
         searchForWorkspaceRoot(process.cwd()),
-        path.resolve(__dirname, "../res"),
+        path.resolve(import.meta.dirname, "../res"),
       ],
     },
   },

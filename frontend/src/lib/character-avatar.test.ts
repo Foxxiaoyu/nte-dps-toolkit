@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 
 describe("runtime character avatar catalog", () => {
-  it.each(["1074", "1090"] as const)(
+  it.each(["1044", "1074", "1078", "1090"] as const)(
     "resolves appearance-named avatars for character %i in both views",
     async (id) => {
       const avatar = characters.characters[id].avatar;

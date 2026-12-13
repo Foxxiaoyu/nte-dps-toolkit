@@ -47,6 +47,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { lineLabelKeys } from "@/lib/abyss-lines";
 import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import { useCharacterAvatar } from "@/hooks/use-character-avatar";
 import { characterAccent } from "@/lib/character-color";
@@ -1060,17 +1061,14 @@ function HudStatus({
   hud: HudSnapshot;
   passthrough: boolean;
 }) {
-  const half =
-    hud.status.abyssHalf === "first"
-      ? t("Ascending Line")
-      : hud.status.abyssHalf === "second"
-        ? t("Descending Line")
-        : null;
+  const half = hud.status.abyssHalf;
 
   return (
     <div className="flex h-5 items-center justify-between text-xs">
       <p className="hud-text-halo truncate text-foreground/85">
-        {hud.config.showAbyssHalf && hud.status.abyssDetected ? half : ""}
+        {hud.config.showAbyssHalf && hud.status.abyssDetected && half
+          ? t(lineLabelKeys[half])
+          : ""}
       </p>
       {hud.config.showPassthroughState ? (
         <p className="hud-text-halo text-foreground/60">

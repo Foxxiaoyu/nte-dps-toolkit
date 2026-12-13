@@ -35,7 +35,7 @@ NTE DPS Toolkit is a Windows desktop tool for **Neverness to Everness (NTE)**. F
 | **Follow your damage live**         | Team and character DPS, total damage, damage share, hit counts, damage taken and duration. A separate HUD supports always-on-top, opacity, click-through and layout adjustments.                      |
 | **Understand damage sources**       | Team and character hit details, skill categories, skill share and a combat timeline.                                                                                                                  |
 | **Compare real fights**             | Save local combat summaries, revisit past runs and compare teams, characters, skills and timing.                                                                                                      |
-| **Plan Abyss runs**                 | Review each half separately, inspect monster data, estimate clear time from historical DPS or calculate a target DPS.                                                                                 |
+| **Plan Abyss runs**                 | Review each route separately, including all three on floor 12. Inspect monster data, estimate clear time from historical DPS or calculate a target DPS.                                                                                 |
 | **Inspect characters and loadouts** | Read character, skill, awakening and equipment snapshots through the User plugin. The loadout page supports filtering, loadout import/export and, when available, lock, discard and equip operations. |
 | **Manage optional plugins**         | Download and update components in the Mod Market, then manage loading methods, connection status and plugin features in the control panel.                                                            |
 | **Troubleshoot statistics**         | Built-in diagnostics, packet inspection, JSON / PCAPNG import, replay and export.                                                                                                                     |
@@ -118,6 +118,7 @@ Proxy mode has an uninstall action that requires the game to be closed. It check
 
 - **Align the basis before comparing DPS.** Data sources, timing, teams and combat scenarios can make direct comparisons misleading.
 - **Abyss predictions are estimates, not clear timers.** They use monster HP and historical DPS, excluding invulnerability, phase transitions, movement and mechanic downtime.
+- **Extract Abyss previews to a separate folder.** When the app finds `res/data/abyss/manifest.json` beside the executable, it verifies and uses the matching local package. Move the manifest out of that folder and reopen Abyss Values to resume online updates.
 - **Character snapshots are not live combat stats.** They reflect the character configuration at refresh time. Follow the page's indicators for missing, stale or unconfirmed data.
 - **Equipment operations change in-game configuration.** Check the selected character and items before locking, discarding or equipping them.
 

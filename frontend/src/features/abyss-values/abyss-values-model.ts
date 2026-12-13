@@ -1,3 +1,4 @@
+import { lineLabelKeys } from "@/lib/abyss-lines";
 import type { AbyssCurrentTeamAvailabilitySnapshot } from "@/lib/tauri/generated/AbyssCurrentTeamAvailabilitySnapshot";
 import type { AbyssFloorSnapshot } from "@/lib/tauri/generated/AbyssFloorSnapshot";
 import type { AbyssMonsterSnapshot } from "@/lib/tauri/generated/AbyssMonsterSnapshot";
@@ -111,16 +112,7 @@ export function isPercentStatKey(key: string): boolean {
 }
 
 export function routeLabelKey(route: AbyssRoute | null): string {
-  switch (route) {
-    case "first":
-      return "Ascending Line";
-    case "middle":
-      return "Middle Line";
-    case "second":
-      return "Descending Line";
-    default:
-      return "Full floor config";
-  }
+  return route === null ? "Full floor config" : lineLabelKeys[route];
 }
 
 export function routeTeam(

@@ -90,6 +90,7 @@ pub struct BattleAxisParams {
 pub enum BattleTimelineScopeParam {
     All,
     Upper,
+    Middle,
     Lower,
 }
 

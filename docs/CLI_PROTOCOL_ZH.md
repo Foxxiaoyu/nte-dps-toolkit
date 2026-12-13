@@ -310,7 +310,7 @@ stdout 永远不会输出 `PacketDebug`、payload preview、payload hex、decode
 }
 ```
 
-`subtract_time_stop` 必填，选择与 GUI 相同的计时口径。尚无战斗或深渊数据时 result 为 null；否则包含总时长、伤害、削减最大生命值、DPS、承伤、命中数、角色行、技能行、深渊上下半和脱敏解析质量计数。`max_hp_reduction` 是权威的削减最大生命值聚合值，并与 `total_damage` 分开返回。稳定的 `dps_time_mode` 值为 `subtract_time_stop` 与 `wall_clock`；quality source 值为 `live`、`pcapng_replay`、`json_replay` 和 `unknown`。技能行的 `name` 优先采用与界面语言无关的 Ability 或 GameplayEffect 分组键；存在对应身份时，附加的可选字段 `ability_name` 与 `gameplay_effect_name` 提供稳定 GA/GE 标识。
+`subtract_time_stop` 必填，选择与 GUI 相同的计时口径。尚无战斗或深渊数据时 result 为 null；否则包含总时长、伤害、削减最大生命值、DPS、承伤、命中数、角色行、技能行、深渊各线路和脱敏解析质量计数。第 17 期起，12 层按上、中、下行线分别统计。有中行线战斗数据时，深渊摘要会包含 `middle_half`，原有 `first_half` 和 `second_half` 仍分别表示上行线和下行线。`max_hp_reduction` 是权威的削减最大生命值聚合值，并与 `total_damage` 分开返回。稳定的 `dps_time_mode` 值为 `subtract_time_stop` 与 `wall_clock`；quality source 值为 `live`、`pcapng_replay`、`json_replay` 和 `unknown`。技能行的 `name` 优先采用与界面语言无关的 Ability 或 GameplayEffect 分组键；存在对应身份时，附加的可选字段 `ability_name` 与 `gameplay_effect_name` 提供稳定 GA/GE 标识。
 
 `subtract_time_stop` 模式下，原生插件直接观测权威的 `AHTPlayerController::IsGamePausedByType` 状态。状态从零变为非零时开始时停，随后从非零回到零时结束时停；Core 配对这两个带时间戳的状态，并只扣除与伤害窗口重叠的区间。角色大招、角色专属时长表和深渊倒计时均不参与该计算；结算阶段事件也不会作为时长终点。
 
@@ -366,7 +366,7 @@ Core 只保留有界命中窗口。更早记录被裁剪后，`complete` 变为 
 }
 ```
 
-`scope` 可取 `all`、`upper`、`lower`。`bucket_seconds` 必填且必须是 0.2～10 的有限数值。响应复用 Core 权威时间线投影，包含角色、时间桶、桶内分角色 DPS、标记、时停区间和简化曲线段；时间线区间沿用战报中可空 `pause_type_mask` 的语义，同时携带契约版本 6、共享 battle generation，并在底层逐击数据已裁剪时返回 `complete:false`。
+`scope` 可取 `all`、`upper`、`middle`、`lower`。`bucket_seconds` 必填且必须是 0.2～10 的有限数值。响应复用 Core 权威时间线投影，包含角色、时间桶、桶内分角色 DPS、标记、时停区间和简化曲线段；时间线区间沿用战报中可空 `pause_type_mask` 的语义，同时携带契约版本 6、共享 battle generation，并在底层逐击数据已裁剪时返回 `complete:false`。
 
 Core 会在分配时间线前检查响应预算，最多输出 10,000 个桶和总计 100,000 个桶内角色行。超过任一预算会返回 `BATTLE_TIMELINE_TOO_LARGE`；客户端可以增大 `bucket_seconds` 或只查询深渊某一半。
 

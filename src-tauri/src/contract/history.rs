@@ -123,6 +123,7 @@ pub(crate) struct HistoryRecordSnapshot {
     pub has_details: bool,
     pub party_label: String,
     pub can_set_upper_prediction: bool,
+    pub can_set_middle_prediction: bool,
     pub can_set_lower_prediction: bool,
     pub summary: HistorySummarySnapshot,
 }
@@ -135,8 +136,9 @@ impl From<&HistoryRecord> for HistoryRecordSnapshot {
             recorded_at: bounded_history_text(&record.effective_timestamp().to_rfc3339()),
             has_details: record.details.is_some(),
             party_label: history_party_label(record),
-            can_set_upper_prediction: record.upper_team_dps().is_some(),
-            can_set_lower_prediction: record.lower_team_dps().is_some(),
+            can_set_upper_prediction: record.team_for_half(AbyssHalf::First).is_some(),
+            can_set_middle_prediction: record.team_for_half(AbyssHalf::Middle).is_some(),
+            can_set_lower_prediction: record.team_for_half(AbyssHalf::Second).is_some(),
             summary: HistorySummarySnapshot::from(&record.summary),
         }
     }
@@ -191,6 +193,11 @@ impl From<&CombatSessionSummary> for HistorySummarySnapshot {
                 first_half: summary
                     .abyss
                     .first_half
+                    .as_ref()
+                    .map(HistoryAbyssHalfSnapshot::from),
+                middle_half: summary
+                    .abyss
+                    .middle_half
                     .as_ref()
                     .map(HistoryAbyssHalfSnapshot::from),
                 second_half: summary
@@ -279,6 +286,7 @@ pub(crate) struct HistoryAbyssSnapshot {
     pub active_half: Option<AbyssHalf>,
     pub success: bool,
     pub first_half: Option<HistoryAbyssHalfSnapshot>,
+    pub middle_half: Option<HistoryAbyssHalfSnapshot>,
     pub second_half: Option<HistoryAbyssHalfSnapshot>,
 }
 
@@ -502,6 +510,7 @@ fn localize_summary(
     }
     for half in [
         summary.abyss.first_half.as_mut(),
+        summary.abyss.middle_half.as_mut(),
         summary.abyss.second_half.as_mut(),
     ]
     .into_iter()
@@ -641,6 +650,7 @@ mod tests {
             skills: vec![skill; DISPLAY_ROW_LIMIT],
             abyss: CombatSessionAbyssSummary {
                 first_half: Some(half.clone()),
+                middle_half: Some(half.clone()),
                 second_half: Some(half),
                 ..Default::default()
             },

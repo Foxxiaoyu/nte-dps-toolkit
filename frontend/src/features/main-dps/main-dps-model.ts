@@ -1,3 +1,5 @@
+import type { AbyssHalf } from "@/lib/tauri/generated/AbyssHalf";
+import type { MainDpsAbyssSnapshot } from "@/lib/tauri/generated/MainDpsAbyssSnapshot";
 import { shouldAcceptDecimalVersion } from "@/lib/decimal-string";
 import { t, tf } from "@/lib/i18n";
 
@@ -92,4 +94,18 @@ export function mainCharacterListState(
   if (sourceRows > 0) return "hidden";
   if (totalDamage > 0) return "unattributed";
   return "combat-empty";
+}
+
+export function abyssLines(hasMiddle: boolean): AbyssHalf[] {
+  return hasMiddle ? ["first", "middle", "second"] : ["first", "second"];
+}
+
+export function adjacentAbyssLine(
+  { half, hasMiddle }: MainDpsAbyssSnapshot,
+  key: "[" | "]",
+): AbyssHalf {
+  const lines = abyssLines(hasMiddle);
+  if (half === null) return key === "[" ? "first" : "second";
+  const next = lines.indexOf(half) + (key === "[" ? -1 : 1);
+  return lines[next] ?? half;
 }

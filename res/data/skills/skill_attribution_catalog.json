@@ -959,6 +959,70 @@
           "characterId": "1094"
         }
       ]
+    },
+    "GA_Eri044_Melee": {
+      "name": "牵丝",
+      "owners": [
+        {
+          "characterId": "1044"
+        }
+      ]
+    },
+    "GA_Eri044_Skill": {
+      "name": "幕间曲",
+      "owners": [
+        {
+          "characterId": "1044"
+        }
+      ]
+    },
+    "GA_Eri044_UltraSkill": {
+      "name": "提线者之舞",
+      "owners": [
+        {
+          "characterId": "1044"
+        }
+      ]
+    },
+    "GA_Eri044_QTE": {
+      "name": "场面调度",
+      "owners": [
+        {
+          "characterId": "1044"
+        }
+      ]
+    },
+    "GA_Nitsa_Melee": {
+      "name": "封锁",
+      "owners": [
+        {
+          "characterId": "1078"
+        }
+      ]
+    },
+    "GA_Nitsa_Skill": {
+      "name": "诱发恐惧",
+      "owners": [
+        {
+          "characterId": "1078"
+        }
+      ]
+    },
+    "GA_Nitsa_UltraSkill": {
+      "name": "心渊的囚兽",
+      "owners": [
+        {
+          "characterId": "1078"
+        }
+      ]
+    },
+    "GA_Nitsa_QTE": {
+      "name": "最后的拼图",
+      "owners": [
+        {
+          "characterId": "1078"
+        }
+      ]
     }
   },
   "damageEffects": {
@@ -3490,6 +3554,22 @@
       "effectIndex": 4469,
       "statisticalSkillKey": "GA_Lacrimosa_Skill"
     },
+    "GE_boss_36_act10_Dmg01_Steal_BP": {
+      "effectIndex": 6790,
+      "statisticalSkillKey": "GA_Lacrimosa_Skill"
+    },
+    "GE_boss_36_2_act02_Dmg03_Steal_BP": {
+      "effectIndex": 6854,
+      "statisticalSkillKey": "GA_Lacrimosa_Skill"
+    },
+    "GE_Boss_039_Steal": {
+      "effectIndex": 6883,
+      "statisticalSkillKey": "GA_Lacrimosa_Skill"
+    },
+    "GE_Boss_039_2_Steal": {
+      "effectIndex": 6884,
+      "statisticalSkillKey": "GA_Lacrimosa_Skill"
+    },
     "GE_Reaction_3_new_1071_Damage": {
       "effectIndex": 4507,
       "statisticalSkillKey": "GA_Chaos071_UltraSkill"
@@ -4840,7 +4920,7 @@
     },
     "GE_Player_Exe_PerfectEvadeAttack_Damage": {
       "effectIndex": 6388,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Exe_Melee"
     },
     "GE_Player_Exe_QTE_Damage": {
       "effectIndex": 6387,
@@ -4888,51 +4968,79 @@
     },
     "GE_Player_Eri044_Melee1_Damage": {
       "effectIndex": 6591,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Eri044_Melee"
     },
     "GE_Player_Eri044_Melee2_Damage": {
       "effectIndex": 6592,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Eri044_Melee"
     },
     "GE_Player_Eri044_Melee2_1_Damage": {
       "effectIndex": 6608,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Eri044_Melee"
     },
     "GE_Player_Eri044_Melee3_Damage": {
       "effectIndex": 6593,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Eri044_Melee"
     },
     "GE_Player_Eri044_Melee4_Damage": {
       "effectIndex": 6594,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Eri044_Melee"
+    },
+    "GE_Player_Eri044_Melee4_baojun_Damage": {
+      "effectIndex": 7081,
+      "statisticalSkillKey": "GA_Eri044_Melee"
     },
     "GE_Player_Eri044_Melee5_Damage": {
       "effectIndex": 6595,
+      "statisticalSkillKey": "GA_Eri044_Melee"
+    },
+    "GE_Player_Eri044_AirAttack_Damage": {
+      "effectIndex": 6981,
+      "statisticalSkillKey": "GA_Eri044_Melee"
+    },
+    "GE_Player_Eri044_Skill1_Damage": {
+      "effectIndex": 6613,
+      "statisticalSkillKey": "GA_Eri044_Skill"
+    },
+    "GE_Player_Eri044_Skill2_Damage": {
+      "effectIndex": 6614,
+      "statisticalSkillKey": "GA_Eri044_Skill"
+    },
+    "GE_Player_Eri044_UltraSkill1_Damage": {
+      "effectIndex": 6611,
+      "statisticalSkillKey": "GA_Eri044_UltraSkill"
+    },
+    "GE_Player_Eri044_UltraSkill2_Damage": {
+      "effectIndex": 6612,
+      "statisticalSkillKey": "GA_Eri044_UltraSkill"
+    },
+    "GE_Player_Eri044_UltraSkill3_Damage": {
+      "effectIndex": 7124,
+      "statisticalSkillKey": "GA_Eri044_UltraSkill"
+    },
+    "GE_Player_Eri044_UltraSkill4_Damage": {
+      "effectIndex": 7123,
+      "statisticalSkillKey": "GA_Eri044_UltraSkill"
+    },
+    "GE_Player_Eri044_UltraSkill5_Damage": {
+      "effectIndex": 7122,
+      "statisticalSkillKey": "GA_Eri044_UltraSkill"
+    },
+    "GE_Player_Eri044_UltraSkill6_Damage": {
+      "effectIndex": 7121,
+      "statisticalSkillKey": "GA_Eri044_UltraSkill"
+    },
+    "GE_Player_Eri044_PerfectEvadeAttack_Damage": {
+      "effectIndex": 6979,
       "statisticalSkillKey": null
     },
     "GE_Player_Eri044_QTE1_Damage": {
       "effectIndex": 6610,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Eri044_QTE"
     },
     "GE_Player_Eri044_QTE2_Damage": {
       "effectIndex": 6609,
-      "statisticalSkillKey": null
-    },
-    "GE_Player_Eri044_Skill1_Damage": {
-      "effectIndex": 6613,
-      "statisticalSkillKey": null
-    },
-    "GE_Player_Eri044_Skill2_Damage": {
-      "effectIndex": 6614,
-      "statisticalSkillKey": null
-    },
-    "GE_Player_Eri044_UltraSkill1_Damage": {
-      "effectIndex": 6611,
-      "statisticalSkillKey": null
-    },
-    "GE_Player_Eri044_UltraSkill2_Damage": {
-      "effectIndex": 6612,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Eri044_QTE"
     },
     "GE_Break_Now": {
       "effectIndex": 6707,
@@ -4950,80 +5058,164 @@
       "effectIndex": 6717,
       "statisticalSkillKey": "GA_Elyms_Melee"
     },
-    "GE_Player_Nitsa_Blur_1_Damage": {
-      "effectIndex": 6797,
-      "statisticalSkillKey": null
-    },
-    "GE_Player_Nitsa_BlurWhite_1_Damage": {
-      "effectIndex": 6798,
-      "statisticalSkillKey": null
-    },
-    "GE_Player_Nitsa_EX_Houtai_1_Damage": {
-      "effectIndex": 6796,
-      "statisticalSkillKey": null
-    },
     "GE_Player_Nitsa_Melee1_1_Damage": {
       "effectIndex": 6842,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
+    },
+    "GE_Player_Nitsa_Melee1_2_Damage": {
+      "effectIndex": 7007,
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee2_1_Damage": {
       "effectIndex": 6843,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
+    },
+    "GE_Player_Nitsa_Melee2_2_Damage": {
+      "effectIndex": 7008,
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee3_1_Damage": {
       "effectIndex": 6672,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee3_2_Damage": {
       "effectIndex": 6844,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
+    },
+    "GE_Player_Nitsa_Melee3_3_Damage": {
+      "effectIndex": 7372,
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee4_1_Damage": {
       "effectIndex": 6671,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee4_2_Damage": {
       "effectIndex": 6845,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee4_3_Damage": {
       "effectIndex": 6858,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
+    },
+    "GE_Player_Nitsa_Melee4_4_Damage": {
+      "effectIndex": 7371,
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee5_1_Damage": {
       "effectIndex": 6670,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_Melee5_2_Damage": {
       "effectIndex": 6846,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Melee"
+    },
+    "GE_Player_Nitsa_AirAttack_Damage": {
+      "effectIndex": 7052,
+      "statisticalSkillKey": "GA_Nitsa_Melee"
     },
     "GE_Player_Nitsa_QTE_Damage": {
       "effectIndex": 6627,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_QTE"
+    },
+    "GE_Player_Nitsa_Skill1_1_Damage": {
+      "effectIndex": 6859,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_Skill1_2_Damage": {
+      "effectIndex": 6860,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_Skill1_3_Damage": {
+      "effectIndex": 6861,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_Skill1_4_Damage": {
+      "effectIndex": 6862,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_Sup_Skill_2_Damage": {
+      "effectIndex": 7009,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_Sup_Skill_3_Damage": {
+      "effectIndex": 7010,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
     },
     "GE_Player_Nitsa_Sup_Skill1_1_Damage": {
       "effectIndex": 6795,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Skill"
     },
     "GE_Player_Nitsa_Sup_Skill1_2_Damage": {
       "effectIndex": 6847,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Skill"
     },
     "GE_Player_Nitsa_Sup_Skill2_1_Damage": {
       "effectIndex": 6794,
-      "statisticalSkillKey": null
-    },
-    "GE_Player_Nitsa_Sup_Skill3_1_Damage": {
-      "effectIndex": 6793,
-      "statisticalSkillKey": null
+      "statisticalSkillKey": "GA_Nitsa_Skill"
     },
     "GE_Player_Nitsa_Sup_Skill3_2_Damage": {
       "effectIndex": 6848,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_1_Damage": {
+      "effectIndex": 6988,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_2_Damage": {
+      "effectIndex": 6987,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_3_Damage": {
+      "effectIndex": 6986,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_4_Damage": {
+      "effectIndex": 6985,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_PerfectEvadeAttack_Damage": {
+      "effectIndex": 6989,
+      "statisticalSkillKey": "GA_Nitsa_Melee"
+    },
+    "GE_Player_Nitsa_UltraSkill_Damage": {
+      "effectIndex": 7039,
+      "statisticalSkillKey": "GA_Nitsa_UltraSkill"
+    },
+    "GE_Player_Nitsa_UltraSkill_Damage1": {
+      "effectIndex": 7038,
+      "statisticalSkillKey": "GA_Nitsa_UltraSkill"
+    },
+    "GE_Player_Nitsa_Blur_1_Damage": {
+      "effectIndex": 6797,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_Level3_Qiantai_1_Damage": {
+      "effectIndex": 7079,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_Level3_Houtai_1_Damage": {
+      "effectIndex": 7078,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_SuperSkill_End_4_Damage_Ex": {
+      "effectIndex": 7042,
+      "statisticalSkillKey": "GA_Nitsa_Skill"
+    },
+    "GE_Player_Nitsa_UltraSkill_PsycheDamage": {
+      "effectIndex": 7041,
+      "statisticalSkillKey": "GA_Nitsa_UltraSkill"
+    },
+    "GE_Player_Nitsa_UltraSkill_PsychicallyDamage": {
+      "effectIndex": 7040,
+      "statisticalSkillKey": "GA_Nitsa_UltraSkill"
+    },
+    "GE_Player_Nitsa_Passive1_Damage": {
+      "effectIndex": 7087,
       "statisticalSkillKey": null
     },
-    "GE_Player_Nitsa_Sup_Skill_1_Damage": {
-      "effectIndex": 6792,
+    "GE_Player_Nitsa_Passive1_1_Damage": {
+      "effectIndex": 7258,
       "statisticalSkillKey": null
     },
     "GE_VehicleCombatDamage_RPG_General": {
@@ -5066,20 +5258,40 @@
       "effectIndex": 6808,
       "statisticalSkillKey": "GA_Nimo_Melee"
     },
-    "GE_Player_Nimo_Melee2_Damage": {
-      "effectIndex": 6807,
+    "GE_Player_Nimo_Melee2_1_Damage": {
+      "effectIndex": 7248,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Melee2_2_Damage": {
+      "effectIndex": 7247,
       "statisticalSkillKey": "GA_Nimo_Melee"
     },
     "GE_Player_Nimo_Melee3_Damage": {
       "effectIndex": 6806,
       "statisticalSkillKey": "GA_Nimo_Melee"
     },
-    "GE_Player_Nimo_Melee4_Damage": {
-      "effectIndex": 6805,
+    "GE_Player_Nimo_Melee4_1_Damage": {
+      "effectIndex": 7246,
       "statisticalSkillKey": "GA_Nimo_Melee"
     },
-    "GE_Player_Nimo_Melee5_Damage": {
+    "GE_Player_Nimo_Melee4_2_Damage": {
+      "effectIndex": 7249,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Melee4_3_Damage": {
+      "effectIndex": 7250,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Melee4_4_Damage": {
+      "effectIndex": 7251,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Melee5_1_Damage": {
       "effectIndex": 6804,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Melee5_2_Damage": {
+      "effectIndex": 7255,
       "statisticalSkillKey": "GA_Nimo_Melee"
     },
     "GE_Player_Nimo_AirAttack_Damage": {
@@ -5087,7 +5299,7 @@
       "statisticalSkillKey": "GA_Nimo_Melee"
     },
     "GE_Player_Nimo_Branch1_Damage": {
-      "effectIndex": 6809,
+      "effectIndex": null,
       "statisticalSkillKey": "GA_Nimo_Melee"
     },
     "GE_Player_Nimo_PerfectEvadeAttack_Damage": {
@@ -5098,20 +5310,52 @@
       "effectIndex": 6801,
       "statisticalSkillKey": "GA_Nimo_Skill"
     },
+    "GE_Player_Nimo_Skill2_1_Damage": {
+      "effectIndex": 7267,
+      "statisticalSkillKey": "GA_Nimo_Skill"
+    },
+    "GE_Player_Nimo_Skill2_2_Damage": {
+      "effectIndex": 7266,
+      "statisticalSkillKey": "GA_Nimo_Skill"
+    },
     "GE_Player_Nimo_QTE_Damage": {
-      "effectIndex": 6802,
+      "effectIndex": null,
       "statisticalSkillKey": "GA_Nimo_QTE"
     },
     "GE_Player_Nimo_UltraSkill_Damage": {
       "effectIndex": 6800,
       "statisticalSkillKey": "GA_Nimo_UltraSkill"
+    },
+    "GE_Player_Nimo_ForceMelee_Damage": {
+      "effectIndex": 7074,
+      "statisticalSkillKey": "GA_Nimo_Skill"
+    },
+    "GE_Player_Nimo_SuiCong_Skill1_Damage": {
+      "effectIndex": 7086,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Skill2_Hold_Damage": {
+      "effectIndex": 6952,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Skill2_Hold2_Damage": {
+      "effectIndex": 7179,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Skill2_Hold3_Damag": {
+      "effectIndex": null,
+      "statisticalSkillKey": "GA_Nimo_Melee"
+    },
+    "GE_Player_Nimo_Skill_Extra_Level3_Damage": {
+      "effectIndex": 6950,
+      "statisticalSkillKey": "GA_Nimo_Melee"
     }
   },
   "sourceSHA256": {
-    "DataTable/Character/DT_Character.json": "41124547dde4539bd0c0a0773cbc0e56ba36ae74161f0331a6a8ab0c0aecc7da",
-    "DataTable/Character/DT_CharacterAbilityConfig.json": "e6e5a010f3bacaae854886c008adf957ce298c3ecaddbb204885794375f9032d",
-    "DataTable/Skill/DT_GameplayAbilityTipsData.json": "36972592ea11b0aded82d96744c182e2a9bf38394b6021c164a19d16dec2c5d7",
-    "DataTable/Skill/DT_SkillDamageData.json": "ebfcf5cf07edaa0e7909428673c7362bdd26a6d118a4d51104c0fe0f5deffbe1",
-    "DataTable/Skill/DT_GameplayEffectMappingData.json": "cd419ea0d0670a8deb9292956b5894737bfc0d646df2f4a2516dabfb331db180"
+    "DataTable/Character/DT_Character.json": "7176e927ba1a412ac473d37f5070fa3186494e9b5d65a098adae003a4e2701b4",
+    "DataTable/Character/DT_CharacterAbilityConfig.json": "79025954129798b5f68a439b0d15f9ac07f900d069ccb614cc3a9c499414d86d",
+    "DataTable/Skill/DT_GameplayAbilityTipsData.json": "e324e042e4607802f6ac9b9dcf42d2f5e730fad255b9cc5deedc143d728fe46e",
+    "DataTable/Skill/DT_SkillDamageData.json": "b3ef90d63a559165a83ead8f97d661fd8cda3a802a834dcfcef570bc1f5e7d9f",
+    "DataTable/Skill/DT_GameplayEffectMappingData.json": "8453504e13e5f5a0d58cc7e48b62a675007aa14c22c1086118123c233757bce9"
   }
 }

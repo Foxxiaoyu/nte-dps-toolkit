@@ -342,32 +342,30 @@ pub(crate) async fn set_history_prediction_team(
     window: WebviewWindow,
 ) -> Result<HistorySnapshot, CommandError> {
     console::validate_window(&window)?;
-    let target_route = route
-        .or_else(|| {
-            line.map(|half| match half {
-                AbyssHalf::First => AbyssRoute::First,
-                AbyssHalf::Second => AbyssRoute::Second,
-            })
-        })
-        .ok_or_else(|| {
-            CommandError::new(
+    let (target_route, half) = match (route, line) {
+        (Some(AbyssRoute::First), _) | (None, Some(AbyssHalf::First)) => {
+            (AbyssRoute::First, AbyssHalf::First)
+        }
+        (Some(AbyssRoute::Middle), _) | (None, Some(AbyssHalf::Middle)) => {
+            (AbyssRoute::Middle, AbyssHalf::Middle)
+        }
+        (Some(AbyssRoute::Second), _) | (None, Some(AbyssHalf::Second)) => {
+            (AbyssRoute::Second, AbyssHalf::Second)
+        }
+        (None, None) => {
+            return Err(CommandError::new(
                 "history_prediction_unavailable",
                 "History record has no team usable for this prediction line.",
-            )
-        })?;
+            ));
+        }
+    };
     let state = state.inner().clone();
     let state_for_task = state.clone();
     let team = tauri::async_runtime::spawn_blocking(move || {
         // Prediction teams are summary-derived; do not hydrate a selected
         // record's potentially multi-gigabyte detail chunks.
         let record = find_summary_record(&state_for_task, &record_id)?;
-        let team = match target_route {
-            AbyssRoute::First => record.upper_team_dps(),
-            AbyssRoute::Middle => (!record.summary.abyss.detected)
-                .then(|| record.to_team_dps())
-                .flatten(),
-            AbyssRoute::Second => record.lower_team_dps(),
-        };
+        let team = record.team_for_half(half);
         team.ok_or_else(|| {
             CommandError::new(
                 "history_prediction_unavailable",

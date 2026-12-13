@@ -14,9 +14,9 @@ use chrono::{DateTime, Local, Utc};
 use serde::{Deserialize, Serialize, de::IgnoredAny};
 
 use crate::engine::model::{
-    AbyssHalf, CaptureQualitySummary, CombatSessionAbyssHalfSummary, CombatSessionCharacterSummary,
-    CombatSessionSkillSummary, CombatSessionSummary, CombatState, DamageAttributionSummary, Hit,
-    TeamDps, TeamDpsMember, TimeStopEvent, TimeStopEventSegmenter,
+    AbyssHalf, CaptureQualitySummary, CombatSessionCharacterSummary, CombatSessionSkillSummary,
+    CombatSessionSummary, CombatState, DamageAttributionSummary, Hit, TeamDps, TeamDpsMember,
+    TimeStopEvent, TimeStopEventSegmenter,
 };
 use crate::storage::io_util::{atomic_write_file, atomic_write_text};
 use crate::storage::paths::software_dir;
@@ -31,7 +31,6 @@ pub const MAX_HISTORY_INTERACTIVE_DETAIL_HITS: u64 = 1_000_000;
 pub const MAX_HISTORY_SUMMARY_CHARACTERS_PER_SCOPE: usize = 256;
 pub const MAX_HISTORY_SUMMARY_SKILLS_PER_SCOPE: usize = 4_096;
 pub const MAX_HISTORY_SUMMARY_TEXT_BYTES: usize = 256;
-const MAX_HISTORY_SUMMARY_SCOPES: usize = 3;
 const HISTORY_DETAILS_CHUNK_VERSION: u32 = 1;
 const MAX_HISTORY_HITS_PER_CHUNK: usize = 20_000;
 const MAX_HISTORY_CHUNK_BYTES: u64 = 16 * 1024 * 1024;
@@ -128,6 +127,7 @@ impl Default for HistoryRecord {
 pub enum HistoryHitLane {
     Global,
     FirstHalf,
+    MiddleHalf,
     SecondHalf,
 }
 
@@ -136,6 +136,7 @@ impl HistoryHitLane {
         match self {
             Self::Global => "global",
             Self::FirstHalf => "first",
+            Self::MiddleHalf => "middle",
             Self::SecondHalf => "second",
         }
     }
@@ -289,22 +290,23 @@ impl HistoryRecord {
         team_from_characters(self.summary.total_dps, &self.summary.characters)
     }
 
-    pub fn upper_team_dps(&self) -> Option<TeamDps> {
-        self.summary
-            .abyss
-            .first_half
+    pub fn team_for_half(&self, half: AbyssHalf) -> Option<TeamDps> {
+        let abyss = &self.summary.abyss;
+        let summary = match half {
+            AbyssHalf::First => &abyss.first_half,
+            AbyssHalf::Middle => &abyss.middle_half,
+            AbyssHalf::Second => &abyss.second_half,
+        };
+        summary
             .as_ref()
-            .and_then(|half| team_from_characters(half.total_dps, &half.characters))
-            .or_else(|| self.to_team_dps())
-    }
-
-    pub fn lower_team_dps(&self) -> Option<TeamDps> {
-        self.summary
-            .abyss
-            .second_half
-            .as_ref()
-            .and_then(|half| team_from_characters(half.total_dps, &half.characters))
-            .or_else(|| self.to_team_dps())
+            .and_then(|line| team_from_characters(line.total_dps, &line.characters))
+            .or_else(|| {
+                if half == AbyssHalf::Middle && abyss.detected {
+                    None
+                } else {
+                    self.to_team_dps()
+                }
+            })
     }
 }
 
@@ -409,12 +411,16 @@ pub struct HistoryCombatDetails {
     pub floor: Option<u32>,
     pub active_half: Option<AbyssHalf>,
     pub first_half_at: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub middle_half_at: Option<f64>,
     pub second_half_at: Option<f64>,
     pub success_at: Option<f64>,
     pub exited_at: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub global_hits: Vec<Hit>,
     pub first_half_hits: Vec<Hit>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub middle_half_hits: Vec<Hit>,
     pub second_half_hits: Vec<Hit>,
     pub time_stop_events: Vec<TimeStopEvent>,
     /// Provider health is frozen with the round. Older records deserialize as
@@ -430,189 +436,92 @@ impl HistoryCombatDetails {
             floor: self.floor,
             active_half: self.active_half,
             first_half_at: self.first_half_at,
+            middle_half_at: self.middle_half_at,
             second_half_at: self.second_half_at,
             success_at: self.success_at,
             exited_at: self.exited_at,
             global_hits: Vec::new(),
             first_half_hits: Vec::new(),
+            middle_half_hits: Vec::new(),
             second_half_hits: Vec::new(),
             time_stop_events: self.time_stop_events.clone(),
             combat_clock_health: self.combat_clock_health,
         }
     }
 
-    pub fn from_state(state: &CombatState) -> Option<Self> {
+    fn round_metadata(
+        state: &CombatState,
+        events: impl IntoIterator<Item = TimeStopEvent>,
+    ) -> Option<Self> {
         let abyss = &state.abyss;
-        let has_abyss_hits =
-            !abyss.first_half.hits.is_empty() || !abyss.second_half.hits.is_empty();
-        if !has_abyss_hits && state.hits.is_empty() {
-            return None;
-        }
-        let (round_started_at, round_ended_at) = if has_abyss_hits {
+        let mut details = Self {
+            exact_quarantined_messages: state.exact_quarantined_messages(),
+            combat_clock_health: archived_combat_clock_health(state.combat_clock_health),
+            ..Self::default()
+        };
+        let (start, end) = if abyss.has_hits() {
+            details.floor = abyss.floor;
+            details.active_half = abyss.active_half;
+            details.first_half_at = abyss.first_half_at;
+            details.middle_half_at = abyss.middle_half_at;
+            details.second_half_at = abyss.second_half_at;
+            details.success_at = abyss.success_at;
+            details.exited_at = abyss.exited_at;
+            let starts = [
+                abyss.first_half_at,
+                abyss.middle_half_at,
+                abyss.second_half_at,
+            ];
+            let ends = [abyss.success_at, abyss.exited_at];
             (
-                [
-                    abyss.first_half_at,
-                    abyss.second_half_at,
-                    abyss.first_half.started_at,
-                    abyss.second_half.started_at,
-                ]
-                .into_iter()
-                .flatten()
-                .min_by(f64::total_cmp),
-                [
-                    abyss.first_half.ended_at,
-                    abyss.second_half.ended_at,
-                    abyss.success_at,
-                    abyss.exited_at,
-                ]
-                .into_iter()
-                .flatten()
-                .max_by(f64::total_cmp),
+                starts
+                    .into_iter()
+                    .chain(AbyssHalf::ALL.map(|half| abyss.half(half).started_at))
+                    .flatten()
+                    .min_by(f64::total_cmp)?,
+                ends.into_iter()
+                    .chain(AbyssHalf::ALL.map(|half| abyss.half(half).ended_at))
+                    .flatten()
+                    .max_by(f64::total_cmp)?,
             )
         } else {
-            (state.started_at, state.ended_at)
+            if state.hits.is_empty() {
+                return None;
+            }
+            (state.started_at?, state.ended_at?)
         };
-        let round_started_at = round_started_at?;
-        let round_ended_at = round_ended_at?;
-        Some(Self {
-            exact_quarantined_messages: state.exact_quarantined_messages(),
-            floor: if has_abyss_hits { abyss.floor } else { None },
-            active_half: if has_abyss_hits {
-                abyss.active_half
-            } else {
-                None
-            },
-            first_half_at: if has_abyss_hits {
-                abyss.first_half_at
-            } else {
-                None
-            },
-            second_half_at: if has_abyss_hits {
-                abyss.second_half_at
-            } else {
-                None
-            },
-            success_at: if has_abyss_hits {
-                abyss.success_at
-            } else {
-                None
-            },
-            exited_at: if has_abyss_hits {
-                abyss.exited_at
-            } else {
-                None
-            },
-            global_hits: if has_abyss_hits {
-                Vec::new()
-            } else {
-                state.hits.iter().cloned().collect()
-            },
-            first_half_hits: abyss.first_half.hits.iter().cloned().collect(),
-            second_half_hits: abyss.second_half.hits.iter().cloned().collect(),
-            time_stop_events: clipped_time_stop_events(
-                &state.time_stop_events,
-                round_started_at,
-                round_ended_at,
-            ),
-            combat_clock_health: archived_combat_clock_health(state.combat_clock_health),
-        })
+        details.time_stop_events = clipped_time_stop_events(events, start, end);
+        Some(details)
     }
 
-    /// Consumes a detached round and moves every unbounded hit payload into
-    /// History storage. This is the archive hot path; unlike [`Self::from_state`]
-    /// it never clones hit strings or target context vectors.
-    pub fn from_state_owned(mut state: CombatState) -> Option<Self> {
-        let abyss = &state.abyss;
-        let has_abyss_hits =
-            !abyss.first_half.hits.is_empty() || !abyss.second_half.hits.is_empty();
-        if !has_abyss_hits && state.hits.is_empty() {
-            return None;
-        }
-        let (round_started_at, round_ended_at) = if has_abyss_hits {
-            (
-                [
-                    abyss.first_half_at,
-                    abyss.second_half_at,
-                    abyss.first_half.started_at,
-                    abyss.second_half.started_at,
-                ]
-                .into_iter()
-                .flatten()
-                .min_by(f64::total_cmp),
-                [
-                    abyss.first_half.ended_at,
-                    abyss.second_half.ended_at,
-                    abyss.success_at,
-                    abyss.exited_at,
-                ]
-                .into_iter()
-                .flatten()
-                .max_by(f64::total_cmp),
-            )
+    pub fn from_state(state: &CombatState) -> Option<Self> {
+        let mut details = Self::round_metadata(state, state.time_stop_events.iter().cloned())?;
+        if state.abyss.has_hits() {
+            details.first_half_hits = state.abyss.first_half.hits.iter().cloned().collect();
+            details.middle_half_hits = state.abyss.middle_half.hits.iter().cloned().collect();
+            details.second_half_hits = state.abyss.second_half.hits.iter().cloned().collect();
         } else {
-            (state.started_at, state.ended_at)
-        };
-        let round_started_at = round_started_at?;
-        let round_ended_at = round_ended_at?;
-        let time_stop_events = clipped_time_stop_events_owned(
-            std::mem::take(&mut state.time_stop_events),
-            round_started_at,
-            round_ended_at,
-        );
-        Some(Self {
-            exact_quarantined_messages: state.exact_quarantined_messages(),
-            floor: has_abyss_hits.then_some(state.abyss.floor).flatten(),
-            active_half: has_abyss_hits.then_some(state.abyss.active_half).flatten(),
-            first_half_at: has_abyss_hits
-                .then_some(state.abyss.first_half_at)
-                .flatten(),
-            second_half_at: has_abyss_hits
-                .then_some(state.abyss.second_half_at)
-                .flatten(),
-            success_at: has_abyss_hits.then_some(state.abyss.success_at).flatten(),
-            exited_at: has_abyss_hits.then_some(state.abyss.exited_at).flatten(),
-            global_hits: if has_abyss_hits {
-                Vec::new()
-            } else {
-                std::mem::take(&mut state.hits).into_iter().collect()
-            },
-            first_half_hits: std::mem::take(&mut state.abyss.first_half.hits)
-                .into_iter()
-                .collect(),
-            second_half_hits: std::mem::take(&mut state.abyss.second_half.hits)
-                .into_iter()
-                .collect(),
-            time_stop_events,
-            combat_clock_health: archived_combat_clock_health(state.combat_clock_health),
-        })
+            details.global_hits = state.hits.iter().cloned().collect();
+        }
+        Some(details)
+    }
+
+    /// Move detached hits into History without cloning their strings or target data.
+    pub fn from_state_owned(mut state: CombatState) -> Option<Self> {
+        let events = std::mem::take(&mut state.time_stop_events);
+        let mut details = Self::round_metadata(&state, events)?;
+        if state.abyss.has_hits() {
+            details.first_half_hits = state.abyss.first_half.hits.into();
+            details.middle_half_hits = state.abyss.middle_half.hits.into();
+            details.second_half_hits = state.abyss.second_half.hits.into();
+        } else {
+            details.global_hits = state.hits.into();
+        }
+        Some(details)
     }
 
     pub fn to_combat_state(&self) -> CombatState {
-        let mut state = CombatState::default();
-        state.combat_clock_health = archived_combat_clock_health(self.combat_clock_health);
-        state.abyss.floor = self.floor;
-        state.abyss.active_half = self.active_half;
-        state.abyss.first_half_at = self.first_half_at;
-        state.abyss.second_half_at = self.second_half_at;
-        state.abyss.success_at = self.success_at;
-        state.abyss.exited_at = self.exited_at;
-        state.replace_global_hits_bulk(self.global_hits.clone());
-        state
-            .abyss
-            .first_half
-            .replace_hits_bulk(self.first_half_hits.clone());
-        state
-            .abyss
-            .second_half
-            .replace_hits_bulk(self.second_half_hits.clone());
-        for event in &self.time_stop_events {
-            state.apply_time_stop_event(event.clone());
-        }
-        if self.global_hits.is_empty() {
-            state.rebuild_global_from_abyss();
-        }
-        state.restore_exact_quarantine(self.exact_quarantined_messages.clone());
-        state
+        self.clone().into_combat_state()
     }
 
     /// Rebuilds a selected History state by moving its unbounded vectors.
@@ -622,11 +531,13 @@ impl HistoryCombatDetails {
             floor,
             active_half,
             first_half_at,
+            middle_half_at,
             second_half_at,
             success_at,
             exited_at,
             global_hits,
             first_half_hits,
+            middle_half_hits,
             second_half_hits,
             time_stop_events,
             combat_clock_health,
@@ -636,11 +547,13 @@ impl HistoryCombatDetails {
         state.abyss.floor = floor;
         state.abyss.active_half = active_half;
         state.abyss.first_half_at = first_half_at;
+        state.abyss.middle_half_at = middle_half_at;
         state.abyss.second_half_at = second_half_at;
         state.abyss.success_at = success_at;
         state.abyss.exited_at = exited_at;
         state.replace_global_hits_bulk(global_hits);
         state.abyss.first_half.replace_hits_bulk(first_half_hits);
+        state.abyss.middle_half.replace_hits_bulk(middle_half_hits);
         state.abyss.second_half.replace_hits_bulk(second_half_hits);
         for event in time_stop_events {
             state.apply_time_stop_event(event);
@@ -656,6 +569,7 @@ impl HistoryCombatDetails {
         self.global_hits
             .iter()
             .chain(&self.first_half_hits)
+            .chain(&self.middle_half_hits)
             .chain(&self.second_half_hits)
             .map(|hit| hit.timestamp)
             .min_by(f64::total_cmp)
@@ -681,6 +595,7 @@ impl HistoryCombatDetails {
             .global_hits
             .iter()
             .chain(&self.first_half_hits)
+            .chain(&self.middle_half_hits)
             .chain(&self.second_half_hits)
             .any(|h| {
                 h.exact
@@ -691,12 +606,15 @@ impl HistoryCombatDetails {
             return Err("History exact quarantine conflicts with retained hit".into());
         }
         if !self.global_hits.is_empty()
-            && (!self.first_half_hits.is_empty() || !self.second_half_hits.is_empty())
+            && (!self.first_half_hits.is_empty()
+                || !self.middle_half_hits.is_empty()
+                || !self.second_half_hits.is_empty())
         {
             return Err("History detail mixes global and abyss hits".to_owned());
         }
         for timestamp in [
             self.first_half_at,
+            self.middle_half_at,
             self.second_half_at,
             self.success_at,
             self.exited_at,
@@ -710,6 +628,7 @@ impl HistoryCombatDetails {
         }
         if !history_hits_are_valid(&self.global_hits)
             || !history_hits_are_valid(&self.first_half_hits)
+            || !history_hits_are_valid(&self.middle_half_hits)
             || !history_hits_are_valid(&self.second_half_hits)
         {
             return Err("History detail contains an invalid hit".to_owned());
@@ -732,13 +651,7 @@ impl HistoryCombatDetails {
 
     fn validate_external(&self) -> Result<(), String> {
         self.validate()?;
-        if self
-            .global_hits
-            .len()
-            .saturating_add(self.first_half_hits.len())
-            .saturating_add(self.second_half_hits.len())
-            > MAX_HISTORY_IMPORT_HITS
-        {
+        if history_detail_hit_count(self) > MAX_HISTORY_IMPORT_HITS as u64 {
             return Err("History detail hit count exceeds the import limit".to_owned());
         }
         if self.time_stop_events.len() > MAX_HISTORY_IMPORT_TIME_STOP_EVENTS {
@@ -749,9 +662,10 @@ impl HistoryCombatDetails {
 }
 
 fn history_detail_hit_count(details: &HistoryCombatDetails) -> u64 {
-    (details.global_hits.len() as u64)
-        .saturating_add(details.first_half_hits.len() as u64)
-        .saturating_add(details.second_half_hits.len() as u64)
+    (details.global_hits.len()
+        + details.first_half_hits.len()
+        + details.middle_half_hits.len()
+        + details.second_half_hits.len()) as u64
 }
 
 fn history_hits_are_valid(hits: &[Hit]) -> bool {
@@ -779,22 +693,6 @@ const fn archived_combat_clock_health(
 }
 
 fn clipped_time_stop_events(
-    events: &[TimeStopEvent],
-    range_start: f64,
-    range_end: f64,
-) -> Vec<TimeStopEvent> {
-    clipped_time_stop_events_iter(events.iter().cloned(), range_start, range_end)
-}
-
-fn clipped_time_stop_events_owned(
-    events: Vec<TimeStopEvent>,
-    range_start: f64,
-    range_end: f64,
-) -> Vec<TimeStopEvent> {
-    clipped_time_stop_events_iter(events, range_start, range_end)
-}
-
-fn clipped_time_stop_events_iter(
     events: impl IntoIterator<Item = TimeStopEvent>,
     range_start: f64,
     range_end: f64,
@@ -1207,13 +1105,24 @@ fn load_indexed_history_record_with_limits(
     {
         return Err(HistoryRecordLoadError::DetailHitsTooLarge { count, limit });
     }
-    let loaded = load_history_record_from_path(&record.path)
+    let mut loaded = load_history_record_from_path(&record.path)
         .map_err(|_| HistoryRecordLoadError::LoadFailed)?;
     if let (Some(details), Some(limit)) = (&loaded.details, max_detail_hits) {
         let count = history_detail_hit_count(details);
         if count > limit {
             return Err(HistoryRecordLoadError::DetailHitsTooLarge { count, limit });
         }
+    }
+    if let Some(details) = &mut loaded.details {
+        crate::engine::settlement::application::restore_packet_effects(
+            details
+                .global_hits
+                .iter_mut()
+                .chain(&mut details.first_half_hits)
+                .chain(&mut details.middle_half_hits)
+                .chain(&mut details.second_half_hits),
+        )
+        .map_err(|_| HistoryRecordLoadError::LoadFailed)?;
     }
     Ok(loaded)
 }
@@ -1462,6 +1371,10 @@ fn write_chunked_history_details(
         .map_err(|_| HistoryRecordExportError::DestinationWriteFailed)?;
     write_history_export_value(writer, &metadata.first_half_at)?;
     writer
+        .write_all(b",\"middle_half_at\":")
+        .map_err(|_| HistoryRecordExportError::DestinationWriteFailed)?;
+    write_history_export_value(writer, &metadata.middle_half_at)?;
+    writer
         .write_all(b",\"second_half_at\":")
         .map_err(|_| HistoryRecordExportError::DestinationWriteFailed)?;
     write_history_export_value(writer, &metadata.second_half_at)?;
@@ -1485,6 +1398,10 @@ fn write_chunked_history_details(
         (
             b",\"first_half_hits\":".as_slice(),
             HistoryHitLane::FirstHalf,
+        ),
+        (
+            b",\"middle_half_hits\":".as_slice(),
+            HistoryHitLane::MiddleHalf,
         ),
         (
             b",\"second_half_hits\":".as_slice(),
@@ -2146,6 +2063,10 @@ fn write_history_details_chunks(
                 details.first_half_hits.as_slice(),
             ),
             (
+                HistoryHitLane::MiddleHalf,
+                details.middle_half_hits.as_slice(),
+            ),
+            (
                 HistoryHitLane::SecondHalf,
                 details.second_half_hits.as_slice(),
             ),
@@ -2160,11 +2081,7 @@ fn write_history_details_chunks(
                 &mut total_bytes,
             )?;
         }
-        let total_hits = details
-            .global_hits
-            .len()
-            .saturating_add(details.first_half_hits.len())
-            .saturating_add(details.second_half_hits.len()) as u64;
+        let total_hits = history_detail_hit_count(details);
         Ok(HistoryDetailsChunkManifest {
             version: HISTORY_DETAILS_CHUNK_VERSION,
             metadata,
@@ -2877,42 +2794,24 @@ fn validate_history_summary(summary: &CombatSessionSummary) -> Result<(), String
     validate_nonnegative_finite(summary.total_damage_taken, "total damage taken")?;
     validate_capture_quality_summary(&summary.quality)?;
 
-    let mut character_rows = summary.characters.len();
-    let mut skill_rows = summary.skills.len();
     for half in [
         summary.abyss.first_half.as_ref(),
+        summary.abyss.middle_half.as_ref(),
         summary.abyss.second_half.as_ref(),
     ]
     .into_iter()
     .flatten()
     {
-        validate_history_half_summary(half)?;
-        character_rows = character_rows
-            .checked_add(half.characters.len())
-            .ok_or_else(|| "History summary character count overflow".to_owned())?;
-        skill_rows = skill_rows
-            .checked_add(half.skills.len())
-            .ok_or_else(|| "History summary skill count overflow".to_owned())?;
-    }
-    if character_rows
-        > MAX_HISTORY_SUMMARY_CHARACTERS_PER_SCOPE.saturating_mul(MAX_HISTORY_SUMMARY_SCOPES)
-        || skill_rows
-            > MAX_HISTORY_SUMMARY_SKILLS_PER_SCOPE.saturating_mul(MAX_HISTORY_SUMMARY_SCOPES)
-    {
-        return Err("History summary nested row count exceeds the storage limit".to_owned());
+        validate_history_summary_scope(
+            half.duration_seconds,
+            half.total_damage,
+            half.total_dps,
+            &half.damage_attribution,
+            &half.characters,
+            &half.skills,
+        )?;
     }
     Ok(())
-}
-
-fn validate_history_half_summary(half: &CombatSessionAbyssHalfSummary) -> Result<(), String> {
-    validate_history_summary_scope(
-        half.duration_seconds,
-        half.total_damage,
-        half.total_dps,
-        &half.damage_attribution,
-        &half.characters,
-        &half.skills,
-    )
 }
 
 fn validate_history_summary_scope(
@@ -3041,7 +2940,8 @@ fn history_lane_slot(lane: HistoryHitLane) -> usize {
     match lane {
         HistoryHitLane::Global => 0,
         HistoryHitLane::FirstHalf => 1,
-        HistoryHitLane::SecondHalf => 2,
+        HistoryHitLane::MiddleHalf => 2,
+        HistoryHitLane::SecondHalf => 3,
     }
 }
 
@@ -3049,6 +2949,7 @@ fn history_chunk_manifest_is_valid(manifest: &HistoryDetailsChunkManifest) -> bo
     if manifest.version != HISTORY_DETAILS_CHUNK_VERSION
         || !manifest.metadata.global_hits.is_empty()
         || !manifest.metadata.first_half_hits.is_empty()
+        || !manifest.metadata.middle_half_hits.is_empty()
         || !manifest.metadata.second_half_hits.is_empty()
         || manifest.metadata.time_stop_events.len() > MAX_HISTORY_IMPORT_TIME_STOP_EVENTS
     {
@@ -3077,12 +2978,9 @@ fn history_chunk_lanes_are_valid(chunks: &[HistoryHitChunkRef]) -> bool {
     let has_global = chunks
         .iter()
         .any(|chunk| chunk.lane == HistoryHitLane::Global);
-    let has_abyss = chunks.iter().any(|chunk| {
-        matches!(
-            chunk.lane,
-            HistoryHitLane::FirstHalf | HistoryHitLane::SecondHalf
-        )
-    });
+    let has_abyss = chunks
+        .iter()
+        .any(|chunk| chunk.lane != HistoryHitLane::Global);
     !(has_global && has_abyss)
 }
 
@@ -3094,7 +2992,7 @@ fn history_chunk_references_are_valid(
     if chunks.len() > MAX_HISTORY_CHUNKS_PER_RECORD || total_bytes > MAX_HISTORY_DETAILS_BYTES {
         return false;
     }
-    let mut expected_indices = [0_usize; 3];
+    let mut expected_indices = [0_usize; 4];
     let mut bytes = 0_u64;
     let mut hits = 0_u64;
     for chunk in chunks {
@@ -3131,7 +3029,7 @@ fn load_history_details_chunks(
     }
 
     let mut details = manifest.metadata;
-    let mut expected_indices = [0_usize; 3];
+    let mut expected_indices = [0_usize; 4];
     let mut loaded_hits = 0_u64;
     let mut loaded_bytes = 0_u64;
     for reference in manifest.chunks {
@@ -3167,6 +3065,7 @@ fn load_history_details_chunks(
         match reference.lane {
             HistoryHitLane::Global => details.global_hits.extend(chunk.hits),
             HistoryHitLane::FirstHalf => details.first_half_hits.extend(chunk.hits),
+            HistoryHitLane::MiddleHalf => details.middle_half_hits.extend(chunk.hits),
             HistoryHitLane::SecondHalf => details.second_half_hits.extend(chunk.hits),
         }
     }
@@ -3875,12 +3774,17 @@ mod tests {
     }
 
     #[test]
-    fn detailed_abyss_record_roundtrips_and_rebuilds_both_halves() {
+    fn detailed_abyss_record_roundtrips_and_rebuilds_all_lines() {
         let directory = temp_history_dir("details");
         let mut state = CombatState::default();
         state.abyss.floor = Some(12);
         state.abyss.active_half = Some(AbyssHalf::Second);
         state.abyss.first_half_at = Some(10.0);
+        state.abyss.middle_half_at = Some(15.0);
+        state
+            .abyss
+            .middle_half
+            .push_hit(history_hit(16.0, 3, 150.0));
         state.abyss.second_half_at = Some(20.0);
         state.abyss.first_half.push_hit(history_hit(11.0, 1, 100.0));
         state
@@ -3917,9 +3821,11 @@ mod tests {
         assert_eq!(restored.abyss.floor, Some(12));
         assert_eq!(restored.abyss.active_half, Some(AbyssHalf::Second));
         assert_eq!(restored.abyss.first_half.hits.len(), 1);
+        assert_eq!(restored.abyss.middle_half.total_damage, 150.0);
+        assert_eq!(restored.abyss.middle_half_at, Some(15.0));
         assert_eq!(restored.abyss.second_half.hits.len(), 1);
-        assert_eq!(restored.hits.len(), 2);
-        assert_eq!(restored.total_damage, 300.0);
+        assert_eq!(restored.hits.len(), 3);
+        assert_eq!(restored.total_damage, 450.0);
         assert_eq!(restored.time_stop_events.len(), 2);
         let _ = fs::remove_dir_all(directory);
     }
@@ -5024,6 +4930,7 @@ mod tests {
             skills: vec![skill; MAX_HISTORY_SUMMARY_SKILLS_PER_SCOPE],
             abyss: crate::engine::model::CombatSessionAbyssSummary {
                 first_half: Some(half.clone()),
+                middle_half: Some(half.clone()),
                 second_half: Some(half),
                 ..Default::default()
             },
@@ -5300,6 +5207,12 @@ mod tests {
                         characters: vec![character(1, "上角色", 100.0, 10.0)],
                         ..Default::default()
                     }),
+                    middle_half: Some(CombatSessionAbyssHalfSummary {
+                        half: AbyssHalf::Middle,
+                        total_dps: 15.0,
+                        characters: vec![character(3, "中角色", 150.0, 15.0)],
+                        ..Default::default()
+                    }),
                     second_half: Some(CombatSessionAbyssHalfSummary {
                         half: AbyssHalf::Second,
                         total_dps: 20.0,
@@ -5313,8 +5226,18 @@ mod tests {
             ..Default::default()
         };
 
-        assert_eq!(record.upper_team_dps().unwrap().members[0].id, 1);
-        assert_eq!(record.lower_team_dps().unwrap().members[0].id, 2);
+        assert_eq!(
+            record.team_for_half(AbyssHalf::First).unwrap().members[0].id,
+            1
+        );
+        assert_eq!(
+            record.team_for_half(AbyssHalf::Middle).unwrap().members[0].id,
+            3
+        );
+        assert_eq!(
+            record.team_for_half(AbyssHalf::Second).unwrap().members[0].id,
+            2
+        );
     }
 
     #[test]

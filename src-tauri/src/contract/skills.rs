@@ -119,6 +119,9 @@ fn bounded_snapshot_text(value: &str) -> String {
 }
 
 fn localized_skill_name(row: &SkillsRowProjection) -> String {
+    if row.name == nte_dps_tool::engine::model::PSYCHIC_DAMAGE {
+        return localized_label(&row.name);
+    }
     let ability_name = row
         .ability_name
         .as_deref()

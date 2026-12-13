@@ -22,7 +22,11 @@ impl AppState {
     ) -> Result<bool, TeamImportError> {
         let team = match route {
             AbyssRoute::First => export.upper.or(export.single),
-            AbyssRoute::Middle => export.single.or(export.upper).or(export.lower),
+            AbyssRoute::Middle => export
+                .middle
+                .or(export.single)
+                .or(export.upper)
+                .or(export.lower),
             AbyssRoute::Second => export.lower.or(export.single),
         };
         let Some(team) = team else {
@@ -61,6 +65,7 @@ impl AppState {
                 config.separate_reaction_damage,
                 None,
                 None,
+                None,
             ) else {
                 return [false; 3];
             };
@@ -81,6 +86,7 @@ impl AppState {
                 state,
                 subtract_time_stop_for_state(dps_time_mode, state),
                 config.separate_reaction_damage,
+                None,
                 None,
                 None,
             )?;
@@ -120,6 +126,7 @@ impl AppState {
                 subtract_time_stop_for_state(dps_time_mode, state),
                 config.separate_reaction_damage,
                 imported.upper,
+                imported.middle,
                 imported.lower,
             )
         })?)
@@ -134,7 +141,7 @@ fn current_abyss_team_from_export(
     if abyss_active {
         match route {
             AbyssRoute::First => export.upper.clone(),
-            AbyssRoute::Middle => None,
+            AbyssRoute::Middle => export.middle.clone(),
             AbyssRoute::Second => export.lower.clone(),
         }
     } else {

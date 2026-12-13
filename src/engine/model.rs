@@ -59,9 +59,7 @@ pub struct TeamDpsMember {
     pub name: String,
 }
 
-/// On-disk "team DPS data" file: a single team and/or the abyss upper/lower
-/// teams. Every field is optional so the same format covers single-team and
-/// dual-team (abyss) exports. Serialized compactly (no pretty-printing).
+/// Team DPS files can carry the overall team and each Abyss line independently.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct TeamDpsExport {
     #[serde(default = "team_dps_export_version")]
@@ -70,6 +68,8 @@ pub struct TeamDpsExport {
     pub single: Option<TeamDps>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub upper: Option<TeamDps>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub middle: Option<TeamDps>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lower: Option<TeamDps>,
 }
@@ -2682,7 +2682,21 @@ where
     }
 }
 
-fn hit_skill_id_ref(hit: &Hit) -> &str {
+pub const PSYCHIC_DAMAGE: &str = "心灵伤害";
+pub const UNMAPPED_SKILL_ID: &str = "Unmapped Skill";
+
+pub(crate) fn direct_damage_category(attribute: Option<&str>) -> Option<&'static str> {
+    match attribute {
+        Some("心灵") => Some(PSYCHIC_DAMAGE),
+        Some("魂") => Some("魂"),
+        _ => None,
+    }
+}
+
+pub fn hit_skill_id_ref(hit: &Hit) -> &str {
+    if hit.attack_type.as_deref() == Some(PSYCHIC_DAMAGE) {
+        return PSYCHIC_DAMAGE;
+    }
     // A server type-31 tick is a separate damage category, even when the native
     // request retains the same parent GA/GE as an ordinary elemental hit.
     if hit.attack_type.as_deref() == Some("恶意") {
@@ -2694,7 +2708,7 @@ fn hit_skill_id_ref(hit: &Hit) -> &str {
         .or(hit.gameplay_effect_name.as_deref())
         .or(hit.damage_name.as_deref())
         .or(hit.attack_type.as_deref())
-        .unwrap_or("Unmapped Skill")
+        .unwrap_or(UNMAPPED_SKILL_ID)
 }
 
 fn raw_qte_types(hit: &Hit) -> Vec<&str> {
@@ -3036,6 +3050,8 @@ pub struct CombatSessionAbyssSummary {
     pub active_half: Option<AbyssHalf>,
     pub success: bool,
     pub first_half: Option<CombatSessionAbyssHalfSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub middle_half: Option<CombatSessionAbyssHalfSummary>,
     pub second_half: Option<CombatSessionAbyssHalfSummary>,
 }
 
@@ -3237,6 +3253,19 @@ impl SkillEntryRef {
             };
         }
 
+        // Match the character detail index across different parent abilities.
+        // Raw hits retain their original GA, GE and component for drill-down.
+        if hit.attack_type.as_deref() == Some(PSYCHIC_DAMAGE) {
+            return Self {
+                name: PSYCHIC_DAMAGE.to_owned(),
+                category: PSYCHIC_DAMAGE.to_owned(),
+                ability_name: None,
+                damage_name: Some(PSYCHIC_DAMAGE.to_owned()),
+                gameplay_effect_index: None,
+                gameplay_effect_name: None,
+                is_follow_up,
+            };
+        }
         let malice = hit.attack_type.as_deref() == Some("恶意");
         let damage_name = hit
             .damage_component
@@ -3921,15 +3950,20 @@ pub enum AbyssHalf {
     #[default]
     #[serde(alias = "Ascending Line", alias = "上行线", alias = "上りライン")]
     First,
+    #[serde(alias = "Middle Line", alias = "中行线", alias = "中ライン")]
+    Middle,
     #[serde(alias = "Descending Line", alias = "下行线", alias = "下りライン")]
     Second,
 }
 
 impl AbyssHalf {
+    pub const ALL: [Self; 3] = [Self::First, Self::Middle, Self::Second];
+
     /// English key; wrap with [`crate::storage::i18n::t`] at the display site.
     pub fn label(self) -> &'static str {
         match self {
             Self::First => "Ascending Line",
+            Self::Middle => "Middle Line",
             Self::Second => "Descending Line",
         }
     }
@@ -4645,8 +4679,10 @@ pub struct AbyssRunState {
     pub last_half_switch_at: Option<f64>,
     pub last_half_switch_from: Option<AbyssHalf>,
     pub first_half_at: Option<f64>,
+    pub middle_half_at: Option<f64>,
     pub second_half_at: Option<f64>,
     pub first_half: PartyCombatState,
+    pub middle_half: PartyCombatState,
     pub second_half: PartyCombatState,
     pub success_at: Option<f64>,
     pub exited_at: Option<f64>,
@@ -4656,15 +4692,48 @@ pub struct AbyssRunState {
 
 impl AbyssRunState {
     pub fn is_active(&self) -> bool {
-        self.floor.is_some()
-            || !self.first_half.hits.is_empty()
-            || !self.second_half.hits.is_empty()
-            || self.success_at.is_some()
+        self.floor.is_some() || self.has_hits() || self.success_at.is_some()
+    }
+
+    pub(crate) fn has_hits(&self) -> bool {
+        AbyssHalf::ALL
+            .into_iter()
+            .any(|half| !self.half(half).hits.is_empty())
+    }
+
+    // Independent lines emit the same spawn marker on entry and on retry.
+    // Once the middle line is observed it must not end the whole floor.
+    pub(crate) fn independent_restart(&self, event: &AbyssEvent) -> Option<AbyssEvent> {
+        let AbyssEvent::RestartDetected { timestamp } = *event else {
+            return None;
+        };
+        self.middle_half_at?;
+        Some(AbyssEvent::RestartHalf {
+            timestamp,
+            half: self.active_half?,
+        })
+    }
+
+    fn half_start(&self, half: AbyssHalf) -> Option<f64> {
+        match half {
+            AbyssHalf::First => self.first_half_at,
+            AbyssHalf::Middle => self.middle_half_at,
+            AbyssHalf::Second => self.second_half_at,
+        }
+    }
+
+    fn set_half_start(&mut self, half: AbyssHalf, timestamp: f64) {
+        match half {
+            AbyssHalf::First => self.first_half_at = Some(timestamp),
+            AbyssHalf::Middle => self.middle_half_at = Some(timestamp),
+            AbyssHalf::Second => self.second_half_at = Some(timestamp),
+        }
     }
 
     pub fn half(&self, half: AbyssHalf) -> &PartyCombatState {
         match half {
             AbyssHalf::First => &self.first_half,
+            AbyssHalf::Middle => &self.middle_half,
             AbyssHalf::Second => &self.second_half,
         }
     }
@@ -4672,6 +4741,7 @@ impl AbyssRunState {
     fn half_mut(&mut self, half: AbyssHalf) -> &mut PartyCombatState {
         match half {
             AbyssHalf::First => &mut self.first_half,
+            AbyssHalf::Middle => &mut self.middle_half,
             AbyssHalf::Second => &mut self.second_half,
         }
     }
@@ -4682,33 +4752,23 @@ impl AbyssRunState {
             .retain(|_, character_half| *character_half != half);
         self.success_at = None;
         self.exited_at = None;
-        match half {
-            AbyssHalf::First => self.first_half_at = Some(timestamp),
-            AbyssHalf::Second => self.second_half_at = Some(timestamp),
-        }
+        self.set_half_start(half, timestamp);
     }
 
     fn clear_restarted_floor(&mut self) {
-        self.first_half = PartyCombatState::default();
-        self.second_half = PartyCombatState::default();
-        self.first_half_at = None;
-        self.second_half_at = None;
-        self.success_at = None;
-        self.exited_at = None;
-        self.character_halves.clear();
+        *self = Self {
+            floor: self.floor,
+            event_count: self.event_count,
+            ..Self::default()
+        };
     }
 
     pub fn apply_event(&mut self, event: AbyssEvent) {
-        self.event_count = self.event_count.saturating_add(1);
+        self.event_count += 1;
         match event {
             AbyssEvent::Location { floor, .. } => {
                 if self.floor.is_some_and(|current| current != floor) {
                     self.clear_restarted_floor();
-                    self.active_half = None;
-                    self.pending_restart_at = None;
-                    self.pending_restart_half = None;
-                    self.last_half_switch_at = None;
-                    self.last_half_switch_from = None;
                 }
                 self.floor = Some(floor);
             }
@@ -4723,12 +4783,9 @@ impl AbyssRunState {
             AbyssEvent::RestartDetected { timestamp } => {
                 if let Some(half) = self.active_half {
                     self.clear_restarted_half(half, timestamp);
-                    self.pending_restart_at = Some(timestamp);
-                    self.pending_restart_half = Some(half);
-                } else {
-                    self.pending_restart_at = Some(timestamp);
-                    self.pending_restart_half = None;
                 }
+                self.pending_restart_at = Some(timestamp);
+                self.pending_restart_half = self.active_half;
                 self.last_half_switch_at = None;
                 self.last_half_switch_from = None;
             }
@@ -4744,16 +4801,12 @@ impl AbyssRunState {
                     .is_some_and(|(current, next)| current != next);
                 if floor_changed {
                     self.clear_restarted_floor();
-                    self.active_half = None;
-                    self.pending_restart_at = None;
-                    self.pending_restart_half = None;
-                    self.last_half_switch_at = None;
-                    self.last_half_switch_from = None;
                 }
                 if floor.is_some() {
                     self.floor = floor;
                 }
                 if self.active_half.is_some_and(|active| active != half) {
+                    self.success_at = None;
                     self.last_half_switch_at = Some(timestamp);
                     self.last_half_switch_from = self.active_half;
                 }
@@ -4761,6 +4814,7 @@ impl AbyssRunState {
                     let restarted_half = self.pending_restart_half.take();
                     if restarted_half.is_some_and(|previous_half| {
                         previous_half != half
+                            && half != AbyssHalf::Middle
                             && timestamp >= restart_at
                             && timestamp - restart_at <= ABYSS_RESTART_STAGE_WINDOW_SECONDS
                     }) {
@@ -4770,22 +4824,17 @@ impl AbyssRunState {
                     }
                 }
                 self.active_half = Some(half);
-                match half {
-                    AbyssHalf::First => {
-                        self.first_half_at = Some(
-                            self.first_half_at
-                                .map_or(timestamp, |value| value.min(timestamp)),
-                        );
-                    }
-                    AbyssHalf::Second => {
-                        self.second_half_at = Some(
-                            self.second_half_at
-                                .map_or(timestamp, |value| value.min(timestamp)),
-                        );
-                    }
-                }
+                let start = self
+                    .half_start(half)
+                    .map_or(timestamp, |at| at.min(timestamp));
+                self.set_half_start(half, start);
             }
-            AbyssEvent::Success { timestamp } => self.success_at = Some(timestamp),
+            AbyssEvent::Success { timestamp } => {
+                self.success_at = Some(timestamp);
+                // A completed attempt cannot be the start of a subsequent line.
+                self.pending_restart_at = None;
+                self.pending_restart_half = None;
+            }
             AbyssEvent::Exit { timestamp } => {
                 self.exited_at = Some(timestamp);
                 self.active_half = None;
@@ -4824,21 +4873,15 @@ impl AbyssRunState {
             | TimeStopEvent::GamePauseEnded { timestamp, .. }
             | TimeStopEvent::GamePauseMaskChanged { timestamp, .. } => *timestamp,
         };
-        let half = if self
-            .second_half_at
-            .is_some_and(|started_at| timestamp >= started_at)
-        {
-            AbyssHalf::Second
-        } else if self
-            .first_half_at
-            .is_some_and(|started_at| timestamp >= started_at)
-        {
-            AbyssHalf::First
-        } else {
-            let Some(active_half) = self.active_half else {
-                return;
-            };
-            active_half
+        let Some(half) = AbyssHalf::ALL
+            .into_iter()
+            .filter_map(|half| self.half_start(half).map(|at| (half, at)))
+            .filter(|(_, at)| *at <= timestamp)
+            .max_by(|(_, a), (_, b)| a.total_cmp(b))
+            .map(|(half, _)| half)
+            .or(self.active_half)
+        else {
+            return;
         };
         self.half_mut(half).apply_time_stop_event(event);
     }
@@ -4850,16 +4893,12 @@ impl AbyssRunState {
         end: f64,
     ) -> Vec<TimelineMarker> {
         let mut markers = Vec::new();
-        let (timestamp, label) = match half {
-            AbyssHalf::First => (self.first_half_at, "Ascending Line"),
-            AbyssHalf::Second => (self.second_half_at, "Descending Line"),
-        };
         push_timeline_marker(
             &mut markers,
-            timestamp,
+            self.half_start(half),
             start,
             end,
-            label,
+            half.label(),
             TimelineMarkerKind::HalfStart,
         );
         push_timeline_marker(
@@ -4884,22 +4923,16 @@ impl AbyssRunState {
 
     fn timeline_markers_between(&self, start: f64, end: f64) -> Vec<TimelineMarker> {
         let mut markers = Vec::new();
-        push_timeline_marker(
-            &mut markers,
-            self.first_half_at,
-            start,
-            end,
-            "Ascending Line",
-            TimelineMarkerKind::HalfStart,
-        );
-        push_timeline_marker(
-            &mut markers,
-            self.second_half_at,
-            start,
-            end,
-            "Descending Line",
-            TimelineMarkerKind::HalfStart,
-        );
+        for half in AbyssHalf::ALL {
+            push_timeline_marker(
+                &mut markers,
+                self.half_start(half),
+                start,
+                end,
+                half.label(),
+                TimelineMarkerKind::HalfStart,
+            );
+        }
         push_timeline_marker(
             &mut markers,
             self.success_at,
@@ -5187,7 +5220,7 @@ pub struct CombatState {
     pub hits: VecDeque<Hit>,
     /// Exact per-global-hit Abyss membership used by cursor pagination. This
     /// sidecar stays position-aligned with `hits`; unlike the old read path it
-    /// never reconstructs membership by hashing both complete half histories.
+    /// never reconstructs membership by hashing the complete line histories.
     global_hit_abyss_halves: VecDeque<Option<AbyssHalf>>,
     pub hits_generation: u64,
     pub packets: VecDeque<PacketDebug>,
@@ -5521,13 +5554,9 @@ impl CombatState {
         // an unbounded miss must not stall the capture reducer under its hot
         // event/state locks.
         let locator = find_recent_hit_locator(&self.hits, source, target_id)?;
-        let abyss_half = if recent_hits_contain_locator(&self.abyss.first_half.hits, &locator) {
-            Some(AbyssHalf::First)
-        } else if recent_hits_contain_locator(&self.abyss.second_half.hits, &locator) {
-            Some(AbyssHalf::Second)
-        } else {
-            None
-        };
+        let abyss_half = AbyssHalf::ALL
+            .into_iter()
+            .find(|&half| recent_hits_contain_locator(&self.abyss.half(half).hits, &locator));
         let mut record = RecentHitRecord::from_source(locator.clone(), source, abyss_half);
         if let Some(hit) = find_recent_hit(&self.hits, &locator) {
             record.remember_source(HitSourceIdentity::from(hit));
@@ -5735,7 +5764,8 @@ impl CombatState {
                 .replace_hit(position, &before, after);
         }
         self.apply_enemy_target_projection_result(result, hit_damage, promoted_hit);
-        for party in [&mut self.abyss.first_half, &mut self.abyss.second_half] {
+        for half in AbyssHalf::ALL {
+            let party = self.abyss.half_mut(half);
             let (result, hit_damage, mutation) =
                 apply_enemy_hit_target_to_key(&mut party.hits, key, &target);
             let promoted_hit = if result.direction_changed {
@@ -5897,10 +5927,14 @@ impl CombatState {
     }
 
     pub fn apply_abyss_event(&mut self, event: AbyssEvent) {
+        let event = self.abyss.independent_restart(&event).unwrap_or(event);
         if let AbyssEvent::RestartHalf { half, .. } = event {
+            let had_hits = !self.abyss.half(half).hits.is_empty();
             self.abyss.apply_event(event);
-            // Remove only this half's failed attempt. Preserve upper-half and
-            // unclassified hits, provenance, inventory and the provider clock.
+            if !had_hits {
+                return;
+            }
+            // Preserve the other lines, unclassified hits, inventory and provider clock.
             self.global_hit_abyss_halves.resize(self.hits.len(), None);
             self.retire_exact_half(half);
             let retained = std::mem::take(&mut self.hits)
@@ -5927,8 +5961,7 @@ impl CombatState {
             self.sync_clock_with_time_stops();
             return;
         }
-        let first_half_had_hits = !self.abyss.first_half.hits.is_empty();
-        let second_half_had_hits = !self.abyss.second_half.hits.is_empty();
+        let had_hits = AbyssHalf::ALL.map(|half| !self.abyss.half(half).hits.is_empty());
         let late_detected_half = match &event {
             AbyssEvent::Stage {
                 half,
@@ -5936,8 +5969,7 @@ impl CombatState {
                 ..
             } if *allow_late_backfill
                 && self.abyss.active_half.is_none()
-                && self.abyss.first_half.hits.is_empty()
-                && self.abyss.second_half.hits.is_empty()
+                && !had_hits.contains(&true)
                 && !self.hits.is_empty() =>
             {
                 Some(*half)
@@ -5945,11 +5977,10 @@ impl CombatState {
             _ => None,
         };
         self.abyss.apply_event(event);
-        if first_half_had_hits && self.abyss.first_half.hits.is_empty() {
-            self.clear_global_hit_abyss_half(AbyssHalf::First);
-        }
-        if second_half_had_hits && self.abyss.second_half.hits.is_empty() {
-            self.clear_global_hit_abyss_half(AbyssHalf::Second);
+        for (half, had_hits) in AbyssHalf::ALL.into_iter().zip(had_hits) {
+            if had_hits && self.abyss.half(half).hits.is_empty() {
+                self.clear_global_hit_abyss_half(half);
+            }
         }
         if let Some(half) = late_detected_half {
             self.backfill_abyss_half_from_global(half);
@@ -5979,21 +6010,16 @@ impl CombatState {
     }
 
     pub fn rebuild_global_from_abyss(&mut self) {
-        let mut hits = self
-            .abyss
-            .first_half
-            .hits
-            .iter()
-            .cloned()
-            .map(|hit| (hit, AbyssHalf::First))
-            .chain(
+        let mut hits = AbyssHalf::ALL
+            .into_iter()
+            .flat_map(|half| {
                 self.abyss
-                    .second_half
+                    .half(half)
                     .hits
                     .iter()
                     .cloned()
-                    .map(|hit| (hit, AbyssHalf::Second)),
-            )
+                    .map(move |hit| (hit, half))
+            })
             .collect::<Vec<_>>();
         hits.sort_by(|left, right| {
             left.0
@@ -6224,23 +6250,22 @@ fn summarize_session_abyss(
     subtract_time_stop: bool,
     separate_reaction_damage: bool,
 ) -> CombatSessionAbyssSummary {
+    let summary = |half| {
+        summarize_session_abyss_half(
+            half,
+            abyss.half(half),
+            subtract_time_stop,
+            separate_reaction_damage,
+        )
+    };
     CombatSessionAbyssSummary {
         detected: abyss.is_active(),
         floor: abyss.floor,
         active_half: abyss.active_half,
         success: abyss.success_at.is_some(),
-        first_half: summarize_session_abyss_half(
-            AbyssHalf::First,
-            &abyss.first_half,
-            subtract_time_stop,
-            separate_reaction_damage,
-        ),
-        second_half: summarize_session_abyss_half(
-            AbyssHalf::Second,
-            &abyss.second_half,
-            subtract_time_stop,
-            separate_reaction_damage,
-        ),
+        first_half: summary(AbyssHalf::First),
+        middle_half: summary(AbyssHalf::Middle),
+        second_half: summary(AbyssHalf::Second),
     }
 }
 
@@ -7046,6 +7071,7 @@ mod tests {
                     name: "娜娜莉".to_owned(),
                 }],
             }),
+            middle: None,
             lower: None,
         };
         let json = serde_json::to_string(&export).unwrap();
@@ -7135,7 +7161,7 @@ mod tests {
 
     #[test]
     fn abyss_half_json_rejects_invalid_value() {
-        assert!(serde_json::from_str::<AbyssHalf>(r#""middle""#).is_err());
+        assert!(serde_json::from_str::<AbyssHalf>(r#""unknown""#).is_err());
     }
 
     #[test]

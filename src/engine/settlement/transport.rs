@@ -1,13 +1,17 @@
 //! Explicit-profile UE packet/Bunch/content-block framing for the new parser.
 //! A profile is an input, never discovered by choosing whichever parse succeeds.
 //! Caller owns connection/generation identity; one decoder cannot mix connections.
-use super::wire::Bits;
-use super::{Error, Name, Request, Settlement, decode_request, decode_settlement};
+use super::wire::{Bits, SettlementFormat, decode_settlement_format};
+use super::{Error, Name, Request, Settlement, decode_request};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
-pub(super) const V7_REQUEST_INDEX: u32 = 101;
+pub(super) const V7_PLUS_REQUEST_INDEX: u32 = 101;
 pub(super) const V7_SETTLEMENT_INDEX: u32 = 146;
+pub(super) const V8_SETTLEMENT_INDEX: u32 = 150;
+// Narrowest bound matching all observed v8 controller fields, including
+// the eight-bit request index (101 + 128 < 230).
+pub(super) const V8_FIELD_LIMIT: u32 = 230;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Profile {
@@ -412,18 +416,20 @@ impl Decoder {
                     if !inbound {
                         return Err(Error::InvalidValue);
                     }
-                    let decode = if self.profile.request_index == V7_REQUEST_INDEX
-                        && self.profile.settlement_index == V7_SETTLEMENT_INDEX
-                    {
-                        super::wire::decode_settlement_v7
-                    } else {
-                        decode_settlement
+                    let format = match (self.profile.request_index, index) {
+                        (V7_PLUS_REQUEST_INDEX, V7_SETTLEMENT_INDEX) => SettlementFormat::V7,
+                        (V7_PLUS_REQUEST_INDEX, V8_SETTLEMENT_INDEX) => SettlementFormat::V8,
+                        _ => SettlementFormat::V6,
                     };
-                    result.push(match decode(&raw, count, self.profile.channel) {
-                        Ok(settlement) => Rpc::Settlement(settlement),
-                        Err(Error::UnsupportedSettlementExtras) => Rpc::UnsupportedSettlementExtras,
-                        Err(error) => return Err(error),
-                    });
+                    result.push(
+                        match decode_settlement_format(&raw, count, self.profile.channel, format) {
+                            Ok(settlement) => Rpc::Settlement(settlement),
+                            Err(Error::UnsupportedSettlementExtras) => {
+                                Rpc::UnsupportedSettlementExtras
+                            }
+                            Err(error) => return Err(error),
+                        },
+                    );
                 }
             }
         }

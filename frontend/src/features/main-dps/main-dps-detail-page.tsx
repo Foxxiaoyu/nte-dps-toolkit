@@ -33,6 +33,7 @@ import {
 import { useCharacterAvatar } from "@/hooks/use-character-avatar";
 import { useCloseOnWindowBlur } from "@/hooks/use-close-on-window-blur";
 import { cleanupAsyncRegistration } from "@/lib/async-cleanup";
+import { lineLabelKeys } from "@/lib/abyss-lines";
 import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import { useSettingsPresentation } from "@/lib/settings-presentation";
 import { formatCommandError, toCommandError } from "@/lib/tauri/command-error";
@@ -1385,7 +1386,7 @@ function detailTitle(snapshot: MainDpsDetailSnapshot | null): string {
     ]);
   if (snapshot?.abyssHalf)
     return tf("Team Combat Details - {}", [
-      t(snapshot.abyssHalf === "first" ? "First Half" : "Second Half"),
+      t(lineLabelKeys[snapshot.abyssHalf]),
     ]);
   return t("Team Combat Details");
 }

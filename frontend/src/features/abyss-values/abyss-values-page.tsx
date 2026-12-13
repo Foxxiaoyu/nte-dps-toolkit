@@ -278,7 +278,7 @@ function AbyssValuesReady({
             {snapshot.dataUpdatedAt.slice(0, 10)} /{" "}
             {t(
               snapshot.dataStale
-                ? "Using cached abyss data"
+                ? "Using verified local abyss data"
                 : "Abyss data is up to date",
             )}
           </p>

@@ -4097,6 +4097,52 @@ fn duplicate_capture_frame_is_not_decoded_twice() {
 }
 
 #[test]
+fn abyss_lines_match_in_summary_and_debug_capture() {
+    use AbyssHalf::{First, Middle, Second};
+    for (text, expected) in [
+        ("Abyss_16_12_1", Some((Some(12), Second))),
+        ("Abyss_17_11_1", Some((Some(11), Second))),
+        ("Abyss_17_12_0", Some((Some(12), First))),
+        ("Abyss_17_12_1", Some((Some(12), Middle))),
+        ("Abyss_17_12_2", Some((Some(12), Second))),
+        ("Abyss_18_12_1", Some((Some(12), Middle))),
+        ("Abyss_17_11_2", None),
+        ("Abyss_17_12_3", None),
+        ("Abyss_17_12_x", None),
+        (
+            "FAbyssGamePlayData\0EAbyssCloneCharacterPosition::Middle\0EAbyssFightStage::FirstHalf\0ConditionState_Success",
+            Some((None, Middle)),
+        ),
+        (
+            "FAbyssGamePlayData\0EAbyssCloneCharacterPosition::SecondHalf\0EAbyssFightStage::FirstHalf",
+            Some((None, Second)),
+        ),
+        (
+            "FAbyssGamePlayData\0EAbyssCloneCharacterPosition::FirstHalf\0EAbyssCloneCharacterPosition::Middle\0EAbyssFightStage::FirstHalf\0ConditionState_Success",
+            None,
+        ),
+        ("EAbyssCloneCharacterPosition::Middle", None),
+    ] {
+        for shift in 0..8 {
+            let mut payload = vec![0; text.len() + 4];
+            write_shifted_bytes(&mut payload, shift, 1, text.as_bytes());
+            for decoded in [
+                decode_payload_text(&payload),
+                decode_summary_payload_text(&payload).text,
+            ] {
+                let stage = abyss_events_from_text(1.0, &decoded)
+                    .into_iter()
+                    .find_map(|event| match event {
+                        AbyssEvent::Stage { floor, half, .. } => Some((floor, half)),
+                        _ => None,
+                    });
+                assert_eq!(stage, expected, "stage at bit shift {shift}");
+            }
+        }
+    }
+}
+
+#[test]
 fn abyss_success_packet_can_also_identify_second_half_stage() {
     let events = abyss_events_from_text(
         30.0,

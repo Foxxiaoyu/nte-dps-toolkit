@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-11-05T19:25:54.930516+00:00",
+  "generated_at": "2026-12-13T12:26:53.492347+00:00",
   "assets_root_name": "NTE_Assets",
   "paths_redacted": true,
-  "assets_git_revision": "9540a3e797b87003fa0ac6be50853527a3c0f3f1",
+  "assets_git_revision": null,
   "inputs": {
     "characters": {
       "path": "CN/HT/Content/DataTable/Character/DT_Character.json",
-      "sha256": "41124547dde4539bd0c0a0773cbc0e56ba36ae74161f0331a6a8ab0c0aecc7da"
+      "sha256": "7176e927ba1a412ac473d37f5070fa3186494e9b5d65a098adae003a4e2701b4"
     },
     "gameplay_effect_mapping": {
       "path": "CN/HT/Content/DataTable/Skill/DT_GameplayEffectMappingData.json",
-      "sha256": "cd419ea0d0670a8deb9292956b5894737bfc0d646df2f4a2516dabfb331db180"
+      "sha256": "8453504e13e5f5a0d58cc7e48b62a675007aa14c22c1086118123c233757bce9"
     },
     "skill_damage": {
       "path": "CN/HT/Content/DataTable/Skill/DT_SkillDamageData.json",
-      "sha256": "ebfcf5cf07edaa0e7909428673c7362bdd26a6d118a4d51104c0fe0f5deffbe1"
+      "sha256": "b3ef90d63a559165a83ead8f97d661fd8cda3a802a834dcfcef570bc1f5e7d9f"
     },
     "wooden_damage_descriptions": {
       "path": "CN/HT/Content/DataTable/Skill/Wooden/DT_WoodenStructData.json",
@@ -22,19 +22,19 @@
     },
     "ability_tips": {
       "path": "CN/HT/Content/DataTable/Skill/DT_GameplayAbilityTipsData.json",
-      "sha256": "36972592ea11b0aded82d96744c182e2a9bf38394b6021c164a19d16dec2c5d7"
+      "sha256": "e324e042e4607802f6ac9b9dcf42d2f5e730fad255b9cc5deedc143d728fe46e"
     },
     "abyss_monster_static": {
       "path": "CN/HT/Content/DataTable/Monster/DT_MonsterStaticData_Abyss.json",
-      "sha256": "9d63b4037ea752b778c9fca95e11d28839b294c7a6abf3e653964f77758dd87a"
+      "sha256": "344288e18946fa02f3a26fd9af062f15600c396dd2ef5e2dbcedd0f5aca232e1"
     },
     "abyss_monster_pack": {
       "path": "CN/HT/Content/DataTable/PackData/DT_MonsterPackData.json",
-      "sha256": "caee59c38037476aa13f80d43d76cfd3ae632bcfbd9d1396e90bbff2e4abb8a4"
+      "sha256": "e7ade04d33298653f1f7b199b65971f096c08b4239c1ecbf58586f3ea2671d4c"
     },
     "abyss_combat_award_quest": {
       "path": "CN/HT/Content/DataTable/SimpleQuest/DT_CombatAwardQuest.json",
-      "sha256": "c3422efb09b093ca372bd4cfb3ddb08f1d0d4fc1839adc864a85b090862482c2"
+      "sha256": "92a5597ac3fed50c8b29dcfa473cf9c5dac02a4f85533942c40125da7f77c6d1"
     },
     "reaction_data": {
       "path": "CN/HT/Content/DataTable/Reaction/DT_ReactionData.json",
@@ -42,7 +42,7 @@
     },
     "reaction_detail": {
       "path": "CN/HT/Content/DataTable/Reaction/DT_ReactionDetailUIData.json",
-      "sha256": "7733e62dd3c3b4b75c13e25185a22bd1337599dc026033dc39d23e663141dcd2"
+      "sha256": "870a850a12b2e6156c7b6b708473d2d34128e68e62413da8cd13b3fc58526b55"
     },
     "reaction_damage": {
       "path": "CN/HT/Content/DataTable/Reaction/DT_ReactionDamageData.json",
@@ -54,19 +54,31 @@
     },
     "reaction_extensions": {
       "path": "CN/HT/Content/DataTable/Reaction/DT_ReactionExtendDataTable.json",
-      "sha256": "8c4d377ab8c20ab9151b9547b50d3ff60968d4905b86ced55fa060b7d503afd5"
+      "sha256": "bf3dd5a191c7e86ed4746a953391d5488ae9a5822d41c74d74939a427df9a161"
     },
     "abyss_clone_levels": {
       "path": "CN/HT/Content/DataAssets/DataAssetSet/Abyss/AbyssCloneLevelDataTable.json",
-      "sha256": "9b300ecd5798a95e9f3bf37d19c1d71ca8d7ae159931438968fa32553c7e70a4"
+      "sha256": "d90b872d944229f3762f884e7304b96c7104a333f95bfd34d4d0b348c53279b4"
     },
     "abyss_monster_pools": {
       "path": "CN/HT/Content/DataAssets/DataAssetSet/Abyss/DT_AbyssMonsterPool.json",
-      "sha256": "7508b80c9cf6b062b29d6a8eda17bff20d27214de05c3ff8641d5b32c7f5870b"
+      "sha256": "718b6a06a72334aa1adc77fd3f59582b732b555c9af5ef9d24b426a5e6a57271"
+    },
+    "abyss_virtual_levels": {
+      "path": "CN/HT/Content/DataAssets/DataAssetSet/Abyss/DT_AbyssVirtualLevel.json",
+      "sha256": "a997b7339fbde490b7972a37dc6799b1cbdf59a9df54a2e472635160ff342e7d"
+    },
+    "abyss_clone_seasons": {
+      "path": "CN/HT/Content/DataAssets/DataAssetSet/Abyss/AbyssCloneSeasonDataTable.json",
+      "sha256": "b16471559642c75e64c9ab34f416ad1382273ee95ef0331bbc13896507bfa7a4"
+    },
+    "abyss_clone_buffs": {
+      "path": "CN/HT/Content/DataAssets/DataAssetSet/Abyss/DT_AbyssCloneBuffConfig.json",
+      "sha256": "14203b909bda685c61314e5c25f91d817eb9beaf4c6b6187c6067ad07c5daf71"
     },
     "zh_cn_localization": {
-      "path": "CN/HT/Content/Localization/Game/zh-CN/game.json",
-      "sha256": "950e58b783d6229489f6563344cccc34644654efe173b4707f67ef9bd1678cca"
+      "path": "Localization/Game/zh-CN/game.json",
+      "sha256": "13b66eb8510cdf7810c227486cdfd5030144ea8319ffa4014618b9f89ea50a13"
     }
   },
   "outputs": {
@@ -86,6 +98,5 @@
     "abyss_floor_monster_summary": "data/abyss/abyss_floor_monster_summary.json",
     "abyss_season_names": "data/abyss/season_names_zh_cn.json",
     "coverage_report": "data/asset_report.json"
-  },
-  "assets_git_dirty": true
+  }
 }

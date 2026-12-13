@@ -20,6 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { lineLabelKeys } from "@/lib/abyss-lines";
 import { cleanupAsyncRegistration } from "@/lib/async-cleanup";
 import { t, tf, useFrontendLanguage } from "@/lib/i18n";
 import {
@@ -33,6 +34,8 @@ import { subscribeMainDpsConfirmationRequested } from "@/lib/tauri/window-events
 import { cn } from "@/lib/utils";
 
 import {
+  abyssLines,
+  adjacentAbyssLine,
   formatDuration,
   formatMainMetric,
   mainCaptureStatusTone,
@@ -171,7 +174,7 @@ export function MainDpsPage() {
       snapshot.readout.abyss.detected
     ) {
       event.preventDefault();
-      const next = event.key === "[" ? "first" : "second";
+      const next = adjacentAbyssLine(snapshot.readout.abyss, event.key);
       if (snapshot.readout.abyss.half !== next) {
         void mutate("abyss-half", () => mainDpsClient.selectAbyssHalf(next));
       }
@@ -581,7 +584,7 @@ function AbyssBar({
           : tf("Abyss Floor {}", [String(snapshot.readout.abyss.floor)])}
       </strong>
       <span className="h-5 w-px bg-border" aria-hidden="true" />
-      {(["first", "second"] as const).map((half) => {
+      {abyssLines(snapshot.readout.abyss.hasMiddle).map((half) => {
         const selected = snapshot.readout.abyss.half === half;
         return (
           <Button
@@ -589,13 +592,14 @@ function AbyssBar({
             size="sm"
             variant={selected ? "default" : "ghost"}
             aria-pressed={selected}
+            disabled={pending !== null}
             onClick={() =>
               void mutate("abyss-half", () =>
                 mainDpsClient.selectAbyssHalf(half),
               )
             }
           >
-            {t(half === "first" ? "First Half" : "Second Half")}
+            {t(lineLabelKeys[half])}
           </Button>
         );
       })}

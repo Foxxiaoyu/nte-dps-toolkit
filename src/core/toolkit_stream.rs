@@ -603,6 +603,8 @@ impl Cursor {
                 &e.attack_detail_name,
                 &e.attacker_name,
                 &e.victim_name,
+                &e.damage_attribute,
+                &e.damage_lane,
                 &e.association,
             ]
             .iter()
@@ -1380,6 +1382,99 @@ mod tests {
         }
         assert!(!witnesses.contains_key(&(21, 8)));
     }
+    #[test]
+    fn psychic_category_requires_an_observed_outgoing_character_hit() {
+        for (extra, category) in [
+            (json!({"damageTypeKnown":false, "damageType":7}), None),
+            (json!({"damageType":null}), None),
+            (json!({"damageAttribute":"unknown"}), None),
+            (
+                json!({"damageAttribute":"psychically", "direction":"incoming"}),
+                None,
+            ),
+            (
+                json!({"damageAttribute":"psychically", "damageLane":"reaction"}),
+                None,
+            ),
+            (
+                json!({"damageAttribute":"psychically", "displayType":22}),
+                Some("倾陷伤害"),
+            ),
+            (
+                json!({"damageAttribute":"psychically", "displayType":31}),
+                Some("恶意"),
+            ),
+        ] {
+            let mut c = setup();
+            let mut row = hit();
+            row["attackDetailKey"] = "GE_Player_Nitsa_UltraSkill_PsychicallyDamage_C".into();
+            row.as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            let events =
+                accept(&mut c, frame(2, "event.combat.hits", json!({"hits":[row]}))).unwrap();
+            let EngineEvent::Hit(hit) = &events[0] else {
+                panic!("hit")
+            };
+            assert_eq!(hit.attack_type.as_deref(), category);
+        }
+    }
+
+    #[test]
+    fn psychic_share_uses_observed_components_across_abilities() {
+        use crate::engine::model::{CombatState, IndexedCombatDetailFilter, PSYCHIC_DAMAGE};
+        let mut c = setup();
+        let mut rows = vec![];
+        for (index, (skill, effect, amount, element)) in [
+            ("Melee", "Melee3_1_Damage", 60, 5),
+            ("Melee", "Melee3_2_Damage", 25, 7),
+            ("UltraSkill", "UltraSkill_PsychicallyDamage", 15, 7),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut row = hit();
+            row["hitId"] = json!((index + 1).to_string());
+            row["skillKey"] = json!(format!("GA_Nitsa_{skill}_C"));
+            row["attackDetailKey"] = json!(format!("GE_Player_Nitsa_{effect}_C"));
+            row["damage"] = json!(amount);
+            row["damageType"] = json!(element);
+            row["damageTypeKnown"] = json!(true);
+            if index == 1 {
+                row["damageAttribute"] = json!("psychically");
+            }
+            rows.push(row);
+        }
+        let mut state = CombatState::default();
+        for event in accept(&mut c, frame(2, "event.combat.hits", json!({"hits":rows}))).unwrap() {
+            crate::core::reducer::apply_engine_event(&mut state, event);
+        }
+        let role = state.hits[0].char_id;
+        assert_eq!(state.hits[0].damage_attribute.as_deref(), Some("魂"));
+        assert_eq!(state.hits[1].damage_attribute.as_deref(), Some("心灵"));
+        assert_eq!(
+            state.hits[1].ability_name.as_deref(),
+            Some("GA_Nitsa_Melee")
+        );
+        let breakdown = state.skill_breakdown(Some(role));
+        assert_eq!(breakdown.total_damage, 100.0);
+        assert_eq!(breakdown.rows.len(), 2);
+        let psychic = breakdown
+            .rows
+            .iter()
+            .find(|r| r.name == PSYCHIC_DAMAGE)
+            .unwrap();
+        assert_eq!((psychic.hits, psychic.damage), (2, 40.0));
+        let page = state.indexed_combat_details(
+            Some(role),
+            &IndexedCombatDetailFilter::Outgoing,
+            Some(PSYCHIC_DAMAGE),
+            0,
+            10,
+        );
+        assert_eq!((page.total_hits, page.total_damage), (2, 40.0));
+    }
+
     #[test]
     fn malice_remains_separate_from_normal_damage_of_the_same_parent_skill() {
         let mut c = setup();

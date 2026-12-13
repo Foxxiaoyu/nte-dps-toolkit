@@ -77,6 +77,8 @@ pub struct BattleRecordAbyssDto {
     pub floor: Option<u32>,
     pub active_half: Option<&'static str>,
     pub first_half_at_unix: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub middle_half_at_unix: Option<f64>,
     pub second_half_at_unix: Option<f64>,
     pub success_at_unix: Option<f64>,
     pub exited_at_unix: Option<f64>,
@@ -133,6 +135,7 @@ pub fn battle_record(
             floor: state.abyss.floor,
             active_half: state.abyss.active_half.map(abyss_half_code),
             first_half_at_unix: state.abyss.first_half_at,
+            middle_half_at_unix: state.abyss.middle_half_at,
             second_half_at_unix: state.abyss.second_half_at,
             success_at_unix: state.abyss.success_at,
             exited_at_unix: state.abyss.exited_at,
@@ -502,19 +505,11 @@ pub fn battle_timeline(
 }
 
 fn timeline_span(state: &CombatState, scope: TimelineScope) -> Option<(f64, f64)> {
-    match scope {
-        TimelineScope::Whole => state.started_at.zip(state.ended_at),
-        TimelineScope::First => state
-            .abyss
-            .first_half
-            .started_at
-            .zip(state.abyss.first_half.ended_at),
-        TimelineScope::Second => state
-            .abyss
-            .second_half
-            .started_at
-            .zip(state.abyss.second_half.ended_at),
-    }
+    let Some(half) = scope.half() else {
+        return state.started_at.zip(state.ended_at);
+    };
+    let party = state.abyss.half(half);
+    party.started_at.zip(party.ended_at)
 }
 
 fn timeline_character_count_exceeds(
@@ -522,10 +517,9 @@ fn timeline_character_count_exceeds(
     scope: TimelineScope,
     limit: usize,
 ) -> bool {
-    let count = match scope {
-        TimelineScope::Whole => state.bounded_timeline_character_count(),
-        TimelineScope::First => state.abyss.first_half.bounded_timeline_character_count(),
-        TimelineScope::Second => state.abyss.second_half.bounded_timeline_character_count(),
+    let count = match scope.half() {
+        None => state.bounded_timeline_character_count(),
+        Some(half) => state.abyss.half(half).bounded_timeline_character_count(),
     };
     count.exceeds(limit)
 }
@@ -552,16 +546,16 @@ fn saturating_timeline_bucket_count(start: f64, end: f64, bucket_seconds: f32) -
 }
 
 pub const fn timeline_scope_code(scope: TimelineScope) -> &'static str {
-    match scope {
-        TimelineScope::Whole => "all",
-        TimelineScope::First => "upper",
-        TimelineScope::Second => "lower",
+    match scope.half() {
+        None => "all",
+        Some(half) => abyss_half_code(half),
     }
 }
 
 pub const fn abyss_half_code(half: AbyssHalf) -> &'static str {
     match half {
         AbyssHalf::First => "upper",
+        AbyssHalf::Middle => "middle",
         AbyssHalf::Second => "lower",
     }
 }
@@ -816,6 +810,7 @@ mod tests {
     fn battle_axis_sidecar_is_rebuilt_with_history_halves() {
         let mut restored = CombatState::default();
         restored.abyss.first_half.push_hit(test_hit(2.0, 200.0));
+        restored.abyss.middle_half.push_hit(test_hit(1.5, 150.0));
         restored.abyss.second_half.push_hit(test_hit(1.0, 100.0));
         restored.rebuild_global_from_abyss();
 
@@ -825,8 +820,22 @@ mod tests {
                 .iter()
                 .map(|row| (row.timestamp_unix, row.abyss_half))
                 .collect::<Vec<_>>(),
-            [(1.0, Some("lower")), (2.0, Some("upper"))]
+            [
+                (1.0, Some("lower")),
+                (1.5, Some("middle")),
+                (2.0, Some("upper"))
+            ]
         );
+        let middle = battle_timeline(
+            &restored,
+            &HashMap::new(),
+            context(0),
+            TimelineScope::Middle,
+            1.0,
+            false,
+        )
+        .unwrap();
+        assert_eq!(middle.total_damage, 150.0);
     }
 
     #[test]

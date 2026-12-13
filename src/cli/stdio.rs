@@ -821,6 +821,7 @@ impl Runtime {
         let scope = match params.scope {
             BattleTimelineScopeParam::All => TimelineScope::Whole,
             BattleTimelineScopeParam::Upper => TimelineScope::First,
+            BattleTimelineScopeParam::Middle => TimelineScope::Middle,
             BattleTimelineScopeParam::Lower => TimelineScope::Second,
         };
         battle_timeline(

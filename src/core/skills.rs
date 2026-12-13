@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{
-    engine::model::{AbyssHalf, CharacterInfo, CombatState, SkillBreakdownRow},
+    engine::model::{CharacterInfo, CombatState, SkillBreakdownRow},
     storage::i18n::Language,
 };
 
@@ -77,10 +77,9 @@ pub fn project_skills(
     characters: &HashMap<u32, CharacterInfo>,
     options: SkillsProjectionOptions,
 ) -> SkillsProjection {
-    let breakdown = match options.scope {
-        TimelineScope::Whole => state.skill_breakdown(None),
-        TimelineScope::First => state.abyss.half(AbyssHalf::First).skill_breakdown(),
-        TimelineScope::Second => state.abyss.half(AbyssHalf::Second).skill_breakdown(),
+    let breakdown = match options.scope.half() {
+        None => state.skill_breakdown(None),
+        Some(half) => state.abyss.half(half).skill_breakdown(),
     };
     let mut summaries = HashMap::<u32, (String, f64, usize)>::new();
     for row in &breakdown.rows {
@@ -252,6 +251,8 @@ pub fn skill_label_translation_key(label: &str) -> Option<&'static str> {
         "黯星" => Some("Nova"),
         "浊燃" => Some("Scorch"),
         "恶意" => Some("Malice Damage"),
+        "魂" => Some("Psyche"),
+        crate::engine::model::PSYCHIC_DAMAGE => Some("Psychic DMG"),
         "浸染" => Some("Stain"),
         "盈蓄" => Some("Charge"),
         "失谐" => Some("Discord"),

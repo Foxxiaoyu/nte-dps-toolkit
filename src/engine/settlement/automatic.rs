@@ -6,7 +6,10 @@ use super::{
     Change, Error, Ledger, MessageKey, SkillCatalog,
     application::{Projection, project},
     runtime::{catalog_from_document, new_generation},
-    transport::{Decoder, Profile, Rpc, V7_REQUEST_INDEX, V7_SETTLEMENT_INDEX},
+    transport::{
+        Decoder, Profile, Rpc, V7_PLUS_REQUEST_INDEX, V7_SETTLEMENT_INDEX, V8_FIELD_LIMIT,
+        V8_SETTLEMENT_INDEX,
+    },
 };
 use crate::{engine::model::CharacterInfo, storage::resource::read_resource_text_bounded};
 use std::{collections::HashMap, net::Ipv4Addr, path::Path};
@@ -159,8 +162,8 @@ pub struct Automatic {
     pub warning: Option<&'static str>,
 }
 
-impl Automatic {
-    pub fn bundled() -> Result<Self, &'static str> {
+impl SkillCatalog {
+    pub(crate) fn bundled() -> Result<Self, &'static str> {
         let text = read_resource_text_bounded(Path::new(CATALOG), 2 * 1024 * 1024)
             .map_err(|_| "exact_auto_catalog_unavailable")?;
         let document: serde_json::Value =
@@ -168,10 +171,16 @@ impl Automatic {
         if document["schema"].as_str() != Some("nte.assets.skill_attribution_catalog/1") {
             return Err("exact_auto_catalog_version");
         }
+        catalog_from_document(&document)
+    }
+}
+
+impl Automatic {
+    pub fn bundled() -> Result<Self, &'static str> {
         Ok(Self {
             generation: new_generation()?,
             next_flow: 0,
-            catalog: catalog_from_document(&document)?,
+            catalog: SkillCatalog::bundled()?,
             flows: HashMap::new(),
             last_settlement_components: 0,
             ready: false,
@@ -276,13 +285,11 @@ impl Automatic {
                     }
                 }
             }
-            // The v7 capture uses the same field widths at the observed indices,
-            // with request 101 and settlement 146. Qualification still requires
-            // matching full request/settlement keys and actor references.
             let lanes = [
                 (219, 100, 142),
                 (213, 100, 139),
-                (219, V7_REQUEST_INDEX, V7_SETTLEMENT_INDEX),
+                (219, V7_PLUS_REQUEST_INDEX, V7_SETTLEMENT_INDEX),
+                (V8_FIELD_LIMIT, V7_PLUS_REQUEST_INDEX, V8_SETTLEMENT_INDEX),
             ]
             .into_iter()
             .map(|(upper, request, settlement)| Lane::new(key.prefix, upper, request, settlement))
@@ -462,6 +469,7 @@ mod tests {
         Request {
             key: key(),
             targets: vec![RequestTarget {
+                netfight_version: Some(6),
                 source: actor(),
                 target: enemy(),
                 effect_index: Some(1),

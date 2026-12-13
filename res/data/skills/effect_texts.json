@@ -1,10 +1,11 @@
 {
   "sources": {
-    "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json": "25333a810ac6db9054db5a33f56b603649a0546317cd265b70c85bab2fbf4b75",
+    "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json": "fac65ed5f282529a318562a5098e58580573b16030700844b9c8a566dd2a4137",
     "DataTable/Skill/GlobalCharacterData/DT_SagiriEffectFigure.json": "540ac09615161ea3588f82c3b0ecf07a45e4ea9b7990741edf4cf3004edfcc0d",
     "DataTable/Skill/GlobalCharacterData/DT_CangEffectFigure.json": "de89c9f3ffa84f0e9147db02dcad0dad840199a9f162cb4a1b885c3703b4dd09",
-    "DataTable/Skill/DT_GameplayAbilityTipsData.json": "36972592ea11b0aded82d96744c182e2a9bf38394b6021c164a19d16dec2c5d7",
-    "DataTable/Character/DT_CharacterAbilityEffectConfig.json": "2f5fa2df09cb3c8f7498ae7c56c9315963a1aca7447c2dba63a38f05a26341d0",
+    "DataTable/Skill/GlobalCharacterData/DT_EriEffectFigure.json": "63c1b8adc16415a30263405b4e214d748463c624f82050a68662c9decd944328",
+    "DataTable/Skill/DT_GameplayAbilityTipsData.json": "bfa96286f40345c130531d0a10c07167e2b5c63d293005e8b2ee381b710d674b",
+    "DataTable/Character/DT_CharacterAbilityEffectConfig.json": "315b37bc7330318f88d158aab113481d9f1da78aa33db6b8f577442e742c55d4",
     "DataTable/Character/Awaken/1003AwakenEffect.json": "d5d0e1cb4c6ca386f7d6c11f8095e71e6b87566950a76ac70ca1eacd6abbe42a",
     "DataTable/Character/Awaken/1004AwakenEffect.json": "9f3b4ddb558ebd5b68b06cc7de3c9e2cecc7f0bfae1d64f721b9b6c658ab2da9",
     "DataTable/Character/Awaken/1008AwakenEffect.json": "6a3a3c084e83c34683c694ca89e641f164c5149f458d806aac6b58d6c3af71c1",
@@ -20,6 +21,7 @@
     "DataTable/Character/Awaken/1039AwakenEffect.json": "37f4b081e70c4a42d9dc1ca390bbf6a6343041f5dab7932e5ac36c328e85d71d",
     "DataTable/Character/Awaken/1040AwakenEffect.json": "7621af7e651626eefe7f6e2ad5f246207760ffc7ad022b9b61cda501c19f7f73",
     "DataTable/Character/Awaken/1042AwakenEffect.json": "379b830254dd0fe01fa58c7babfd6a8a73ccf6ea6fb9e95f72f3701ecccc39fd",
+    "DataTable/Character/Awaken/1044AwakenEffect.json": "d78daba448d03d964f3d7d7bc89b2957eb5d55ffc5aeb37d89ca4bd7b007fe79",
     "DataTable/Character/Awaken/1046AwakenEffect.json": "0f932361a072bfd6fc31217d45b46672bc5368a135ad5d7da224d2bd422f8758",
     "DataTable/Character/Awaken/1051AwakenEffect.json": "4b312d99661c2dcadd02165eab04367d336d45f0eabed7a86aafd66f70984d49",
     "DataTable/Character/Awaken/1052AwakenEffect.json": "26685aff360141eaf65641d08f69459db704ff55a4f88def1195563fd1ecb405",
@@ -30,14 +32,16 @@
     "DataTable/Character/Awaken/1071AwakenEffect.json": "f0c0812d5c692a39a915ba333e28ff9df403bda1e40b50fe95b2287bc6fd98b8",
     "DataTable/Character/Awaken/1072AwakenEffect.json": "ee622ad88f1ba8e56168984e669640d2cdaaa785e93e24f9ef1aabb7e021e92a",
     "DataTable/Character/Awaken/1073AwakenEffect.json": "dd8f55fa764e58f973413ab2ab28a19f49afd1656ac87ee26285644191638472",
-    "DataTable/Character/Awaken/1074AwakenEffect.json": "db9133172e19538d4db08b875365b1b81224241efe2b96f6c1563c2b82022012",
+    "DataTable/Character/Awaken/1074AwakenEffect.json": "79ea6085bdbb6978201d249e8b560bbb0f03ffa1c38535b64d1222ae16b69788",
     "DataTable/Character/Awaken/1075AwakenEffect.json": "1618b9e4e258cf3faac90f595bb9cd0eb3d6c99b421b01f6bfd92fc9659f68e3",
     "DataTable/Character/Awaken/1076AwakenEffect.json": "95640249816b7349e296f03d515dc19ecea18023b561346cdc9b1caee97d31a8",
+    "DataTable/Character/Awaken/1078AwakenEffect.json": "032dc670595001c74206d77bb598a7d42a8f1b1c2277fa50e06eb72ea9380a63",
     "DataTable/Character/Awaken/1090AwakenEffect.json": "11994040a35eef6977b84543da5f77052b93861a54c8f0d1eebd20cee29df82f",
+    "DataTable/Character/Awaken/1094AwakenEffect.json": "363cd05957c21f5782790fa29928af13d13d9742335b77845f08ed6a1a5feb51",
     "DataTable/Equipment/DT_EquipmentSuitData.json": "5f978c5a5818fa4915fc2c99dd0d119e4909de5e1cdde998a1993426b2623e8b",
-    "DataTable/Fork/CT_ForkBuff.json": "8d7b7d05c4273d42b96b2b6e5e07b9e05158cedfa12242aefbeec323129af624",
-    "DataTable/Fork/DT_ForkUpgradeStarDataTable.json": "47c70584cdf06dcc58069eac594f83589b8bd22cc5c9a1fc5963dfae1b34bbf3",
-    "DataTable/Skill/DT_GameplayEffectMappingData.json": "cd419ea0d0670a8deb9292956b5894737bfc0d646df2f4a2516dabfb331db180",
+    "DataTable/Fork/CT_ForkBuff.json": "45c7f47f3686e18b14abd7534fd04dbbfadcfe72c622dee2fddc93d7e0263c2e",
+    "DataTable/Fork/DT_ForkUpgradeStarDataTable.json": "d734562933774e076cc748015ad741c0172182cc61529af0461f875e5a296234",
+    "DataTable/Skill/DT_GameplayEffectMappingData.json": "b917976548dd84b7ea4ec7c03cf75d0c1f2dba2b99f778e3e824cb11ad3cd01b",
     "Blueprints/Abilities/Player/Ability_003_Sagiri/GA_Sagiri_Evade.json": "aa60d7af90101403b9b433cec25633818fd987c242df9303a36584960f8dda85",
     "Blueprints/Abilities/Player/Ability_003_Sagiri/GA_Sagiri_Melee.json": "1c9f1d913afdbb1693dfc6d0ebbe67627005d252616163fecc762c0bfaf6e22c",
     "Blueprints/Abilities/Player/Ability_003_Sagiri/GA_Sagiri_QTE.json": "7446c43ff7ee08b146f01ac20942d7e8f650d96c976a81086458473cbd0147fc",
@@ -56,7 +60,7 @@
     "Blueprints/Abilities/Player/Ability_008_Skia/GA_Skia_Evade.json": "99dc19e40e41cc4b2799e1598bc7a01f6e716effa4d36201b6ce6074b68a691c",
     "Blueprints/Abilities/Player/Ability_008_Skia/GA_Skia_Melee.json": "a8f2d92ff9e15f4f19f1519214fde5c0f2e7fe3bde47545492885fdf83bc6bfa",
     "Blueprints/Abilities/Player/Ability_008_Skia/GA_Skia_QTE.json": "cceac878cd51252f394bc7da17d20e7f4c457907fbdf84accecdbfa848782170",
-    "Blueprints/Abilities/Player/Ability_008_Skia/GA_Skia_Skill.json": "537073caef04f96069072e858ff128a02733d03c08a278d1bfeb79f8b83532ee",
+    "Blueprints/Abilities/Player/Ability_008_Skia/GA_Skia_Skill.json": "a039b5903f547dda76eccf8fc2fcca38ba7fd2feb8440e580cf1dc409508dc6d",
     "Blueprints/Abilities/Player/Ability_008_Skia/GA_Skia_UltraSkill.json": "451dc26eee28fcb665888762a48750f01af72b6c9e86f609b086521a20d38d1c",
     "Blueprints/Abilities/Player/Ability_010_Nanally/GA_Nanally_Evade.json": "95441d8c23c56fbe026e0bb2fe3f26bacabb1c5cb94f2362937a9a20cbc4b6cd",
     "Blueprints/Abilities/Player/Ability_010_Nanally/GA_Nanally_Melee.json": "c9b9ec6f0de0cc83b398632b39bf018c03ca7209faa8277c662a57fb0c231cf6",
@@ -116,14 +120,19 @@
     "Blueprints/Abilities/Player/Ability_042_BlackBird_Evolve/GA_BlackBird_Evolve_Melee.json": "42f5d895084e10e5b8749f0cf860fd705768bc397e38bee69a4ec79285fe9b0c",
     "Blueprints/Abilities/Player/Ability_042_BlackBird_Evolve/GA_BlackBird_Evolve_Skill.json": "377c1805d8c9b49b5468e5b465f07f13ff41d93175cd9481fc2b78eea0fb138c",
     "Blueprints/Abilities/Player/Ability_042_BlackBird_Evolve/GA_BlackBird_Evolve_UltraSkill.json": "703005acefb873bb00341b7f3a92b70b3f62dcb3ac790bcfa74a25d01bdb6885",
+    "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_GSkill.json": "7a7da348f9d37bcf47d7aaa8f438fe7937e984aeb6e4a554042f36ceb044ff4f",
+    "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json": "7511f5bdf04419147da307877d249f05a3a209178afa69989fc838d40d58da7e",
+    "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_QTE.json": "fbe5a0656ce5a48664a6f24b3de5861f3283250eb78a0f6aa21b9a8a1e7230f5",
+    "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json": "2cf339f03e5f9898b540e554ef7ddc53d821e15ff71cb77444bf5f1dec5e4276",
+    "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json": "6338048b44b088735822ce984843b7869ebc23814328b46c6c171ebba9ba6353",
     "Blueprints/Abilities/Player/Ability_046_Male/GA046_BOSS34/GA_Female046_UltraSkill_boss34.json": "704d4f11396da3bbe981ad947a01283b64881ccfa33abfb15517b8842d257c95",
     "Blueprints/Abilities/Player/Ability_046_Male/GA046_BOSS34/GA_Female046_UltraSkill_boss34_NotCharacter.json": "c71f7fd19ebd8bf4be16a3759887129c6a04fd4d60cb3e1619acc3c4b64fe1f1",
     "Blueprints/Abilities/Player/Ability_046_Male/GA_Female046_Melee.json": "7ce38312b4109d9e01f569b9c21145b960fabecc661f7e176036cb7bad4b51a0",
     "Blueprints/Abilities/Player/Ability_046_Male/GA_Female046_QTE.json": "ab661f6081a8ab92667daea054ea6351f9c5b5b8a33f7fbefa37f040f0fa7795",
-    "Blueprints/Abilities/Player/Ability_046_Male/GA_Female046_Skill.json": "cf60f10d093ee84a1504aa76ea6dde8271b2d40df35965690c2d86a228e9cc84",
+    "Blueprints/Abilities/Player/Ability_046_Male/GA_Female046_Skill.json": "5a61021e99472ff29db235c85c9589958a6ca3109f1db0a23dbc45742dd1fc52",
     "Blueprints/Abilities/Player/Ability_046_Male/GA_Female046_UltraSkill.json": "d8af100f6ef92f9dcf3e2515ca801c98f9e37c635001acaa40c3c561958d1a97",
     "Blueprints/Abilities/Player/Ability_046_Male_Unarmed/GA_Female046_Melee_UnArmed.json": "74d64e986e57db65dffc85343ec7804c715c48109f5f1a0c2db4fb99c9d56c7c",
-    "Blueprints/Abilities/Player/Ability_046_Male_Unarmed/GA_Female046_Skill_UnArmed.json": "f6ecfa810abe044b243d45bbf3a29285b02eceee9fc7e95d3d931bf643c99742",
+    "Blueprints/Abilities/Player/Ability_046_Male_Unarmed/GA_Female046_Skill_UnArmed.json": "36f28aff105301d475cd8e3a93daa1020796a0a343bcf197c752814c886d68c8",
     "Blueprints/Abilities/Player/Ability_046_Male_Unarmed/GA_Female046_UltraSkill_UnArmed.json": "9cf03fc0c273618fd8864fc6cfd5adca73211318b376b155e62e5aaf3ea52829",
     "Blueprints/Abilities/Player/Ability_046_Male_Unarmed/pvp/GA_Female046_UltraSkill_UnArmed_pvp.json": "666c02f32854ab69d011b1a27b174347749578869c7ec7b1b30401cd58d788e6",
     "Blueprints/Abilities/Player/Ability_051_Female/GA051_BOSS34/GA_Female051_UltraSkill_boss34.json": "3a0cb1123828f6f53c6fce87f2d24445921bc5c887ee42c6e78cb78c969aac1a",
@@ -146,7 +155,7 @@
     "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Skill.json": "a8fd63e151cb8f78eac577bc91dc670edf02b3cfe1a8c1ba3ed4af2de8b671db",
     "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_UltraSkill.json": "fda53c6db6a14e6c9bcc8555d3460851d31cc246b99eb7b34b65de2a5dc1596b",
     "Blueprints/Abilities/Player/Ability_055_Kuhara/GA_Kuhara_Evade.json": "00a4fffb882ca7431c61b2e279b972f170902dec1b0485ca8fc7b2da14f3f960",
-    "Blueprints/Abilities/Player/Ability_055_Kuhara/GA_Kuhara_Melee.json": "1591f68fbd7e34e835abd96fdf0b271b708beb5077d32a824e0d5f8da2ab7381",
+    "Blueprints/Abilities/Player/Ability_055_Kuhara/GA_Kuhara_Melee.json": "26e20964ea8f95c5b13586437c491c60fa681ef1c886855559c02ff750453821",
     "Blueprints/Abilities/Player/Ability_055_Kuhara/GA_Kuhara_QTE.json": "7e678ee7e5cda877482e06071d87958d5a13277cdd1789e86425a09f2f205a5f",
     "Blueprints/Abilities/Player/Ability_055_Kuhara/GA_Kuhara_Skill.json": "3d071448ef8e144acb3921b0ba82fbccceb4844fa09fc5f2c9a9be74652823c9",
     "Blueprints/Abilities/Player/Ability_055_Kuhara/GA_Kuhara_UltraSkill.json": "aee24c91b298687533a4242866e7e677f268b5fac86e6b388bc8441be1f787e7",
@@ -178,10 +187,10 @@
     "Blueprints/Abilities/Player/Ability_073_Chiichan/GA_Chiichan073_QTE.json": "f592779dfca7ce2a8d4b6179023448cd2960923da3a48a35b457847a3c902d8b",
     "Blueprints/Abilities/Player/Ability_073_Chiichan/GA_Chiichan073_Skill.json": "157522857a85128bd139aa07565539b137832124eb670efe651569826789e766",
     "Blueprints/Abilities/Player/Ability_073_Chiichan/GA_Chiichan073_UltraSkill.json": "1a3d6b7fc8f3b10fdc817cc5e589d74406f7b912b355e5e098e4b33cce6d66f8",
-    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json": "b22425aadf03f929121afdd3af8dca3fef8e7461e4b96703fa8d6a05a4bd31d6",
-    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_QTE.json": "0b4a236be5938f79d7b7a76052fdb9b88a132894141788f4721098ab8f53eb32",
-    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Skill.json": "57e6760ae645ea1742ec5774293da5f50c65f7cc272d1f8d545d2296ca0d37a4",
-    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_UltraSkill.json": "b8459db80cce188126e34f8415236dfa250774f06fdbd340f149de5927c93798",
+    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json": "2109b0a40960cc71f9b287ff80ab2c7b92c2a3d31f4c2a45a6d53ca242dc8cb2",
+    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_QTE.json": "1e1376e266d3bb431d71cd60474e355180e6bc95d4bf816784755afd7de9758c",
+    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Skill.json": "6e02667c185cd380d84646990180451e2fd5a7b739a4cb2bdfa7128167d4a532",
+    "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_UltraSkill.json": "3d6be2955144eb7a5ee80665450f01b973028a755a783ba254ca2dea27bd15ce",
     "Blueprints/Abilities/Player/Ability_075_Oneiroi/GA_Oneiroi_Melee.json": "ce64555f237bd6c3faceb92d27211abbb8bb26b7f65e1cfdb98d03100d523d28",
     "Blueprints/Abilities/Player/Ability_075_Oneiroi/GA_Oneiroi_QTE.json": "b9b8f74f9c1532fd579879e1a9af0d3ba5c6ffc5791174012aa3f166d0821722",
     "Blueprints/Abilities/Player/Ability_075_Oneiroi/GA_Oneiroi_Skill.json": "80445a496894757044dc070734c83c98937ee6ccba027181bbb82c58fccfc371",
@@ -194,15 +203,27 @@
     "Blueprints/Abilities/Player/Ability_076_Shinku/GA_Shinku_UltraSkill.json": "d91678b9351263d3d1b5ea937f143abbf7f64e3da91e7826e2fbba92832a419a",
     "Blueprints/Abilities/Player/Ability_076_Shinku/GA_Shinku_UltraSkill_Rage.json": "dac006ca59acd8b40afd4492d68c6c50321d38c08a6b173c327f764cd25ec37f",
     "Blueprints/Abilities/Player/Ability_076_Shinku/GA_Shinku_UltraSkill_Rage_Pre.json": "45705da2eb2080b0c4791ad8cd4c04d77a06bfa3b50ca5c8270eed5d00e190e3",
-    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json": "1024eeecc24708c76b070db665eb839bc870ddeffaa54a24e366721b28faaa1d",
-    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_QTE.json": "29fd9dbfaf90732455d7425a9ba021bb6b2dcec30eda5a2096e6fe51fbd42890",
-    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json": "4e9da6d9b68fd669fe2d6e70374f97c67dea8826725b7ef0f743990d49f6ba32",
+    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_GSkill.json": "4451d28f2bdff9222ce7801fbacf22a26470248ec59173b247b345bf4e94961a",
+    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json": "e78b27d55f921bcc02d1c7d4c93c5ed188f2bb2fcce05191552d685a67fffc06",
+    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_QTE.json": "e275e839d0de898545563432f40888f17a76533fe0d0070814bc9ad055d348dd",
+    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json": "30e68bb5b091eecceb763e15d3f70fc5c429b50c6588265491c0a447039f3441",
+    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json": "d086331476d4722221a3e539169e6436edcf9cef7930b4ba4da857294e4ddcd4",
+    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json": "2a32c256ac3e7da07526668492da05371e3d18a587973571cc8ed88a4578064d",
+    "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json": "a044371b4880e414300348efbd4433cb1d866a40f63675f1a15523b9be3e232c",
     "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_Melee.json": "453fef012d6a1fcd9bcff5258eba0e736ccc1b4e4a373ef6c0f2168af56ebe80",
+    "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_MeleeB.json": "f8c7995e4e8afeaf7e4c761d088359f97731a132121b4ba6128d042a077fbaac",
     "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_QTE.json": "fa00cb3d69e1c321e47c7ae98903150119399054b1861d72fb6338ef9606942c",
-    "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_Skill.json": "904b54df9c9e09ad65541fe874c29e8818533f3da2cb0738550b56d98ca4826f",
-    "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_UltraSkill.json": "073814984c4bbd51c591ca317a1d9eb013cd60fd911d733bb5aca7664f839890",
-    "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_UltraSkillB.json": "32c99f20149c3da4fa676b2435c9e536b24fbeec665abd293b25925e687b9b44",
+    "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_Skill.json": "be921e6f318f4603fca2aecf4a4ed7c0198437174a0b693b4b303140e70043d4",
+    "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_UltraSkill.json": "1598f49def9d70a5ef8393ca7fee528d4fdb5d4cd639213cb0057c0c16e21bb0",
+    "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_UltraSkillB.json": "45de42290227be8fa93889aaa8dd37c50538fd138329c149bad23fe33e4ef556",
     "Blueprints/Abilities/Player/Ability_091_Radio/GA_Radio091_Shoot.json": "f252fc39ee7189c4b170b129d1974509b90a6fd091ef326b99647e0bbf4a4813",
+    "Blueprints/Abilities/Player/Ability_094_Nimo/GA_Nimo_Melee.json": "c12b6a4f379ffb60e1ac50570b3fbbb34a3e52afedfc21a85dda4c8652f321b9",
+    "Blueprints/Abilities/Player/Ability_094_Nimo/GA_Nimo_QTE.json": "b45e3c3948d6c0b1ee1e6b1bf806d0662e23e3793ad67ea341369f07e17421fd",
+    "Blueprints/Abilities/Player/Ability_094_Nimo/GA_Nimo_Skill.json": "16776a6362e545704c7216b71f75908ffb438fa3949eac6027d4922995a7d92f",
+    "Blueprints/Abilities/Player/Ability_094_Nimo/GA_Nimo_Skill2.json": "60edf64390d0a8aafc18db1aad07a977538b6d76ed50ea7a6bf3302553207e57",
+    "Blueprints/Abilities/Player/Ability_094_Nimo/GA_Nimo_Skill3.json": "869ca3d4ea776320f1e6ca648e06ee0fc87da99ee0cb6b26f1aa85b562ef66bc",
+    "Blueprints/Abilities/Player/Ability_094_Nimo/GA_Nimo_UltraSkill.json": "29439ba116482bc92b82e019b3d86f8a34ba8ece2084e8d06c78d338fdadd5ab",
+    "Blueprints/Abilities/Player/Ability_094_Nimo/GA_Nimo_UltraSkill2.json": "8fff592c7ea9b49cd1c0cc36330fe150d4b2b228a5aeb4c392ff77e7efa759d4",
     "Blueprints/Abilities/Player/Ability_HideAndSeek/Catcher/GA_PickAndSeek_Detect.json": "3b5c6676534718848c265d26d4ed9aa034cafa6abe493806f832c8a56d71ad0a",
     "Blueprints/Abilities/Player/Ability_HideAndSeek/Hider/GA_PickAndSeek_SpawnBody.json": "537ce00cea6fabb7f18bf975b5f49683584f4245485995f26c4cc0630f817d54",
     "Blueprints/Abilities/Player/Ability_HideAndSeek/Hider/GA_PickAndSeek_SpawnMesh.json": "6def45181dfb247bb484d9418aefbf10fbc0a29ea7dcc55e11948c03705dd68b",
@@ -337,7 +358,7 @@
     },
     "buff_adler033_passive1": {
       "name": "克己",
-      "description": "<TextHLT>「浊燃」强化</>：每次对目标施加「浊燃」时随机附带攻击力降低20%、属性抗性降低10%、倾陷效率提高10%三种负面效果之一，持续15秒，同一效果不可叠加。",
+      "description": "<TextHLT>「浊燃」强化</>：每次对目标施加「浊燃」时随机附带攻击力降低20%、全属性抗性及心灵伤害抗性降低10%、倾陷效率提高10%三种负面效果之一，持续15秒，同一效果不可叠加。",
       "origin": "ability",
       "source": "DataTable/Character/DT_CharacterAbilityEffectConfig.json#GA_Adler_Passive_1",
       "parameters": []
@@ -1273,6 +1294,62 @@
       "source": "Blueprints/Abilities/Player/Ability_021_Edgar/GA_Edgar_Skill.json#default-object-references",
       "parameters": []
     },
+    "buff_ellie044_level1": {
+      "name": "序幕：很久很久以前",
+      "description": "<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>存续期间，持有者伤害增加20%。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/Effect1",
+      "parameters": []
+    },
+    "buff_ellie044_level2": {
+      "name": "第一幕：孤独的国度",
+      "description": "为自身提供36%治疗加成；<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>存续期间，每隔2秒，按档位为全队角色回复2%/2.5%/3%/3.5%生命值，并为处于<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>的角色额外回复1%/1.25%/1.5%/1.75%生命值。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/Effect2",
+      "parameters": []
+    },
+    "buff_ellie044_level3": {
+      "name": "幕间：被遗忘的故事",
+      "description": "绘莉处于后台时，每隔1秒获得5点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/Effect3",
+      "parameters": []
+    },
+    "buff_ellie044_level4": {
+      "name": "第二幕：讲故事的人",
+      "description": "<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>伤害系数从 2/4/6/8% 提升至 3/6/9/12%。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/Effect4",
+      "parameters": []
+    },
+    "buff_ellie044_level5": {
+      "name": "第三幕：繁花的合唱",
+      "description": "「极轨终结：提线者之舞」造成的伤害提升30%。\n释放「变轨技能：幕间曲」后，可立即释放「极轨终结：提线者之舞」。该效果不为队友的极轨终结技能提供充能，且16秒内至多触发1次。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/Effect5",
+      "parameters": []
+    },
+    "buff_ellie044_level6": {
+      "name": "尾声：从此幸福永久",
+      "description": "<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>存续期间，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>目标死亡时，会将<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记传递给附近的一名未被标记的敌人，并将<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>的持续时间刷新至20秒。通过该方式传递的<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记无法再次传递。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/Effect6",
+      "parameters": []
+    },
+    "buff_ellie044_levelextra1": {
+      "name": "我们是构成梦的材料",
+      "description": "「普通攻击：牵丝」「变轨技能：幕间曲」「极轨终结：提线者之舞」的技能等级提升1级。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>的伤害上限提升至绘莉自身基础攻击力的10000%。\r\n可记录的伤害类型扩展至所有伤害类型（不包含结算伤害），但<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>自身造成的<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线伤害」</>仍不参与记录，沿用当前伤害公式。\r\n入战后，为绘莉自身提供300%治疗加成，持续20秒。该效果冷却时间为10分钟。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/resonance_3",
+      "parameters": []
+    },
+    "buff_ellie044_levelextra2": {
+      "name": "整个世界是一座舞台",
+      "description": "「变轨技能：幕间曲」和「极轨终结：提线者之舞」的最后一击暴击伤害提高100%。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>效果可由当前处于<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>的角色触发。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>存续期间，可随当前主控角色切换无限次传递。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1044AwakenEffect.json#1044/resonance_6",
+      "parameters": []
+    },
     "buff_elyms_authority": {
       "name": "沉入电子梦",
       "description": "<Italic>亦如将要到来之人。</>\r\n曳尔沐操控「旧梦终端」对范围目标造成<Guang>光属性异能伤害</>。\r\n若处于<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「弱信号」</>状态，则可在释放该技能后一定时间内直接激活「变轨技能：不连续的存在」。\n<Italic>绵延是过去的持续进展，它逐步地侵蚀着未来。</>\r\n曳尔沐对范围目标造成<Guang>光属性异能伤害</>。释放「变轨技能：不连续的存在」后，若处于<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「弱信号」</>状态，则增强至<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>状态。同时自动检索一定范围内的目标数量，依此切换「极轨终结：一如昨日光景」的对群/对单形态。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「弱信号」</>增强至<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>时，获得增益效果<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun2\">「错视幻觉」</>，持续一定时间。\n<Italic>未知的世界如盛夏蜃景，连你也是遥远的幻影。</>\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>或<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「强信号」</>状态下，曳尔沐释放「普通攻击：错频故障」最后一段后，可在一定时间内直接激活「变轨技能：对你说再见」。\r\n曳尔沐对范围目标造成<Guang>光属性异能伤害</>。释放时消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun2\">「错视幻觉」</>，并依据消耗层数提高本次技能的伤害倍率。\r\n释放后，若处于<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>状态，则增强至<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「强信号」</>状态；同时检索一定范围内的目标数量，自动切换「极轨终结：一如昨日光景」的对单/对群形态。",
@@ -1362,6 +1439,13 @@
       "description": "信号强度从「弱信号」增强至「中等信号」后，获得增益效果「错视幻觉」。\r\n释放「变轨技能：对你说再见」时，可消耗所有「错视幻觉」，并依据消耗层数转化为本次技能的倍率提升。",
       "origin": "buff",
       "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Elyms_PowerE2DamUpCnt",
+      "parameters": []
+    },
+    "buff_elyms_powere2dur": {
+      "name": "沉入电子梦",
+      "description": "<Italic>亦如将要到来之人。</>\r\n曳尔沐操控「旧梦终端」对范围目标造成<Guang>光属性异能伤害</>。\r\n若处于<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「弱信号」</>状态，则可在释放该技能后一定时间内直接激活「变轨技能：不连续的存在」。\n<Italic>绵延是过去的持续进展，它逐步地侵蚀着未来。</>\r\n曳尔沐对范围目标造成<Guang>光属性异能伤害</>。释放「变轨技能：不连续的存在」后，若处于<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「弱信号」</>状态，则增强至<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>状态。同时自动检索一定范围内的目标数量，依此切换「极轨终结：一如昨日光景」的对群/对单形态。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「弱信号」</>增强至<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>时，获得增益效果<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun2\">「错视幻觉」</>，持续一定时间。\n<Italic>未知的世界如盛夏蜃景，连你也是遥远的幻影。</>\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>或<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「强信号」</>状态下，曳尔沐释放「普通攻击：错频故障」最后一段后，可在一定时间内直接激活「变轨技能：对你说再见」。\r\n曳尔沐对范围目标造成<Guang>光属性异能伤害</>。释放时消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun2\">「错视幻觉」</>，并依据消耗层数提高本次技能的伤害倍率。\r\n释放后，若处于<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「中等信号」</>状态，则增强至<hot textstyle=\"TextEXPL\" param=\"nouns&Elyms_propNoun1\">「强信号」</>状态；同时检索一定范围内的目标数量，自动切换「极轨终结：一如昨日光景」的对单/对群形态。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_Skill.json#default-object-references",
       "parameters": []
     },
     "buff_equipment_atk_4": {
@@ -1504,79 +1588,114 @@
       "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Equipment_Psychically_4_1",
       "parameters": []
     },
+    "buff_eri044_passive1": {
+      "name": "群像剧场",
+      "description": "每次触发<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>时，为全队角色提供25%的召唤物伤害提升，持续25秒，重复触发将刷新持续时间。\n<TextHLT>浊燃强化</>：「浊燃」造成伤害时，可额外独立获得4点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，每秒至多触发1次。",
+      "origin": "ability",
+      "source": "DataTable/Character/DT_CharacterAbilityEffectConfig.json#GA_Eri044_Passive1",
+      "parameters": []
+    },
+    "buff_eri044_passive2": {
+      "name": "主角光环",
+      "description": "入战时获得满额120点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。处于<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>的角色受到致死伤害时，免疫本次伤害，并为前场角色添加基于绘莉生命上限50%的护盾，持续20秒；该效果10分钟内至多触发1次。\r\n角色处于<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>时，抗打断能力提升25%。",
+      "origin": "ability",
+      "source": "DataTable/Character/DT_CharacterAbilityEffectConfig.json#GA_Eri044_Passive2",
+      "parameters": []
+    },
     "buff_exe074_level1": {
       "name": "print 你好，我的世界",
-      "description": "Exe的「评分」等级为SS及以上时，获得X%暗属性增伤。",
+      "description": "Exe的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeScore\">「评分」</>等级为SS及以上时，获得<NumGreen>20%</>暗属性增伤。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/Effect1",
       "parameters": []
     },
     "buff_exe074_level2": {
       "name": "define X/Y",
-      "description": "Exe的「评分」等级为B/A/S/SS/SSS时，Exe分别可提升10%/12%/15%/20%/30%攻击力。",
+      "description": "Exe的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeScore\">「评分」</>等级为B/A/S/SS/SSS时，Exe分别可提升<NumGreen>10%</>/<NumGreen>12%</>/<NumGreen>15%</>/<NumGreen>20%</>/<NumGreen>30%</>攻击力。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/Effect2",
       "parameters": []
     },
     "buff_exe074_level3": {
       "name": "for 永远一起玩",
-      "description": "「变轨技能：数据穿透」可吸附范围内目标敌人，并降低目标X%的暗属性抗性，持续X秒。",
+      "description": "「变轨技能：数据穿透」可吸附范围内目标敌人，并降低目标<NumGreen>15%</>的暗属性抗性，持续<NumGreen>12</>秒。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/Effect3",
       "parameters": []
     },
     "buff_exe074_level3_extra": {
       "name": "save 不曾想象的未来",
-      "description": "「普通攻击」、「变轨技能」和「极轨终结」的技能等级提升<NumGreen>1</>级。充能效率提高X%。\r\n直至脱离本次战斗，「评分」不会下降。",
+      "description": "「普通攻击」、「变轨技能」和「极轨终结」的技能等级提升<NumGreen>1</>级。充能效率提高<NumGreen>25%</>。\r\n直至脱离本次战斗，<hot textstyle=\"TextEXPL\" param=\"nouns&ExeScore\">「评分」</>不会下降。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/resonance_3",
       "parameters": []
     },
     "buff_exe074_level4": {
       "name": "kill 杀死进程",
-      "description": "场上召唤物造成的伤害增加X%，「数字残像」造成的伤害在此基础上额外增加X%。",
+      "description": "场上召唤物造成的伤害增加<NumGreen>10%</>，<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>造成的伤害在此基础上额外增加<NumGreen>30%</>。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/Effect4",
       "parameters": []
     },
     "buff_exe074_level5": {
       "name": "null 空指针",
-      "description": "极轨终结的「方程构建」状态持续期间，「数字残像」会在消失时对范围内目标产生冲击，造成等同于X%*攻击力的额外伤害。",
+      "description": "极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态持续期间，<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>会在消失时对范围内目标产生冲击，造成等同于<NumGreen>{0}%</>*攻击力的额外伤害（倍率跟随普通攻击技能等级成长）。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/Effect5",
       "parameters": []
     },
     "buff_exe074_level6": {
       "name": "log 驱动骸骨的代码",
-      "description": "每次获取「帧数」时，恢复此次获得的「评分」点数*X%*攻击力的生命值；\r\n每次消耗「帧数」时，额外增加此次消耗的「评分」点数*X点「评分」。",
+      "description": "每次获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>时，恢复此次获得的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>点数*<NumGreen>2%</>*攻击力的生命值；\r\n每次消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>时，根据此次消耗的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>点数提升<hot textstyle=\"TextEXPL\" param=\"nouns&ExeScore\">「评分」</>。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/Effect6",
       "parameters": []
     },
     "buff_exe074_level6_extra": {
       "name": "load 不可证明的宝物",
-      "description": "「评分」提升效率提高X%，解锁「Ω评分」。处于「Ω评分」下，「觉醒：define X/Y」效果会更改为额外为Exe提供50%攻击力。\r\n极轨终结的「方程构建」期间，「普通攻击：纵深侵入」还可以斩杀血量低于10%的BOSS目标。",
+      "description": "<hot textstyle=\"TextEXPL\" param=\"nouns&ExeScore\">「评分」</>提升效率及抗打断能力提高<NumGreen>50%</>。\r\n解锁「Ω评分」，处于「Ω评分」下，Exe获得更高的「帧数」累积效率且「觉醒：define X/Y」效果会更改为额外为Exe提供<NumGreen>50%</>攻击力。\r\n极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>期间，「普通攻击：纵深侵入」还可以斩杀生命值低于<NumGreen>5%</>的BOSS目标。",
       "origin": "awakening",
       "source": "DataTable/Character/Awaken/1074AwakenEffect.json#1074/resonance_6",
       "parameters": []
     },
     "buff_exe074_passive1": {
       "name": "额外得分",
-      "description": "<TextHLT>「黯星」强化</>：Exe触发黯星时，若此时Exe的「评分」等级低于SS，则直接升至SS。",
+      "description": "<TextHLT>「黯星」强化</>：队伍触发「黯星」时，若此时Exe的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeScore\">「评分」</>等级低于SS，则直接升至SS。",
       "origin": "ability",
       "source": "DataTable/Character/DT_CharacterAbilityEffectConfig.json#GA_Exe_Passive_1",
       "parameters": []
     },
     "buff_exe074_passive2": {
       "name": "临时超频",
-      "description": "「数字残像」的攻击每次造成伤害时，减少变轨技能X秒冷却，当前冷却时间低于X秒时不再触发；\r\n队伍的召唤物造成伤害时，Exe获得X%增伤，每位触发者最多提供X层，总层数最高为X层，该增益效果持续至本次战斗结束。",
+      "description": "<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>的攻击每次造成伤害时，减少变轨技能1秒冷却，当前冷却时间低于2秒时不再触发；\r\n队伍的召唤物造成伤害时，Exe获得<NumGreen>2.5%</>增伤，每位触发者最多提供<NumGreen>2</>层，总层数最高为<NumGreen>4</>层，该增益效果持续至本次战斗结束。",
       "origin": "ability",
       "source": "DataTable/Character/DT_CharacterAbilityEffectConfig.json#GA_Exe_Passive_2",
       "parameters": []
     },
+    "buff_exe_branchmark": {
+      "name": "斩杀标记",
+      "description": "目标可斩杀的标记",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Exe_BranchMark",
+      "parameters": []
+    },
+    "buff_exe_dmgresistdownchaosl3": {
+      "name": "暗抗降低",
+      "description": "降低目标<NumGreen>15%</>的暗属性抗性，持续<NumGreen>12</>秒。",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Exe_DmgResistDownChaosL3",
+      "parameters": []
+    },
+    "buff_exe_dmgup_pas2": {
+      "name": "召唤物增伤",
+      "description": "队伍的召唤物造成伤害时，Exe获得<NumGreen>2.5%</>增伤，每位触发者最多提供<NumGreen>2</>层，总层数最高为<NumGreen>4</>层，该增益效果持续至本次战斗结束。",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Exe_DmgUp_Pas2",
+      "parameters": []
+    },
     "buff_exe_ultra": {
       "name": "失配拓扑",
-      "description": "错误：目标地址为空。\r\n//退出秘密基地，返回现实。\r\nreturn NULL;\r\nExe使用数字化的方式重构现实，进入「方程构建」状态，操控「Y之手」发起多段攻击，对范围内目标造成高额<An>暗属性异能伤害</>，并根据当前持有的「帧数」，导出多个「数字残像」。\r\n「方程构建」状态持续X秒，状态期间Exe所有攻击均可消耗「帧数」导出「数字残像」。",
+      "description": "错误：目标地址为空。\r\n//退出秘密基地，返回现实。\r\nreturn NULL;\r\nExe使用数字化的方式重构现实，进入<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，操控「Y之手」发起多段攻击，对范围内目标造成高额<An>暗属性异能伤害</>，并消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>，导出至多10个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态持续15秒，状态期间Exe抗打断能力提升，且发动「普通攻击」、「变轨技能」、「援护技」和「极轨终结」均可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_UltraSkill.json#default-object-references",
       "parameters": []
@@ -2732,6 +2851,68 @@
         20.0
       ]
     },
+    "buff_fork_ellie_effect": {
+      "name": "花匣剧场Ⅰ",
+      "description": "每层获得{0}通用伤害提升和{1}环合强度，持续20秒，重复触发刷新持续时间。",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Fork_Ellie_Effect",
+      "parameters": []
+    },
+    "buff_fork_ellie_lv1": {
+      "name": "「月光变奏曲」",
+      "description": "生命值提升<lv>{0}</>。\r\n造成治疗时，受治疗者按装备者的生命上限获得增益：\r\n每<lv>1000</>点生命上限提供<lv>{1}</>通用伤害提升和<lv>{2}</>环合强度，最高<lv>50</>层，持续<lv>20</>秒，重复触发刷新持续时间。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_ellie_1",
+      "parameters": [
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_ellie_lv2": {
+      "name": "「月光变奏曲」",
+      "description": "生命值提升<lv>{0}</>。\r\n造成治疗时，受治疗者按装备者的生命上限获得增益：\r\n每<lv>1000</>点生命上限提供<lv>{1}</>通用伤害提升和<lv>{2}</>环合强度，最高<lv>50</>层，持续<lv>20</>秒，重复触发刷新持续时间。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_ellie_2",
+      "parameters": [
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_ellie_lv3": {
+      "name": "「月光变奏曲」",
+      "description": "生命值提升<lv>{0}</>。\r\n造成治疗时，受治疗者按装备者的生命上限获得增益：\r\n每<lv>1000</>点生命上限提供<lv>{1}</>通用伤害提升和<lv>{2}</>环合强度，最高<lv>50</>层，持续<lv>20</>秒，重复触发刷新持续时间。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_ellie_3",
+      "parameters": [
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_ellie_lv4": {
+      "name": "「月光变奏曲」",
+      "description": "生命值提升<lv>{0}</>。\r\n造成治疗时，受治疗者按装备者的生命上限获得增益：\r\n每<lv>1000</>点生命上限提供<lv>{1}</>通用伤害提升和<lv>{2}</>环合强度，最高<lv>50</>层，持续<lv>20</>秒，重复触发刷新持续时间。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_ellie_4",
+      "parameters": [
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_ellie_lv5": {
+      "name": "「月光变奏曲」",
+      "description": "生命值提升<lv>{0}</>。\r\n造成治疗时，受治疗者按装备者的生命上限获得增益：\r\n每<lv>1000</>点生命上限提供<lv>{1}</>通用伤害提升和<lv>{2}</>环合强度，最高<lv>50</>层，持续<lv>20</>秒，重复触发刷新持续时间。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_ellie_5",
+      "parameters": [
+        null,
+        null,
+        null
+      ]
+    },
     "buff_fork_elyms_effect_defignore": {
       "name": "静候彩铃Ⅰ",
       "description": "全队获得{0}无视防御，持续20秒，重复触发刷新持续时间，该效果队伍内唯一。",
@@ -2825,14 +3006,14 @@
     },
     "buff_fork_exe_effect_stack": {
       "name": "虚线彼方Ⅰ",
-      "description": "装备者每造成1次暗属性伤害，全场召唤物造成的伤害提高{0}，最多叠加10层，持续20秒，重复获得刷新持续时间。",
+      "description": "装备者每造成1次暗属性伤害，装备者召唤物伤害提高{0}，最多叠加10层，持续20秒，重复获得刷新持续时间。",
       "origin": "buff",
       "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Fork_Exe_Effect_Stack",
       "parameters": []
     },
     "buff_fork_exe_lv1": {
       "name": "「缥缈的执手同行」",
-      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的召唤物造成的伤害提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高全场召唤物的伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
+      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的攻击力提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高装备者召唤物伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
       "origin": "arc",
       "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_exe_1",
       "parameters": [
@@ -2844,7 +3025,7 @@
     },
     "buff_fork_exe_lv2": {
       "name": "「缥缈的执手同行」",
-      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的召唤物造成的伤害提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高全场召唤物的伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
+      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的攻击力提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高装备者召唤物伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
       "origin": "arc",
       "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_exe_2",
       "parameters": [
@@ -2856,7 +3037,7 @@
     },
     "buff_fork_exe_lv3": {
       "name": "「缥缈的执手同行」",
-      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的召唤物造成的伤害提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高全场召唤物的伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
+      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的攻击力提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高装备者召唤物伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
       "origin": "arc",
       "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_exe_3",
       "parameters": [
@@ -2868,7 +3049,7 @@
     },
     "buff_fork_exe_lv4": {
       "name": "「缥缈的执手同行」",
-      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的召唤物造成的伤害提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高全场召唤物的伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
+      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的攻击力提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高装备者召唤物伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
       "origin": "arc",
       "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_exe_4",
       "parameters": [
@@ -2880,7 +3061,7 @@
     },
     "buff_fork_exe_lv5": {
       "name": "「缥缈的执手同行」",
-      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的召唤物造成的伤害提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高全场召唤物的伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
+      "description": "暴击伤害提升<lv>{0}</>。\r\n装备者的攻击力提高<lv>{1}</>；装备者每造成1次暗属性伤害，额外提高装备者召唤物伤害<lv>{2}</>，最高<lv>10</>层，持续<lv>{3}</>秒，重复获得刷新持续时间。",
       "origin": "arc",
       "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_exe_5",
       "parameters": [
@@ -3782,6 +3963,85 @@
       "origin": "arc",
       "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_NestBird_5",
       "parameters": []
+    },
+    "buff_fork_nitsa_akansoul": {
+      "name": "「升变」",
+      "description": "释放极轨终结时会消耗所有「升变」并根据消耗层数提高自身暴击伤害",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Fork_Nitsa_Akansoul",
+      "parameters": []
+    },
+    "buff_fork_nitsa_critdmg": {
+      "name": "「胜负手」",
+      "description": "每层提供{0}暴击伤害，持续25秒，重复触发刷新持续时间。",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Fork_Nitsa_CritDmg",
+      "parameters": []
+    },
+    "buff_fork_nitsa_lv1": {
+      "name": "「陷阵孤卒」",
+      "description": "暴击率提升<lv>{0}</>。\r\n装备者的心灵伤害提升<lv>{1}</>，魂属性伤害提升<lv>{2}</>。\r\n装备者每次释放变轨技能时获得1层「升变」，持续15秒，最高3层。\r\n装备者释放极轨终结时会消耗所有「升变」层数并提高自身暴击伤害，每消耗1层提供<lv>{3}</>暴击伤害，最多提供<lv>{4}</>，持续25秒。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_nitsa_1",
+      "parameters": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_nitsa_lv2": {
+      "name": "「陷阵孤卒」",
+      "description": "暴击率提升<lv>{0}</>。\r\n装备者的心灵伤害提升<lv>{1}</>，魂属性伤害提升<lv>{2}</>。\r\n装备者每次释放变轨技能时获得1层「升变」，持续15秒，最高3层。\r\n装备者释放极轨终结时会消耗所有「升变」层数并提高自身暴击伤害，每消耗1层提供<lv>{3}</>暴击伤害，最多提供<lv>{4}</>，持续25秒。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_nitsa_2",
+      "parameters": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_nitsa_lv3": {
+      "name": "「陷阵孤卒」",
+      "description": "暴击率提升<lv>{0}</>。\r\n装备者的心灵伤害提升<lv>{1}</>，魂属性伤害提升<lv>{2}</>。\r\n装备者每次释放变轨技能时获得1层「升变」，持续15秒，最高3层。\r\n装备者释放极轨终结时会消耗所有「升变」层数并提高自身暴击伤害，每消耗1层提供<lv>{3}</>暴击伤害，最多提供<lv>{4}</>，持续25秒。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_nitsa_3",
+      "parameters": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_nitsa_lv4": {
+      "name": "「陷阵孤卒」",
+      "description": "暴击率提升<lv>{0}</>。\r\n装备者的心灵伤害提升<lv>{1}</>，魂属性伤害提升<lv>{2}</>。\r\n装备者每次释放变轨技能时获得1层「升变」，持续15秒，最高3层。\r\n装备者释放极轨终结时会消耗所有「升变」层数并提高自身暴击伤害，每消耗1层提供<lv>{3}</>暴击伤害，最多提供<lv>{4}</>，持续25秒。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_nitsa_4",
+      "parameters": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "buff_fork_nitsa_lv5": {
+      "name": "「陷阵孤卒」",
+      "description": "暴击率提升<lv>{0}</>。\r\n装备者的心灵伤害提升<lv>{1}</>，魂属性伤害提升<lv>{2}</>。\r\n装备者每次释放变轨技能时获得1层「升变」，持续15秒，最高3层。\r\n装备者释放极轨终结时会消耗所有「升变」层数并提高自身暴击伤害，每消耗1层提供<lv>{3}</>暴击伤害，最多提供<lv>{4}</>，持续25秒。",
+      "origin": "arc",
+      "source": "DataTable/Fork/DT_ForkUpgradeStarDataTable.json#upgradestar_pack_fork_nitsa_5",
+      "parameters": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
     },
     "buff_fork_nonos_1_1": {
       "name": "「诺诺斯」",
@@ -6168,6 +6428,209 @@
       "source": "Blueprints/Abilities/Player/Ability_010_Nanally/GA_Nanally_Melee.json#default-object-references",
       "parameters": []
     },
+    "buff_nitsa078_passive1": {
+      "name": "闪将",
+      "description": "通过「援护技」触发魂属性相关异能环合时，前台角色和妮夏均各获得1层魂属性伤害和心灵伤害提升10%的效果，该效果持续30秒且至多叠加2层，随后前台角色和妮夏各对目标怪物额外造成2次600%角色攻击力的心灵伤害，该伤害视为「变轨技能」伤害。该效果每18秒至多触发1次。\r\n\r\n<TextHLT>「黯星」强化</>：黯星状态结束时，根据黯星期间目标实际受到的累计伤害，妮夏额外对其造成相当于累计伤害12%的心灵伤害（累计伤害不包含触发该黯星状态的援护技和该次黯星状态自身造成的伤害），最高不超过妮夏基础攻击力的800倍，且不受其他伤害增减益效果影响。。随后，由妮夏为目标施加1次「黯星」。通过本效果施加的「黯星」无法再次触发施加「黯星」效果。（同类效果取造成伤害最高者生效，并且每次最多只能生效1个）。",
+      "origin": "ability",
+      "source": "DataTable/Character/DT_CharacterAbilityEffectConfig.json#GA_Nitsa_Passive_1",
+      "parameters": []
+    },
+    "buff_nitsa078_passive1_damup": {
+      "name": "闪将",
+      "description": "魂属性伤害和心灵伤害提升10%的效果，该效果持续30秒且至多叠加2层。",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Nitsa078_Passive1_DamUp",
+      "parameters": []
+    },
+    "buff_nitsa078_passive2": {
+      "name": "双将",
+      "description": "进入<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>时，妮夏攻击力提升7.5%，持续20秒。队伍中如果包含异能属性为暗的角色，「变轨技能：超共感」对命中的目标施加1次「黯星」效果。",
+      "origin": "ability",
+      "source": "DataTable/Character/DT_CharacterAbilityEffectConfig.json#GA_Nitsa_Passive_2",
+      "parameters": []
+    },
+    "buff_nitsa_addcharge": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_addenergy": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_changestate": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_clear_suipian": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_clearblue": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_gskill_add": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_level1": {
+      "name": "星坠于初春的雪",
+      "description": "释放「变轨技能：将军」伤害全部结算后，每消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，降低命中目标4%心灵抗性；触发「心灵的破绽」伤害结算后，每消耗1层「凝实情感」，降低命中目标4%魂属性抗性。两种抗性降低效果分别持续25秒，至多叠加3层。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/Effect1",
+      "parameters": []
+    },
+    "buff_nitsa_level1check_qiantai": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_level2": {
+      "name": "被深爱着的空壳",
+      "description": "妮夏的暴击率提升12%。释放「变轨技能：诱发恐惧」、进入「超共感」状态或触发「心灵的破绽」时，对目标附近的敌人产生吸附效果。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/Effect2",
+      "parameters": []
+    },
+    "buff_nitsa_level3": {
+      "name": "相遇，然后离别",
+      "description": "「变轨技能：将军」与「心灵的破绽」中每层「凝实情感」造成的伤害倍率提升50%。如果只命中了1个目标，额外造成1次当前「凝实情感」伤害倍率36%的对应属性伤害。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/Effect3",
+      "parameters": []
+    },
+    "buff_nitsa_level3ex": {
+      "name": "解开「心」的谜题",
+      "description": "「普通攻击：封锁」，「变轨技能：诱发恐惧」和「极轨终结：心渊的囚兽」等级提高1级，「极轨终结：心渊的囚兽」基础伤害倍率，<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>与<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>额外伤害倍率提升40%。\r\n进入战斗时，立即获得100点<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，3层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和3层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。\r\n\r\n「天际巡逻」摆荡期间耐力消耗降低至80%。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/resonance_3",
+      "parameters": []
+    },
+    "buff_nitsa_level4": {
+      "name": "用哭号宣告诞生",
+      "description": "获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>或<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>时，妮夏伤害提升4%，该效果持续30秒，至多叠加5层。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/Effect4",
+      "parameters": []
+    },
+    "buff_nitsa_level5": {
+      "name": "告别童话的蜃景",
+      "description": "每消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，治疗妮夏相当于自身300%基础攻击力的生命值，并使妮夏防御力提升10%，该效果持续20秒，至多叠加3层。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/Effect5",
+      "parameters": []
+    },
+    "buff_nitsa_level5_defup_qiantai": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_level5_hpcover_qiantai": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_level6": {
+      "name": "此刻，见我如我",
+      "description": "进入<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>时，妮夏攻击力额外提升20%，持续20秒。处于「超共感状态」时，妮夏的抗打断能力提升80%。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/Effect6",
+      "parameters": []
+    },
+    "buff_nitsa_level6_check_critdamage": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_level6check": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_level6ex": {
+      "name": "重塑「我」的模样",
+      "description": "释放「变轨技能：诱发恐惧」和「援护技：最后的拼图」时，妮夏获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。队伍中其他角色释放「援护技」和「极轨终结」时，妮夏获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。消耗<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>时，每消耗1层使妮夏暴击伤害提升10%，持续30秒，至多叠加5层。\r\n\r\n「天际巡逻」摆荡期间耐力消耗降低至60%。",
+      "origin": "awakening",
+      "source": "DataTable/Character/Awaken/1078AwakenEffect.json#1078/resonance_6",
+      "parameters": []
+    },
+    "buff_nitsa_passive2_anxing": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_qiantai_check_onlyone": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_super": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_super_skill_atkup": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_super_skill_bati": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_ultraskill_psycheup": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "buff_nitsa_ultraskill_psychicallyup": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
     "buff_normalfiredot": {
       "name": "赤焰",
       "description": "造成赤焰伤害",
@@ -6308,9 +6771,53 @@
       "source": "Blueprints/Abilities/Player/Ability_075_Oneiroi/GA_Oneiroi_UltraSkill.json#default-object-references",
       "parameters": []
     },
+    "buff_player_eri044_awaken5": {
+      "name": "幕间曲",
+      "description": "在下一幕开场之前，让我们稍作休息吧。绘莉牵引「绯红骑士」发动攻击，造成范围伤害，获得40点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，并为全队回复生命值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "buff_player_eri044_awaken5_cooldown": {
+      "name": "幕间曲",
+      "description": "在下一幕开场之前，让我们稍作休息吧。绘莉牵引「绯红骑士」发动攻击，造成范围伤害，获得40点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，并为全队回复生命值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "buff_player_eri044_e_recoverhpinstant": {
+      "name": "幕间曲",
+      "description": "在下一幕开场之前，让我们稍作休息吧。绘莉牵引「绯红骑士」发动攻击，造成范围伤害，获得40点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，并为全队回复生命值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "buff_player_eri044_e_trigger": {
+      "name": "幕间曲",
+      "description": "在下一幕开场之前，让我们稍作休息吧。绘莉牵引「绯红骑士」发动攻击，造成范围伤害，获得40点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，并为全队回复生命值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "buff_player_eri044_q_spotlight": {
+      "name": "高光时刻",
+      "description": "装备者环合强度提高{0}。",
+      "origin": "buff",
+      "source": "DataTable/Skill/Buffer/GameplayEffectTipsDataTable.json#Buff_Player_Eri044_Q_Spotlight",
+      "parameters": [
+        null
+      ]
+    },
+    "buff_player_eri044_q_trigger": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
     "buff_player_exe_kill": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
@@ -8632,6 +9139,118 @@
       "source": "Blueprints/Abilities/Player/Ability_073_Chiichan/GA_Chiichan073_UltraSkill.json#default-object-references",
       "parameters": []
     },
+    "ge_player_daffodill_airattack_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_appearsuccess_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch1_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch2_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch3_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch3_hitback": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch4_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch5_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch6_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_branch7_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_entryattack1_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_entryattack2_1_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_entryattack2_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_entryattack3_1_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_entryattack3_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_entryattack4_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
     "ge_player_daffodill_melee1_damage": {
       "name": "止水",
       "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
@@ -8668,6 +9287,13 @@
       "parameters": []
     },
     "ge_player_daffodill_melee3_2_damage": {
+      "name": "止水",
+      "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_054_daffodill/GA_Daffodill_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_daffodill_melee3_3_damage": {
       "name": "止水",
       "description": "心如止水，这具身体早已习惯战斗。达芙蒂尔挥舞双刃，进行至多5段的连续攻击，造成<An>暗属性异能伤害</>。\n光影分于两界。达芙蒂尔贡献的倾陷伤害提升20%。\n我在这里。长按普攻触发，达芙蒂尔向前穿梭，旋风急斩并留下印痕，造成<An>暗属性异能伤害</>。\n在「普通攻击：止水」期间点按闪避，可触发特殊闪避动作「错位锋芒」。期间无敌，且不打断当前的连段攻击。\n达芙蒂尔滞空时挥动武器，并迅速下落冲击地面，落地后造成1次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：止水」触发。达芙蒂尔瞬时抬脚，牵动绳索向目标抡刀，造成1次<An>暗属性异能伤害</>，并额外扣除一定倾陷值。",
       "origin": "ability",
@@ -9157,135 +9783,359 @@
       "source": "Blueprints/Abilities/Player/Ability_090_Elyms/GA_Elyms_UltraSkillB.json#default-object-references",
       "parameters": []
     },
+    "ge_player_eri044_airattack_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee1_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee1_hitback": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee2_1_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee2_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee2_hitback": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee3_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee3_hitback": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee4_baojun_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee4_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee4_hitback": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee4_hitfront": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee5_damage": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_melee5_traction": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_qte1_damage": {
+      "name": "场面调度",
+      "description": "注意不要偏台哦！绘莉牵动丝线，对目标造成伤害，并吸引附近范围内的敌人。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_QTE.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_qte2_damage": {
+      "name": "场面调度",
+      "description": "注意不要偏台哦！绘莉牵动丝线，对目标造成伤害，并吸引附近范围内的敌人。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_QTE.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_qte_traction": {
+      "name": "场面调度",
+      "description": "注意不要偏台哦！绘莉牵动丝线，对目标造成伤害，并吸引附近范围内的敌人。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_QTE.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_shared_hitback": {
+      "name": "牵丝",
+      "description": "两道身影，一支独角戏。绘莉牵动丝线或牵引「绯红骑士」，进行至多5段普通攻击，造成<Zhou>咒属性异能伤害</>。\n今日的帷幕已经落下，而明天它将如太阳照常升起。绘莉滞空时点按普攻，落地后造成1次范围性<Zhou>咒属性异能伤害</>，伤害随下落高度增加而提升，最高提升1倍。\n面对如此热情的安可，必须回应观众的期待才行！\n触发极限闪避后，释放「普通攻击：独白」触发。绘莉牵引「绯红骑士」反击敌人，造成1次范围性的<Zhou>咒属性异能伤害</>，并额外扣除一定倾陷值。对<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光目标」</>造成伤害时可获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_skill1_damage": {
+      "name": "幕间曲",
+      "description": "在下一幕开场之前，让我们稍作休息吧。绘莉牵引「绯红骑士」发动攻击，造成范围伤害，获得40点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，并为全队回复生命值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_skill2_damage": {
+      "name": "幕间曲",
+      "description": "在下一幕开场之前，让我们稍作休息吧。绘莉牵引「绯红骑士」发动攻击，造成范围伤害，获得40点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，并为全队回复生命值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_skill_hitback": {
+      "name": "幕间曲",
+      "description": "在下一幕开场之前，让我们稍作休息吧。绘莉牵引「绯红骑士」发动攻击，造成范围伤害，获得40点<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Cheers\">「喝彩」</>，并为全队回复生命值。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill1_damage": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill2_damage": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill3_damage": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill4_damage": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill5_damage": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill6_damage": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill_hitback": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill_hitfront": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill_hitleft": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_eri044_ultraskill_traction": {
+      "name": "提线者之舞",
+      "description": "在这盛大的舞台上，我们书写自己、创造自己。\n绘莉与「绯红骑士」携手起舞，造成数次大范围<Zhou>咒属性异能伤害</>，并将敌人一次性牵引至舞台中央。\n绘莉自身获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpreadDamage\">「提线剧场」</>效果，当前主控角色获得<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_SpotLight\">「高光时刻」</>效果，同时为场上至多5个目标添加<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_Actors\">「聚光」</>标记。\n释放「极轨终结：提线者之舞」后，<hot textstyle=\"TextEXPL\" param=\"nouns&Ellie_ChangeScene\">「换幕」</>次数重置为1次。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_044_Eri/GA_Eri044_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
     "ge_player_exe_airattack_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_branch_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee1_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee2_1_hitback": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee2_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee3_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee4_1_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee4_2_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee4_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
-      "origin": "ability",
-      "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
-      "parameters": []
-    },
-    "ge_player_exe_melee4_float": {
-      "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee5_damage": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_melee5_hitdown": {
       "name": "物理层侵入",
-      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗10点「帧数」导出1个「数字残像」。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。「普通攻击：特种格斗术」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的「方程构建」状态，「普通攻击：纵深侵入」会锁定血量最低的非BOSS目标，目标血量低于15%则直接斩杀，并延长「方程构建」持续时间X秒。。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>1</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取「帧数」。可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "还原，直接的手段，效率更高。Exe操控「Y之手」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。最后一段可以消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\n渗透，获取root权限，垂直击穿。Exe滞空时点按普通攻击，落地时造成<NumGreen>1</>次<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n攻击，识别到多层防御，速通。战斗状态下，「普通攻击：物理层侵入」中，长按普通攻击触发「普通攻击：纵深侵入」，对目标造成<An>暗属性异能伤害</>。若处于极轨终结的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，「普通攻击：纵深侵入」会锁定生命值最低的非BOSS目标，目标生命值低于<NumGreen>15%</>则会进入特殊标记状态且可直接斩杀，并延长<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>持续时间<NumGreen>2</>秒。\n无敌帧，时间窗重叠，操作无误，计分。触发极限闪避后使用「普通攻击：物理层侵入」触发，Exe操控「Y之手」，造成<NumGreen>2</>次<An>暗属性异能伤害</>，额外扣除一定倾陷值并获取<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>。可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。\n路径优化，两点之间线段最短，骇入。\r\n按下瞄准键使Exe进入瞄准状态，点按普通攻击可化身数据流骇入选中的电子屏幕。再次选中释放可在不同的电子屏幕间快速穿梭。\n信号全面屏蔽，局域网范围，清理开始。\r\n和平状态下，长按普通攻击可触发。Exe干扰周边区域信号，骇入电子屏幕，屏蔽外界干扰，专心清理目标。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_qte1_damage": {
       "name": "远程控制",
-      "description": "Exe激活远程控制，操控数据流缠绕目标，入场时激活数据流产生冲击，造成<NumGreen>1</>次<An>暗属性异能伤害</>，可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "Exe激活远程控制，操控数据流缠绕目标，入场时激活数据流产生冲击，造成<NumGreen>1</>次<An>暗属性异能伤害</>，可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_QTE.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_qte_damage": {
       "name": "远程控制",
-      "description": "Exe激活远程控制，操控数据流缠绕目标，入场时激活数据流产生冲击，造成<NumGreen>1</>次<An>暗属性异能伤害</>，可消耗10个「帧数」导出1个「数字残像」。",
+      "description": "Exe激活远程控制，操控数据流缠绕目标，入场时激活数据流产生冲击，造成<NumGreen>1</>次<An>暗属性异能伤害</>，可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<NumGreen>1</>个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为3。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_QTE.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_skill1_damage": {
       "name": "数据穿透",
-      "description": "localhost会话已建立，防火墙穿透成功，正在检索对象……\r\n目标对象已终止，重定向中……\r\nExe操控「Y之手」，造成多段<An>暗属性异能伤害</>，根据当前持有的「帧数」导出「数字残像」，导出上限为5。\n消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>，真红跃向目标上方的视野盲区，向下释放威力强大的爪击，对目标造成高额<Guang>光属性异能伤害</>。每次<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRage\">「升腾之赤」</>持续期间最多释放<NumGreen>5</>次。",
+      "description": "localhost会话已建立，防火墙穿透成功，正在检索对象……\r\n目标对象已终止，重定向中……\r\nExe操控「Y之手」，造成多段<An>暗属性异能伤害</>，消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>，导出上限为5。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为10。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Skill.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_skill_damage": {
       "name": "数据穿透",
-      "description": "localhost会话已建立，防火墙穿透成功，正在检索对象……\r\n目标对象已终止，重定向中……\r\nExe操控「Y之手」，造成多段<An>暗属性异能伤害</>，根据当前持有的「帧数」导出「数字残像」，导出上限为5。\n消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>，真红跃向目标上方的视野盲区，向下释放威力强大的爪击，对目标造成高额<Guang>光属性异能伤害</>。每次<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRage\">「升腾之赤」</>持续期间最多释放<NumGreen>5</>次。",
+      "description": "localhost会话已建立，防火墙穿透成功，正在检索对象……\r\n目标对象已终止，重定向中……\r\nExe操控「Y之手」，造成多段<An>暗属性异能伤害</>，消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>，导出上限为5。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为10。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_exe_skill_hitback": {
+      "name": "数据穿透",
+      "description": "localhost会话已建立，防火墙穿透成功，正在检索对象……\r\n目标对象已终止，重定向中……\r\nExe操控「Y之手」，造成多段<An>暗属性异能伤害</>，消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>，导出上限为5。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为10。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Skill.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_skill_traction": {
       "name": "数据穿透",
-      "description": "localhost会话已建立，防火墙穿透成功，正在检索对象……\r\n目标对象已终止，重定向中……\r\nExe操控「Y之手」，造成多段<An>暗属性异能伤害</>，根据当前持有的「帧数」导出「数字残像」，导出上限为5。\n消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>，真红跃向目标上方的视野盲区，向下释放威力强大的爪击，对目标造成高额<Guang>光属性异能伤害</>。每次<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRage\">「升腾之赤」</>持续期间最多释放<NumGreen>5</>次。",
+      "description": "localhost会话已建立，防火墙穿透成功，正在检索对象……\r\n目标对象已终止，重定向中……\r\nExe操控「Y之手」，造成多段<An>暗属性异能伤害</>，消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>，导出上限为5。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态期间导出上限为10。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_Skill.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_ultraskill1_damage": {
       "name": "失配拓扑",
-      "description": "错误：目标地址为空。\r\n//退出秘密基地，返回现实。\r\nreturn NULL;\r\nExe使用数字化的方式重构现实，进入「方程构建」状态，操控「Y之手」发起多段攻击，对范围内目标造成高额<An>暗属性异能伤害</>，并根据当前持有的「帧数」，导出多个「数字残像」。\r\n「方程构建」状态持续X秒，状态期间Exe所有攻击均可消耗「帧数」导出「数字残像」。",
+      "description": "错误：目标地址为空。\r\n//退出秘密基地，返回现实。\r\nreturn NULL;\r\nExe使用数字化的方式重构现实，进入<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，操控「Y之手」发起多段攻击，对范围内目标造成高额<An>暗属性异能伤害</>，并消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>，导出至多10个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态持续15秒，状态期间Exe抗打断能力提升，且发动「普通攻击」、「变轨技能」、「援护技」和「极轨终结」均可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_UltraSkill.json#default-object-references",
       "parameters": []
     },
     "ge_player_exe_ultraskill2_damage": {
       "name": "失配拓扑",
-      "description": "错误：目标地址为空。\r\n//退出秘密基地，返回现实。\r\nreturn NULL;\r\nExe使用数字化的方式重构现实，进入「方程构建」状态，操控「Y之手」发起多段攻击，对范围内目标造成高额<An>暗属性异能伤害</>，并根据当前持有的「帧数」，导出多个「数字残像」。\r\n「方程构建」状态持续X秒，状态期间Exe所有攻击均可消耗「帧数」导出「数字残像」。",
+      "description": "错误：目标地址为空。\r\n//退出秘密基地，返回现实。\r\nreturn NULL;\r\nExe使用数字化的方式重构现实，进入<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，操控「Y之手」发起多段攻击，对范围内目标造成高额<An>暗属性异能伤害</>，并消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>，导出至多10个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态持续15秒，状态期间Exe抗打断能力提升，且发动「普通攻击」、「变轨技能」、「援护技」和「极轨终结」均可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_exe_ultraskill_hitback": {
+      "name": "失配拓扑",
+      "description": "错误：目标地址为空。\r\n//退出秘密基地，返回现实。\r\nreturn NULL;\r\nExe使用数字化的方式重构现实，进入<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态，操控「Y之手」发起多段攻击，对范围内目标造成高额<An>暗属性异能伤害</>，并消耗当前持有的<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>，导出至多10个<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&ExeUltra\">「方程构建」</>状态持续15秒，状态期间Exe抗打断能力提升，且发动「普通攻击」、「变轨技能」、「援护技」和「极轨终结」均可消耗<hot textstyle=\"TextEXPL\" param=\"nouns&ExeFrame\">「帧数」</>导出<hot textstyle=\"TextEXPL\" param=\"nouns&ExeClone\">「数字残像」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_074_Exe/GA_Exe_UltraSkill.json#default-object-references",
       "parameters": []
@@ -10809,13 +11659,6 @@
       "source": "Blueprints/Abilities/Player/Ability_004_Lacrimosa/GA_Lacrimosa_Melee.json#default-object-references",
       "parameters": []
     },
-    "ge_player_lacrimosa_melee1_hitback": {
-      "name": "酸甜口味的制裁",
-      "description": "安魂曲挥舞「平底锅」，发动至多5段连续攻击，造成<An>暗属性异能伤害</>。\r\n第2段攻击产生的子弹可被后续攻击击破，引发爆炸，并造成额外<An>暗属性异能伤害</>。\n安魂曲操纵「猩红果冻」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。\n可随时通过瞄准键使用「风味变奏」。\r\n当安魂曲当前使用「普通攻击：茄汁金属乐」时，安魂曲甩出「平底锅」并向前飞踢，对命中的目标各造成1次<An>暗属性异能伤害</>，随后攻击模组将替换为「普通攻击：茄汁打击乐」。\r\n当安魂曲当前使用「普通攻击：茄汁打击乐」时，安魂曲跃起后重击地面，造成1次范围<An>暗属性异能伤害</>，随后攻击模组将替换为「普通攻击：茄汁金属乐」。\r\n普通攻击风格的不同将决定「极轨终结：工作日最终审判」的攻击方式。\n长按使安魂曲进入瞄准状态，对准心范围内的敌人造成1次单体的<An>暗属性异能伤害</>，并习得该敌人的战斗技巧。\r\n学习成功后，安魂曲将暂时遗忘「变轨技能：起床气加载中」，并使用习得的战斗技巧。\r\n习得的战斗技巧将长期保存于安魂曲的记忆中。可以习得新技巧以替换原有技巧，或在技能页面使安魂曲主动遗忘该技巧，从而重新回忆起「变轨技能：起床气加载中」。\n安魂曲在空中操纵异能造物，并迅速下落冲击地面，落地后造成<NumGreen>1</>次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击」触发。安魂曲抓住敌人攻击落空的破绽，将大量「猩红果冻」猛地砸向敌人头顶，造成<NumGreen>6</>次范围性的<An>暗属性异能伤害</>，并额外扣除一定倾陷值。\n安魂曲攻击命中时，为目标施加<hot textstyle=\"TextEXPL\" param=\"nouns&Lacrimosa_dot\">「噩梦」</>状态，至多可叠加10层。\r\n如果1次「普通攻击」造成了多段伤害，每段伤害命中时都将附加1层<hot textstyle=\"TextEXPL\" param=\"nouns&Lacrimosa_dot\">「噩梦」</>。",
-      "origin": "ability",
-      "source": "Blueprints/Abilities/Player/Ability_004_Lacrimosa/GA_Lacrimosa_Melee.json#default-object-references",
-      "parameters": []
-    },
     "ge_player_lacrimosa_melee3panbullet_hitback": {
       "name": "酸甜口味的制裁",
       "description": "安魂曲挥舞「平底锅」，发动至多5段连续攻击，造成<An>暗属性异能伤害</>。\r\n第2段攻击产生的子弹可被后续攻击击破，引发爆炸，并造成额外<An>暗属性异能伤害</>。\n安魂曲操纵「猩红果冻」，进行至多<NumGreen>5</>段的连续攻击，造成<An>暗属性异能伤害</>。\n可随时通过瞄准键使用「风味变奏」。\r\n当安魂曲当前使用「普通攻击：茄汁金属乐」时，安魂曲甩出「平底锅」并向前飞踢，对命中的目标各造成1次<An>暗属性异能伤害</>，随后攻击模组将替换为「普通攻击：茄汁打击乐」。\r\n当安魂曲当前使用「普通攻击：茄汁打击乐」时，安魂曲跃起后重击地面，造成1次范围<An>暗属性异能伤害</>，随后攻击模组将替换为「普通攻击：茄汁金属乐」。\r\n普通攻击风格的不同将决定「极轨终结：工作日最终审判」的攻击方式。\n长按使安魂曲进入瞄准状态，对准心范围内的敌人造成1次单体的<An>暗属性异能伤害</>，并习得该敌人的战斗技巧。\r\n学习成功后，安魂曲将暂时遗忘「变轨技能：起床气加载中」，并使用习得的战斗技巧。\r\n习得的战斗技巧将长期保存于安魂曲的记忆中。可以习得新技巧以替换原有技巧，或在技能页面使安魂曲主动遗忘该技巧，从而重新回忆起「变轨技能：起床气加载中」。\n安魂曲在空中操纵异能造物，并迅速下落冲击地面，落地后造成<NumGreen>1</>次范围性的<An>暗属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击」触发。安魂曲抓住敌人攻击落空的破绽，将大量「猩红果冻」猛地砸向敌人头顶，造成<NumGreen>6</>次范围性的<An>暗属性异能伤害</>，并额外扣除一定倾陷值。\n安魂曲攻击命中时，为目标施加<hot textstyle=\"TextEXPL\" param=\"nouns&Lacrimosa_dot\">「噩梦」</>状态，至多可叠加10层。\r\n如果1次「普通攻击」造成了多段伤害，每段伤害命中时都将附加1层<hot textstyle=\"TextEXPL\" param=\"nouns&Lacrimosa_dot\">「噩梦」</>。",
@@ -10849,6 +11692,13 @@
       "description": "解决这个，就可以休息了。安魂曲迅速操纵异能造物，造成<NumGreen>1</>次范围性的<An>暗属性异能伤害</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_004_Lacrimosa/GA_Lacrimosa_QTE.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_lacrimosa_switchmodb_damage": {
+      "name": "天际巡逻",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_GSkill.json#default-object-references",
       "parameters": []
     },
     "ge_player_lacrimosa_ultraskillmodb2_damage": {
@@ -11453,193 +12303,431 @@
       "source": "Blueprints/Abilities/Player/Ability_010_Nanally/GA_Nanally_Melee.json#default-object-references",
       "parameters": []
     },
+    "ge_player_nitsa_airattack_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_airattack_hitback": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_gskill_1_hitback": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_gskill_hitout": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
     "ge_player_nitsa_melee1_1_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee1_1_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_melee1_2_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee1_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee2_1_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee2_1_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_melee2_2_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee2_2_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee3_1_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee3_2_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_melee3_3_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee3_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee4_1_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
-      "origin": "ability",
-      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
-      "parameters": []
-    },
-    "ge_player_nitsa_melee4_1_traction": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee4_2_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee4_2_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee4_3_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee4_3_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_melee4_4_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee4_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee5_1_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee5_2_damage": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_melee5_hitback": {
-      "name": "恶灵CQC",
-      "description": "释放「普通攻击：恶灵CQC」，灵可进行至多5段的连续攻击，造成<Ling>灵属性异能伤害</>。每段攻击将积攒「谐频」点数。\r\n「谐频」将在使用「变轨技能：瞬息全频振」时消耗，并强化其触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。\n「普通攻击：恶灵CQC」释放期间，长按普通攻击触发，灵可双掌拍击当前目标，造成<Ling>灵属性异能伤害</>。\n灵可滞空时点按普通攻击，落地后造成1次范围性的<Ling>灵属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n灵可处于后台时，每隔8秒，将会派出小贞偷袭目标，进行一次攻击并施加<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoXiaozhenMark\">「小鬼打这里！」</>标记。\n触发极限闪避后使用「普通攻击：恶灵CQC」触发，灵可冲向目标造成4次范围性的<Ling>灵属性异能伤害</>并积攒「谐频」点数。",
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_qte_damage": {
-      "name": "变奏和弦",
-      "description": "明音凛重扫琴弦，对目标造成<NumGreen>1</>次<Xiang>相属性异能伤害</>。",
+      "name": "最后的拼图",
+      "description": "妮夏用异能发束牵拉并踢击目标，造成1次魂属性异能伤害。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_QTE.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_qte_hitout": {
-      "name": "变奏和弦",
-      "description": "明音凛重扫琴弦，对目标造成<NumGreen>1</>次<Xiang>相属性异能伤害</>。",
+      "name": "最后的拼图",
+      "description": "妮夏用异能发束牵拉并踢击目标，造成1次魂属性异能伤害。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_QTE.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_skill1_1_damage": {
-      "name": "瞬息全频振",
-      "description": "释放「变轨技能：瞬息全频振」，灵可激发异能，用幽灵能量体轰击目标，造成最多4段<Ling>灵属性异能伤害</>，并呼唤小贞或一名队友发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>；此时，将出现可选择发起攻击者的轮盘，可通过点按选择一名队友或者小贞，来释放该角色的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>，造成对应的属性伤害。该次<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>将获得伤害增益，且会消耗此前积攒的「谐频」点数，转化为额外的伤害增益。\r\n在点选队友、发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>的这段时间内，将有短暂的暂停计时效果。\r\n队友不可行动或未编入队伍时，小贞会替代轮盘中队友的位置，每额外有一个小贞，选择小贞触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>额外获得一次伤害增益。\r\n若在“设置-系统功能”中开启自动释放技能，默认选择队伍第一个角色释放<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。",
+      "name": "诱发恐惧",
+      "description": "点按技能，妮夏快速从多个方位对目标发起攻击，造成魂属性异能伤害。「变轨技能：诱发恐惧」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>达到100时，点按技能，妮夏环绕目标进行异能攻击，造成魂属性和心灵伤害。释放此技能时，妮夏消耗所有「逸散思绪」。\n恐。惧。成。真。\r\n处于<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>下时，妮夏的异能发束可以变为<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行战斗。点按技能，妮夏使用体术和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行至多3段连续攻击，造成魂属性异能伤害，第2段和第3段攻击还会额外造成心灵伤害。每释放1段，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，上限为3。\n当妮夏拥有「凝实情感」时，长按普通攻击触发。妮夏快速移动至目标上方，向下重踏并围绕目标进行攻击，造成心灵伤害。招式开始时获得增益状态根据<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>层数，妮夏依次获得攻击力提升（1层），暴击伤害提升（2层），心灵伤害提升（3层）的效果。招式释放结束后消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并获得等量<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>\n妮夏处于后台时，每次队伍中的其他角色释放「变轨技能」和「援护技」，若妮夏拥有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>则会消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并触发「心灵的破绽」。\r\n「心灵的破绽」触发伤害后，妮夏的魂属性伤害提升，至多叠加3层。并对目标造成范围性魂属性异能伤害，然后获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_skill1_1_hitback": {
+      "name": "诱发恐惧",
+      "description": "点按技能，妮夏快速从多个方位对目标发起攻击，造成魂属性异能伤害。「变轨技能：诱发恐惧」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>达到100时，点按技能，妮夏环绕目标进行异能攻击，造成魂属性和心灵伤害。释放此技能时，妮夏消耗所有「逸散思绪」。\n恐。惧。成。真。\r\n处于<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>下时，妮夏的异能发束可以变为<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行战斗。点按技能，妮夏使用体术和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行至多3段连续攻击，造成魂属性异能伤害，第2段和第3段攻击还会额外造成心灵伤害。每释放1段，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，上限为3。\n当妮夏拥有「凝实情感」时，长按普通攻击触发。妮夏快速移动至目标上方，向下重踏并围绕目标进行攻击，造成心灵伤害。招式开始时获得增益状态根据<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>层数，妮夏依次获得攻击力提升（1层），暴击伤害提升（2层），心灵伤害提升（3层）的效果。招式释放结束后消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并获得等量<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>\n妮夏处于后台时，每次队伍中的其他角色释放「变轨技能」和「援护技」，若妮夏拥有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>则会消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并触发「心灵的破绽」。\r\n「心灵的破绽」触发伤害后，妮夏的魂属性伤害提升，至多叠加3层。并对目标造成范围性魂属性异能伤害，然后获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_skill1_2_damage": {
-      "name": "瞬息全频振",
-      "description": "释放「变轨技能：瞬息全频振」，灵可激发异能，用幽灵能量体轰击目标，造成最多4段<Ling>灵属性异能伤害</>，并呼唤小贞或一名队友发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>；此时，将出现可选择发起攻击者的轮盘，可通过点按选择一名队友或者小贞，来释放该角色的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>，造成对应的属性伤害。该次<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>将获得伤害增益，且会消耗此前积攒的「谐频」点数，转化为额外的伤害增益。\r\n在点选队友、发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>的这段时间内，将有短暂的暂停计时效果。\r\n队友不可行动或未编入队伍时，小贞会替代轮盘中队友的位置，每额外有一个小贞，选择小贞触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>额外获得一次伤害增益。\r\n若在“设置-系统功能”中开启自动释放技能，默认选择队伍第一个角色释放<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。",
+      "name": "诱发恐惧",
+      "description": "点按技能，妮夏快速从多个方位对目标发起攻击，造成魂属性异能伤害。「变轨技能：诱发恐惧」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>达到100时，点按技能，妮夏环绕目标进行异能攻击，造成魂属性和心灵伤害。释放此技能时，妮夏消耗所有「逸散思绪」。\n恐。惧。成。真。\r\n处于<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>下时，妮夏的异能发束可以变为<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行战斗。点按技能，妮夏使用体术和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行至多3段连续攻击，造成魂属性异能伤害，第2段和第3段攻击还会额外造成心灵伤害。每释放1段，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，上限为3。\n当妮夏拥有「凝实情感」时，长按普通攻击触发。妮夏快速移动至目标上方，向下重踏并围绕目标进行攻击，造成心灵伤害。招式开始时获得增益状态根据<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>层数，妮夏依次获得攻击力提升（1层），暴击伤害提升（2层），心灵伤害提升（3层）的效果。招式释放结束后消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并获得等量<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>\n妮夏处于后台时，每次队伍中的其他角色释放「变轨技能」和「援护技」，若妮夏拥有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>则会消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并触发「心灵的破绽」。\r\n「心灵的破绽」触发伤害后，妮夏的魂属性伤害提升，至多叠加3层。并对目标造成范围性魂属性异能伤害，然后获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_skill1_2_hitback": {
+      "name": "诱发恐惧",
+      "description": "点按技能，妮夏快速从多个方位对目标发起攻击，造成魂属性异能伤害。「变轨技能：诱发恐惧」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>达到100时，点按技能，妮夏环绕目标进行异能攻击，造成魂属性和心灵伤害。释放此技能时，妮夏消耗所有「逸散思绪」。\n恐。惧。成。真。\r\n处于<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>下时，妮夏的异能发束可以变为<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行战斗。点按技能，妮夏使用体术和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行至多3段连续攻击，造成魂属性异能伤害，第2段和第3段攻击还会额外造成心灵伤害。每释放1段，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，上限为3。\n当妮夏拥有「凝实情感」时，长按普通攻击触发。妮夏快速移动至目标上方，向下重踏并围绕目标进行攻击，造成心灵伤害。招式开始时获得增益状态根据<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>层数，妮夏依次获得攻击力提升（1层），暴击伤害提升（2层），心灵伤害提升（3层）的效果。招式释放结束后消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并获得等量<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>\n妮夏处于后台时，每次队伍中的其他角色释放「变轨技能」和「援护技」，若妮夏拥有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>则会消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并触发「心灵的破绽」。\r\n「心灵的破绽」触发伤害后，妮夏的魂属性伤害提升，至多叠加3层。并对目标造成范围性魂属性异能伤害，然后获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_skill1_3_damage": {
-      "name": "瞬息全频振",
-      "description": "释放「变轨技能：瞬息全频振」，灵可激发异能，用幽灵能量体轰击目标，造成最多4段<Ling>灵属性异能伤害</>，并呼唤小贞或一名队友发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>；此时，将出现可选择发起攻击者的轮盘，可通过点按选择一名队友或者小贞，来释放该角色的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>，造成对应的属性伤害。该次<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>将获得伤害增益，且会消耗此前积攒的「谐频」点数，转化为额外的伤害增益。\r\n在点选队友、发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>的这段时间内，将有短暂的暂停计时效果。\r\n队友不可行动或未编入队伍时，小贞会替代轮盘中队友的位置，每额外有一个小贞，选择小贞触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>额外获得一次伤害增益。\r\n若在“设置-系统功能”中开启自动释放技能，默认选择队伍第一个角色释放<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。",
+      "name": "诱发恐惧",
+      "description": "点按技能，妮夏快速从多个方位对目标发起攻击，造成魂属性异能伤害。「变轨技能：诱发恐惧」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>达到100时，点按技能，妮夏环绕目标进行异能攻击，造成魂属性和心灵伤害。释放此技能时，妮夏消耗所有「逸散思绪」。\n恐。惧。成。真。\r\n处于<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>下时，妮夏的异能发束可以变为<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行战斗。点按技能，妮夏使用体术和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行至多3段连续攻击，造成魂属性异能伤害，第2段和第3段攻击还会额外造成心灵伤害。每释放1段，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，上限为3。\n当妮夏拥有「凝实情感」时，长按普通攻击触发。妮夏快速移动至目标上方，向下重踏并围绕目标进行攻击，造成心灵伤害。招式开始时获得增益状态根据<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>层数，妮夏依次获得攻击力提升（1层），暴击伤害提升（2层），心灵伤害提升（3层）的效果。招式释放结束后消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并获得等量<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>\n妮夏处于后台时，每次队伍中的其他角色释放「变轨技能」和「援护技」，若妮夏拥有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>则会消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并触发「心灵的破绽」。\r\n「心灵的破绽」触发伤害后，妮夏的魂属性伤害提升，至多叠加3层。并对目标造成范围性魂属性异能伤害，然后获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_skill1_4_damage": {
-      "name": "瞬息全频振",
-      "description": "释放「变轨技能：瞬息全频振」，灵可激发异能，用幽灵能量体轰击目标，造成最多4段<Ling>灵属性异能伤害</>，并呼唤小贞或一名队友发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>；此时，将出现可选择发起攻击者的轮盘，可通过点按选择一名队友或者小贞，来释放该角色的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>，造成对应的属性伤害。该次<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>将获得伤害增益，且会消耗此前积攒的「谐频」点数，转化为额外的伤害增益。\r\n在点选队友、发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>的这段时间内，将有短暂的暂停计时效果。\r\n队友不可行动或未编入队伍时，小贞会替代轮盘中队友的位置，每额外有一个小贞，选择小贞触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>额外获得一次伤害增益。\r\n若在“设置-系统功能”中开启自动释放技能，默认选择队伍第一个角色释放<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。",
+      "name": "诱发恐惧",
+      "description": "点按技能，妮夏快速从多个方位对目标发起攻击，造成魂属性异能伤害。「变轨技能：诱发恐惧」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>达到100时，点按技能，妮夏环绕目标进行异能攻击，造成魂属性和心灵伤害。释放此技能时，妮夏消耗所有「逸散思绪」。\n恐。惧。成。真。\r\n处于<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>下时，妮夏的异能发束可以变为<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行战斗。点按技能，妮夏使用体术和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行至多3段连续攻击，造成魂属性异能伤害，第2段和第3段攻击还会额外造成心灵伤害。每释放1段，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，上限为3。\n当妮夏拥有「凝实情感」时，长按普通攻击触发。妮夏快速移动至目标上方，向下重踏并围绕目标进行攻击，造成心灵伤害。招式开始时获得增益状态根据<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>层数，妮夏依次获得攻击力提升（1层），暴击伤害提升（2层），心灵伤害提升（3层）的效果。招式释放结束后消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并获得等量<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>\n妮夏处于后台时，每次队伍中的其他角色释放「变轨技能」和「援护技」，若妮夏拥有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>则会消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并触发「心灵的破绽」。\r\n「心灵的破绽」触发伤害后，妮夏的魂属性伤害提升，至多叠加3层。并对目标造成范围性魂属性异能伤害，然后获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
       "parameters": []
     },
     "ge_player_nitsa_skill1_hitback": {
-      "name": "瞬息全频振",
-      "description": "释放「变轨技能：瞬息全频振」，灵可激发异能，用幽灵能量体轰击目标，造成最多4段<Ling>灵属性异能伤害</>，并呼唤小贞或一名队友发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>；此时，将出现可选择发起攻击者的轮盘，可通过点按选择一名队友或者小贞，来释放该角色的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>，造成对应的属性伤害。该次<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>将获得伤害增益，且会消耗此前积攒的「谐频」点数，转化为额外的伤害增益。\r\n在点选队友、发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>的这段时间内，将有短暂的暂停计时效果。\r\n队友不可行动或未编入队伍时，小贞会替代轮盘中队友的位置，每额外有一个小贞，选择小贞触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>额外获得一次伤害增益。\r\n若在“设置-系统功能”中开启自动释放技能，默认选择队伍第一个角色释放<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。",
+      "name": "诱发恐惧",
+      "description": "点按技能，妮夏快速从多个方位对目标发起攻击，造成魂属性异能伤害。「变轨技能：诱发恐惧」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>达到100时，点按技能，妮夏环绕目标进行异能攻击，造成魂属性和心灵伤害。释放此技能时，妮夏消耗所有「逸散思绪」。\n恐。惧。成。真。\r\n处于<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperState\">「超共感状态」</>下时，妮夏的异能发束可以变为<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行战斗。点按技能，妮夏使用体术和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>进行至多3段连续攻击，造成魂属性异能伤害，第2段和第3段攻击还会额外造成心灵伤害。每释放1段，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>，上限为3。\n当妮夏拥有「凝实情感」时，长按普通攻击触发。妮夏快速移动至目标上方，向下重踏并围绕目标进行攻击，造成心灵伤害。招式开始时获得增益状态根据<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>层数，妮夏依次获得攻击力提升（1层），暴击伤害提升（2层），心灵伤害提升（3层）的效果。招式释放结束后消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并获得等量<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>\n妮夏处于后台时，每次队伍中的其他角色释放「变轨技能」和「援护技」，若妮夏拥有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>则会消耗1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill_Source\">「凝实情感」</>并触发「心灵的破绽」。\r\n「心灵的破绽」触发伤害后，妮夏的魂属性伤害提升，至多叠加3层。并对目标造成范围性魂属性异能伤害，然后获得1层<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>。",
       "origin": "ability",
       "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
       "parameters": []
     },
-    "ge_player_nitsa_skill1_traction": {
-      "name": "瞬息全频振",
-      "description": "释放「变轨技能：瞬息全频振」，灵可激发异能，用幽灵能量体轰击目标，造成最多4段<Ling>灵属性异能伤害</>，并呼唤小贞或一名队友发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>；此时，将出现可选择发起攻击者的轮盘，可通过点按选择一名队友或者小贞，来释放该角色的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>，造成对应的属性伤害。该次<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>将获得伤害增益，且会消耗此前积攒的「谐频」点数，转化为额外的伤害增益。\r\n在点选队友、发动<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>的这段时间内，将有短暂的暂停计时效果。\r\n队友不可行动或未编入队伍时，小贞会替代轮盘中队友的位置，每额外有一个小贞，选择小贞触发的<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>额外获得一次伤害增益。\r\n若在“设置-系统功能”中开启自动释放技能，默认选择队伍第一个角色释放<hot textstyle=\"TextEXPL\" param=\"nouns&LinkoLTE\">「同频合击」</>。",
+    "ge_player_nitsa_sup_skill1_1_damage": {
+      "name": "显现惧形",
+      "description": "",
       "origin": "ability",
-      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Skill.json#default-object-references",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_sup_skill1_2_damage": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_sup_skill2_1_damage": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_sup_skill3_2_damage": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_sup_skill_1_damage": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_sup_skill_2_damage": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_sup_skill_3_damage": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill1_1_hitback": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill1_hitback": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill2_1_hitback": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill2_hitback": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill3_hitout": {
+      "name": "显现惧形",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_end_1_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_end_2_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_end_3_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_end_4_damage": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_end_4_damage_ex": {
+      "name": "封锁",
+      "description": "妮夏使用体术和异能发束进行至多5段的连续攻击，造成魂属性异能伤害。「普通攻击：封锁」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。\n妮夏滞空时点按普攻，落地后造成1次范围性的魂属性异能伤害，伤害随下落高度升高而提升，最高提升1倍。\n触发极限闪避后使用「普通攻击：封锁」触发，妮夏突进并用异能发束攻击目标，造成魂属性异能伤害。「弃兵」造成伤害时，妮夏获得<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Energy\">「逸散思绪」</>，上限为100。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_hitback_1": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_hitback_2": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_superskill_hitout": {
+      "name": "超共感",
+      "description": "",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_Super_Skill_Into.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_ultraskill_damage": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_ultraskill_damage1": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_ultraskill_hitback": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_ultraskill_psychedamage": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_ultraskill_psychicallydamage": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_nitsa_ultraskill_suppress": {
+      "name": "心渊的囚兽",
+      "description": "终结能量蓄满后，点按释放「极轨终结：心渊的囚兽」。妮夏借助情绪，将异能发挥到失控的边缘，异能发束转变为多个<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_SuperSkill\">「惧形」</>冲向目标，消耗当前拥有的所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>获得额外强化，并造成多段魂属性异能伤害。被命中的敌人会被压制一段时间（对boss不生效），期间不能无法移动。\r\n\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>：每层使本次极轨终结无视部分魂属性抗性，并造成额外魂属性异能伤害。\r\n<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>：每层使本次极轨终结无视部分心灵抗性，并造成额外心灵伤害。\r\n极轨终结释放结束后，妮夏消耗所有<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Hun\">「重塑的自我」</>和<hot textstyle=\"TextEXPL\" param=\"nouns&Nitsa_Xingling\">「焕然的决心」</>。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_078_Nitsa/GA_Nitsa_UltraSkill.json#default-object-references",
       "parameters": []
     },
     "ge_player_oneiroi_airattack_damage": {
@@ -12434,6 +13522,13 @@
       "parameters": []
     },
     "ge_player_shinku_melee1_4_damage": {
+      "name": "普通攻击：特种格斗术",
+      "description": "真红运用针对性特化的格斗术，进行至多<NumGreen>5</>段的连续攻击，造成<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuQEnergy\">「桀骜斗志」</>。\n真红滞空时点按普通攻击，落地后造成<NumGreen>1</>次<Guang>光属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n「普通攻击：特种格斗术」第3/4/5段中，长按普通攻击触发「普通攻击：特种格斗术—变式」，对目标造成<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuQEnergy\">「桀骜斗志」</>。\n触发极限闪避后使用「普通攻击：特种格斗术」触发，真红对目标回敬以凌厉的踢击，造成<NumGreen>1</>次<Guang>光属性异能伤害</>，额外扣除一定倾陷值并获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuQEnergy\">「桀骜斗志」</>。\n完全解放了异能的真红带着慑人的气势，进行至多<NumGreen>5</>段的连续攻击，造成<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\n真红滞空时点按普通攻击，落地后造成<NumGreen>1</>次<Guang>光属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\n「普通攻击：惊骇急袭」第3/4/5段中，长按普通攻击触发「普通攻击：惊骇急袭—轻蔑」，将对目标造成<NumGreen>1</>次<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\n触发极限闪避后使用「普通攻击：惊骇急袭」触发。真红对目标回敬以凌厉的踢击，造成<NumGreen>1</>次<Guang>光属性异能伤害</>，额外扣除一定倾陷值并获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\r\n在<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuWatch\">「威慑凝视」</>状态下释放「承轨反击」或「极限反击」命中可强制击退目标并使其短暂瘫痪（对Boss不生效），并对目标再造成一次相当于<NumGreen>20%</>「即瞬猛袭」的伤害。",
+      "origin": "ability",
+      "source": "Blueprints/Abilities/Player/Ability_076_Shinku/GA_Shinku_Melee.json#default-object-references",
+      "parameters": []
+    },
+    "ge_player_shinku_melee1_4_float": {
       "name": "普通攻击：特种格斗术",
       "description": "真红运用针对性特化的格斗术，进行至多<NumGreen>5</>段的连续攻击，造成<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuQEnergy\">「桀骜斗志」</>。\n真红滞空时点按普通攻击，落地后造成<NumGreen>1</>次<Guang>光属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。\n「普通攻击：特种格斗术」第3/4/5段中，长按普通攻击触发「普通攻击：特种格斗术—变式」，对目标造成<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuQEnergy\">「桀骜斗志」</>。\n触发极限闪避后使用「普通攻击：特种格斗术」触发，真红对目标回敬以凌厉的踢击，造成<NumGreen>1</>次<Guang>光属性异能伤害</>，额外扣除一定倾陷值并获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuQEnergy\">「桀骜斗志」</>。\n完全解放了异能的真红带着慑人的气势，进行至多<NumGreen>5</>段的连续攻击，造成<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\n真红滞空时点按普通攻击，落地后造成<NumGreen>1</>次<Guang>光属性异能伤害</>，伤害随下落高度升高而提升，最高提升1倍。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\n「普通攻击：惊骇急袭」第3/4/5段中，长按普通攻击触发「普通攻击：惊骇急袭—轻蔑」，将对目标造成<NumGreen>1</>次<Guang>光属性异能伤害</>。命中目标可获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\n触发极限闪避后使用「普通攻击：惊骇急袭」触发。真红对目标回敬以凌厉的踢击，造成<NumGreen>1</>次<Guang>光属性异能伤害</>，额外扣除一定倾陷值并获得<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuRageEEnergy\">「清醒边缘」</>。\r\n在<hot textstyle=\"TextEXPL\" param=\"nouns&ShinkuWatch\">「威慑凝视」</>状态下释放「承轨反击」或「极限反击」命中可强制击退目标并使其短暂瘫痪（对Boss不生效），并对目标再造成一次相当于<NumGreen>20%</>「即瞬猛袭」的伤害。",
       "origin": "ability",
@@ -13411,6 +14506,8 @@
     "buff_femaleultraskill_display",
     "buff_femaleultraskill_immundam",
     "buff_mint019_skillend",
+    "buff_nitsa_e3_end",
+    "buff_nitsa_level6_ex_check",
     "buff_parry_common_player_far",
     "buff_player_female051_skill_animslomo",
     "buff_player_female051_skilldamagetrigger",
@@ -13429,27 +14526,10 @@
     "ge_player_blackbird_melee1_hitback",
     "ge_player_chiichan073_melee1_hitback",
     "ge_player_chiichan073_melee4_hitback",
-    "ge_player_daffodill_airattack_damage",
-    "ge_player_daffodill_appearsuccess_damage",
-    "ge_player_daffodill_branch1_damage",
-    "ge_player_daffodill_branch2_damage",
-    "ge_player_daffodill_branch3_damage",
-    "ge_player_daffodill_branch3_hitback",
-    "ge_player_daffodill_branch4_damage",
-    "ge_player_daffodill_branch5_damage",
-    "ge_player_daffodill_branch6_damage",
-    "ge_player_daffodill_branch7_damage",
-    "ge_player_daffodill_entryattack1_damage",
-    "ge_player_daffodill_entryattack2_1_damage",
-    "ge_player_daffodill_entryattack2_damage",
-    "ge_player_daffodill_entryattack3_1_damage",
-    "ge_player_daffodill_entryattack3_damage",
-    "ge_player_daffodill_entryattack4_damage",
     "ge_player_daffodill_melee1_hitback",
     "ge_player_daffodill_melee2_hitback",
     "ge_player_daffodill_melee3_1_hitback",
     "ge_player_daffodill_melee3_2_hitback",
-    "ge_player_daffodill_melee3_3_damage",
     "ge_player_daffodill_melee3_hitback",
     "ge_player_edgar_melee1_hitback",
     "ge_player_elyms_melee1_hitback",
@@ -13457,7 +14537,7 @@
     "ge_player_elyms_skill1_hitdown",
     "ge_player_exe_cloneatk_damage",
     "ge_player_exe_melee1_hitback",
-    "ge_player_exe_skill_hitback",
+    "ge_player_exe_melee4_float",
     "ge_player_fadia_melee6_hitback",
     "ge_player_fadia_melee7_hitback",
     "ge_player_fadia_ultraskill_hitout",
@@ -13472,6 +14552,7 @@
     "ge_player_lacrimosa_b_melee3_1_damage",
     "ge_player_lacrimosa_b_melee8_float",
     "ge_player_lacrimosa_b_melee8_hitdown",
+    "ge_player_lacrimosa_melee1_hitback",
     "ge_player_mint_skill1_hit",
     "ge_player_mitsuki_melee4_hitback",
     "ge_player_mitsuki_ultraskill2_hitback",
@@ -13481,7 +14562,6 @@
     "ge_player_sagiri_melee2_hitback",
     "ge_player_sagiri_melee3_hitback",
     "ge_player_shinku_airattack1_hitback",
-    "ge_player_shinku_melee1_4_float",
     "ge_player_skia_melee1_hitback",
     "ge_player_skia_ultraskill2_hitback",
     "ge_player_zankou_airattack_damage",

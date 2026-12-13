@@ -28,12 +28,12 @@ pub(crate) async fn get_abyss_values_snapshot(
             CommandError::abyss_values_unavailable()
         })?
         .map_err(|error| {
-            log::error!("load remote abyss values failed: {error}");
+            log::error!("load abyss values failed: {error}");
             CommandError::abyss_values_unavailable()
         })?;
     if loaded.stale {
-        log::warn!(
-            "abyss data refresh failed; using verified cache version {}",
+        log::info!(
+            "using verified local abyss data version {}",
             loaded.data_version
         );
     }

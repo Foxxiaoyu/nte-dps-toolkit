@@ -1,7 +1,8 @@
 {
   "sources": {
-    "DataTable/Equipment/DT_EquipmentPlanData.json": "90639ec7e9504a31fb2c468b98453b8b65e2e1e8c42f56975a7f31de2ab6a684",
-    "DataTable/Fork/DT_ForkItemData.json": "72eccac4092a9158697be186999df35defb25a7235fcbebe623073b5cab2312a"
+    "DataTable/Equipment/DT_EquipmentPlanData.json": "5afdfb0729456e0341bb9e1f3165187555ac33f1fcbffd1702685d78c8f8a352",
+    "UI/UI/likeability/AwardTip/qietu/UI_YH_Bond_Unlock_Role_044.png": "8665b1bc955edee07a9ec1cd1d4182d02c32f9ca7158546c134fbee1c06a420c",
+    "DataTable/Fork/DT_ForkItemData.json": "db5e01308d2ff8291d03478f7cb42bb47aa9f03ea32a2e01d35b1efb8c9b8b39"
   },
   "characters": {
     "1051": "res/images/character-panel/portraits/YH_UI_shizhuang_lihui_nvzhu.png",
@@ -30,7 +31,9 @@
     "1042": "res/images/character-panel/portraits/YH_UI_shizhuang_lihui_heiyu.png",
     "1057": "res/images/character-panel/portraits/YH_UI_shizhuang_lihui_mingyin.png",
     "1090": "res/images/character-panel/portraits/980_Fashion_1090_0.png",
-    "1074": "res/images/character-panel/portraits/980_Fashion_1074_0.png"
+    "1074": "res/images/character-panel/portraits/980_Fashion_1074_0.png",
+    "1078": "res/images/character-panel/portraits/980_Fashion_1078_0.png",
+    "1044": "res/images/character-panel/portraits/980_Fashion_1044_0.png"
   },
   "arcs": {
     "fork_yuren": "res/images/character-panel/arcs/fork_yuren_256.png",
@@ -85,6 +88,8 @@
     "fork_twinbirds": "res/images/character-panel/arcs/fork_twinbirds_256.png",
     "fork_prism": "res/images/character-panel/arcs/fork_prism_256.png",
     "fork_elyms": "res/images/character-panel/arcs/fork_elyms_256.png",
-    "fork_exe": "res/images/character-panel/arcs/fork_exe_256.png"
+    "fork_exe": "res/images/character-panel/arcs/fork_exe_256.png",
+    "fork_nitsa": "res/images/character-panel/arcs/fork_nitsa_256.png",
+    "fork_ellie": "res/images/character-panel/arcs/fork_ellie_256.png"
   }
 }

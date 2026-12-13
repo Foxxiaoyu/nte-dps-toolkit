@@ -1753,24 +1753,33 @@ const SUMMARY_MARKER_ABYSS_CLONE: usize = 5;
 const SUMMARY_MARKER_ABYSS_RESTART: usize = 6;
 const SUMMARY_MARKER_ABYSS_EXIT: usize = 7;
 const SUMMARY_MARKER_ULTRA_SKILL: usize = 8;
-const SUMMARY_MARKER_COUNT: usize = 9;
-const SUMMARY_TEXT_MAX_LEN: usize = 256;
-const SUMMARY_MARKER_PATTERNS: [&[u8]; SUMMARY_MARKER_COUNT] = [
-    b"Abyss",
-    b"FAbyssGamePlayData",
-    b"ConditionState_Success",
-    b"EAbyssFightStage::FirstHalf",
-    b"EAbyssFightStage::SecondHalf",
-    b"AbyssClone",
-    b"Abyss_Battle_Born",
-    b"Abyss_Station_LeaveClone",
-    b"UltraSkill",
+const SUMMARY_POSITION_FIRST: usize = 9;
+const SUMMARY_POSITION_MIDDLE: usize = 10;
+const SUMMARY_POSITION_SECOND: usize = 11;
+const SUMMARY_MARKER_COUNT: usize = 12;
+const SUMMARY_TEXT_MAX_LEN: usize = 384;
+const POSITION_FIRST: &str = "EAbyssCloneCharacterPosition::FirstHalf";
+const POSITION_MIDDLE: &str = "EAbyssCloneCharacterPosition::Middle";
+const POSITION_SECOND: &str = "EAbyssCloneCharacterPosition::SecondHalf";
+const SUMMARY_MARKER_PATTERNS: [&str; SUMMARY_MARKER_COUNT] = [
+    "Abyss",
+    "FAbyssGamePlayData",
+    "ConditionState_Success",
+    "EAbyssFightStage::FirstHalf",
+    "EAbyssFightStage::SecondHalf",
+    "AbyssClone",
+    "Abyss_Battle_Born",
+    "Abyss_Station_LeaveClone",
+    "UltraSkill",
+    POSITION_FIRST,
+    POSITION_MIDDLE,
+    POSITION_SECOND,
 ];
 
 #[derive(Default)]
 struct SummaryPayloadMarkers {
     found: [bool; SUMMARY_MARKER_COUNT],
-    explicit_stage: Option<(u32, u32, AbyssHalf)>,
+    explicit_stage: Option<(u32, u32, u32)>,
 }
 
 /// Streaming parser for a printable identifier that starts with `Abyss_`.
@@ -1862,7 +1871,7 @@ impl AbyssStageTokenScanner {
         self.component_trailing_spaces = false;
     }
 
-    fn finish(mut self) -> Option<(u32, u32, AbyssHalf)> {
+    fn finish(mut self) -> Option<(u32, u32, u32)> {
         if !self.capturing_components {
             return None;
         }
@@ -1873,11 +1882,7 @@ impl AbyssStageTokenScanner {
         let [Some(cycle), Some(floor), Some(half)] = self.last_components else {
             return None;
         };
-        let half = match half {
-            0 => AbyssHalf::First,
-            1 => AbyssHalf::Second,
-            _ => return None,
-        };
+        abyss_stage_half(cycle, floor, half)?;
         Some((cycle, floor, half))
     }
 }
@@ -1926,8 +1931,17 @@ fn scan_summary_payload_markers(data: &[u8]) -> SummaryPayloadMarkers {
             // unrelated bytes do not fan out over every pattern.
             let candidates: &[usize] = match byte {
                 b'a' => &[SUMMARY_MARKER_ABYSS_GAMEPLAY],
-                b'e' => &[SUMMARY_MARKER_ABYSS_CLONE, SUMMARY_MARKER_ABYSS_EXIT],
-                b'f' => &[SUMMARY_MARKER_FIRST_HALF, SUMMARY_MARKER_SECOND_HALF],
+                b'e' => &[
+                    SUMMARY_MARKER_ABYSS_CLONE,
+                    SUMMARY_MARKER_ABYSS_EXIT,
+                    SUMMARY_POSITION_MIDDLE,
+                ],
+                b'f' => &[
+                    SUMMARY_MARKER_FIRST_HALF,
+                    SUMMARY_MARKER_SECOND_HALF,
+                    SUMMARY_POSITION_FIRST,
+                    SUMMARY_POSITION_SECOND,
+                ],
                 b'l' => &[SUMMARY_MARKER_ULTRA_SKILL],
                 b'n' => &[SUMMARY_MARKER_ABYSS_RESTART],
                 b's' => &[SUMMARY_MARKER_ABYSS, SUMMARY_MARKER_SUCCESS],
@@ -1939,7 +1953,7 @@ fn scan_summary_payload_markers(data: &[u8]) -> SummaryPayloadMarkers {
                         data,
                         bit_shift,
                         index,
-                        SUMMARY_MARKER_PATTERNS[*marker_index],
+                        SUMMARY_MARKER_PATTERNS[*marker_index].as_bytes(),
                     )
                 {
                     markers.found[*marker_index] = true;
@@ -1972,32 +1986,15 @@ fn append_summary_marker(text: &mut String, marker: &str) {
 fn decode_summary_payload_text(data: &[u8]) -> DecodedPayloadText {
     let markers = scan_summary_payload_markers(data);
     let mut text = String::with_capacity(SUMMARY_TEXT_MAX_LEN);
-    if markers.found[SUMMARY_MARKER_ABYSS_GAMEPLAY] {
-        append_summary_marker(&mut text, "FAbyssGamePlayData");
-    }
-    if markers.found[SUMMARY_MARKER_SUCCESS] {
-        append_summary_marker(&mut text, "ConditionState_Success");
-    }
-    if markers.found[SUMMARY_MARKER_FIRST_HALF] {
-        append_summary_marker(&mut text, "EAbyssFightStage::FirstHalf");
-    }
-    if markers.found[SUMMARY_MARKER_SECOND_HALF] {
-        append_summary_marker(&mut text, "EAbyssFightStage::SecondHalf");
-    }
-    if markers.found[SUMMARY_MARKER_ABYSS_CLONE] {
-        append_summary_marker(&mut text, "AbyssClone");
-    }
-    if markers.found[SUMMARY_MARKER_ABYSS_RESTART] {
-        append_summary_marker(&mut text, "Abyss_Battle_Born");
-    }
-    if markers.found[SUMMARY_MARKER_ABYSS_EXIT] {
-        append_summary_marker(&mut text, "Abyss_Station_LeaveClone");
+    for (index, marker) in SUMMARY_MARKER_PATTERNS.iter().enumerate() {
+        if markers.found[index]
+            && index != SUMMARY_MARKER_ABYSS
+            && index != SUMMARY_MARKER_ULTRA_SKILL
+        {
+            append_summary_marker(&mut text, marker);
+        }
     }
     if let Some((cycle, floor, half)) = markers.explicit_stage {
-        let half = match half {
-            AbyssHalf::First => 0,
-            AbyssHalf::Second => 1,
-        };
         append_summary_marker(&mut text, &format!("Abyss_{cycle}_{floor}_{half}"));
     }
     let has_specific_abyss_marker = markers.found[SUMMARY_MARKER_ABYSS_GAMEPLAY]
@@ -2273,19 +2270,50 @@ fn equipment_slots_note(slots: &[ParsedEquipmentSlot]) -> Option<String> {
     Some(note)
 }
 
-fn parse_abyss_stage_id(value: &str) -> Option<(u32, u32, AbyssHalf)> {
-    let parts: Vec<_> = value.split('_').collect();
-    if parts.len() < 4 || parts.first().copied() != Some("Abyss") {
+fn abyss_stage_half(cycle: u32, floor: u32, index: u32) -> Option<AbyssHalf> {
+    // Season 17 introduced an independent middle line on floor 12.
+    // Older captures and all other floors still use 1 for the lower line.
+    match (floor == 12 && cycle >= 17, index) {
+        (_, 0) => Some(AbyssHalf::First),
+        (true, 1) => Some(AbyssHalf::Middle),
+        (true, 2) | (false, 1) => Some(AbyssHalf::Second),
+        _ => None,
+    }
+}
+
+fn parse_abyss_stage_id(value: &str) -> Option<(u32, AbyssHalf)> {
+    let mut parts = value.strip_prefix("Abyss_")?.rsplit('_');
+    let index = parts.next()?.parse().ok()?;
+    let floor = parts.next()?.parse().ok()?;
+    let cycle = parts.next()?.parse().ok()?;
+    Some((floor, abyss_stage_half(cycle, floor, index)?))
+}
+
+fn abyss_gameplay_half(text: &str, success: bool) -> Option<AbyssHalf> {
+    if !text.contains("FAbyssGamePlayData") {
         return None;
     }
-    let cycle = parts.get(parts.len() - 3)?.parse().ok()?;
-    let floor = parts.get(parts.len() - 2)?.parse().ok()?;
-    let half = match *parts.last()? {
-        "0" => AbyssHalf::First,
-        "1" => AbyssHalf::Second,
+    // All three independent lines report FightStage::FirstHalf. Roster
+    // packets can list multiple positions and cannot identify an active one.
+    match (
+        text.contains(POSITION_FIRST),
+        text.contains(POSITION_MIDDLE),
+        text.contains(POSITION_SECOND),
+    ) {
+        (true, false, false) => return Some(AbyssHalf::First),
+        (false, true, false) => return Some(AbyssHalf::Middle),
+        (false, false, true) => return Some(AbyssHalf::Second),
+        (false, false, false) if success || !text.contains("AbyssClone") => {}
         _ => return None,
-    };
-    Some((cycle, floor, half))
+    }
+    match (
+        text.contains("EAbyssFightStage::FirstHalf"),
+        text.contains("EAbyssFightStage::SecondHalf"),
+    ) {
+        (true, false) => Some(AbyssHalf::First),
+        (false, true) => Some(AbyssHalf::Second),
+        _ => None,
+    }
 }
 
 fn abyss_events_from_text(timestamp: f64, decoded_text: &str) -> Vec<AbyssEvent> {
@@ -2296,36 +2324,19 @@ fn abyss_events_from_text(timestamp: f64, decoded_text: &str) -> Vec<AbyssEvent>
     }
     let is_success = decoded_text.contains("ConditionState_Success")
         && decoded_text.contains("FAbyssGamePlayData");
-    let mut explicit_stage = None;
-    for value in decoded_text.lines() {
-        if let Some(stage) = parse_abyss_stage_id(value) {
-            explicit_stage = Some(stage);
-        }
-    }
-    if let Some((_, floor, half)) = explicit_stage {
+    let stage = decoded_text
+        .lines()
+        .rev()
+        .find_map(parse_abyss_stage_id)
+        .map(|(floor, half)| (Some(floor), half))
+        .or_else(|| abyss_gameplay_half(decoded_text, is_success).map(|half| (None, half)));
+    if let Some((floor, half)) = stage {
         events.push(AbyssEvent::Stage {
             timestamp,
-            floor: Some(floor),
+            floor,
             half,
-            allow_late_backfill: false,
+            allow_late_backfill: floor.is_none() && is_success,
         });
-    } else if decoded_text.contains("FAbyssGamePlayData")
-        && (is_success || !decoded_text.contains("AbyssClone"))
-    {
-        let first = decoded_text.contains("EAbyssFightStage::FirstHalf");
-        let second = decoded_text.contains("EAbyssFightStage::SecondHalf");
-        if first ^ second {
-            events.push(AbyssEvent::Stage {
-                timestamp,
-                floor: None,
-                half: if first {
-                    AbyssHalf::First
-                } else {
-                    AbyssHalf::Second
-                },
-                allow_late_backfill: is_success,
-            });
-        }
     }
     if is_success {
         events.push(AbyssEvent::Success { timestamp });
@@ -7794,11 +7805,15 @@ struct CaptureExportAbyss {
     #[serde(default)]
     first_half_at_unix: Option<f64>,
     #[serde(default)]
+    middle_half_at_unix: Option<f64>,
+    #[serde(default)]
     second_half_at_unix: Option<f64>,
     #[serde(default)]
     exited_at_unix: Option<f64>,
     #[serde(default)]
     first_half: CaptureExportAbyssHalf,
+    #[serde(default)]
+    middle_half: CaptureExportAbyssHalf,
     #[serde(default)]
     second_half: CaptureExportAbyssHalf,
 }
@@ -7985,9 +8000,11 @@ impl CaptureExportDocument {
             active_half: state.abyss.active_half.map(|half| half.label().to_owned()),
             success_at_unix: state.abyss.success_at,
             first_half_at_unix: state.abyss.first_half_at,
+            middle_half_at_unix: state.abyss.middle_half_at,
             second_half_at_unix: state.abyss.second_half_at,
             exited_at_unix: state.abyss.exited_at,
             first_half: capture_export_abyss_half(&state.abyss.first_half, subtract_time_stop),
+            middle_half: capture_export_abyss_half(&state.abyss.middle_half, subtract_time_stop),
             second_half: capture_export_abyss_half(&state.abyss.second_half, subtract_time_stop),
         };
 
@@ -8504,16 +8521,13 @@ fn validate_capture_export_counts(
         document.party.len(),
         MAX_CAPTURE_JSON_IMPORT_PARTY_ROWS,
     )?;
-    validate_capture_collection(
-        "abyss.first_half.party",
-        document.abyss.first_half.party.len(),
-        MAX_CAPTURE_JSON_IMPORT_PARTY_ROWS,
-    )?;
-    validate_capture_collection(
-        "abyss.second_half.party",
-        document.abyss.second_half.party.len(),
-        MAX_CAPTURE_JSON_IMPORT_PARTY_ROWS,
-    )?;
+    for (field, half) in [
+        ("abyss.first_half.party", &document.abyss.first_half),
+        ("abyss.middle_half.party", &document.abyss.middle_half),
+        ("abyss.second_half.party", &document.abyss.second_half),
+    ] {
+        validate_capture_collection(field, half.party.len(), MAX_CAPTURE_JSON_IMPORT_PARTY_ROWS)?;
+    }
     validate_capture_collection(
         "empty_curtain",
         document.empty_curtain.len(),
@@ -8557,6 +8571,10 @@ fn validate_capture_export_metadata(
         (
             "abyss.first_half_at_unix",
             document.abyss.first_half_at_unix,
+        ),
+        (
+            "abyss.middle_half_at_unix",
+            document.abyss.middle_half_at_unix,
         ),
         (
             "abyss.second_half_at_unix",
@@ -8623,6 +8641,7 @@ fn validate_capture_export_party(
         .first_half
         .party
         .iter()
+        .chain(document.abyss.middle_half.party.iter())
         .chain(document.abyss.second_half.party.iter())
     {
         validate_capture_text(
@@ -8640,6 +8659,7 @@ fn validate_capture_export_party(
     }
     for (field, half) in [
         ("abyss.first_half", &document.abyss.first_half),
+        ("abyss.middle_half", &document.abyss.middle_half),
         ("abyss.second_half", &document.abyss.second_half),
     ] {
         for value in [

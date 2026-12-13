@@ -1,4 +1,4 @@
-//! Native v6/v7 RPC parameter grammar, including the qualified v7 damage triples.
+//! Native v6–v8 RPC parameter grammar, including the v7+ damage triples.
 //! Unknown branches/extra arrays fail visibly; no arbitrary byte-pattern search.
 use super::*;
 
@@ -7,6 +7,13 @@ const MAX_RPC_BITS: usize = 8 * 1024 * 1024;
 const V6_REQUEST_FLAGS_BITS: usize = 5;
 const V7_REQUEST_FLAGS_BITS: usize = 7;
 const V7_DAMAGE_WRAPPERS_MARKER: u64 = 1;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum SettlementFormat {
+    V6,
+    V7,
+    V8,
+}
 
 pub(crate) struct Bits<'a> {
     pub(crate) data: &'a [u8],
@@ -232,8 +239,8 @@ fn nested_map(r: &mut Bits<'_>) -> Result<(), Error> {
 }
 
 fn netfight(r: &mut Bits<'_>, message: i64) -> Result<RequestTarget, Error> {
-    let version = r.take(8)?;
-    if !matches!(version, 6 | 7) {
+    let version = r.take(8)? as u8;
+    if !matches!(version, 6..=8) {
         return Err(Error::Unsupported);
     }
     let values = wrappers(r)?;
@@ -270,7 +277,7 @@ fn netfight(r: &mut Bits<'_>, message: i64) -> Result<RequestTarget, Error> {
     }
     // v7 expands this opaque flag region by two bits. It is framing, not
     // evidence of critical hits or damage categories.
-    r.take(if version == 7 {
+    r.take(if version >= 7 {
         V7_REQUEST_FLAGS_BITS
     } else {
         V6_REQUEST_FLAGS_BITS
@@ -281,8 +288,8 @@ fn netfight(r: &mut Bits<'_>, message: i64) -> Result<RequestTarget, Error> {
     for _ in 0..6 {
         r.boolean()?;
     }
-    r.take(2)?;
-    r.take(1)?;
+    // v8 adds a 32-bit field to the opaque three-bit request tail.
+    r.take(if version == 8 { 35 } else { 3 })?;
     let profile = [
         (17, 24),
         (12, 4),
@@ -307,6 +314,7 @@ fn netfight(r: &mut Bits<'_>, message: i64) -> Result<RequestTarget, Error> {
         f32::from_bits(raw).is_finite().then_some(raw)
     };
     Ok(RequestTarget {
+        netfight_version: Some(version),
         source,
         target,
         effect_index,
@@ -348,23 +356,16 @@ pub fn decode_request(data: &[u8], bits: usize, channel: u32) -> Result<Request,
 }
 
 pub fn decode_settlement(data: &[u8], bits: usize, channel: u32) -> Result<Settlement, Error> {
-    decode_settlement_format(data, bits, channel, false)
+    decode_settlement_format(data, bits, channel, SettlementFormat::V6)
 }
 
-pub(super) fn decode_settlement_v7(
+pub(super) fn decode_settlement_format(
     data: &[u8],
     bits: usize,
     channel: u32,
+    format: SettlementFormat,
 ) -> Result<Settlement, Error> {
-    decode_settlement_format(data, bits, channel, true)
-}
-
-fn decode_settlement_format(
-    data: &[u8],
-    bits: usize,
-    channel: u32,
-    v7: bool,
-) -> Result<Settlement, Error> {
+    let triples = format != SettlementFormat::V6;
     let mut r = Bits::new(data, bits)?;
     r.present()?;
     let message = r.take(64)? as i64;
@@ -384,11 +385,11 @@ fn decode_settlement_format(
         }
         // The v7 target observed in the qualified capture prefixes its flat
         // damage wrappers with this marker. Other marker values need wire evidence.
-        if v7 && r.take(32)? != V7_DAMAGE_WRAPPERS_MARKER {
+        if triples && r.take(32)? != V7_DAMAGE_WRAPPERS_MARKER {
             return Err(Error::Unsupported);
         }
         let raw = wrappers(&mut r)?;
-        let stride = if v7 { 3 } else { 2 };
+        let stride = if triples { 3 } else { 2 };
         if !raw.len().is_multiple_of(stride) {
             return Err(Error::Unsupported);
         }
@@ -400,7 +401,7 @@ fn decode_settlement_format(
             }
             let damage = delta.checked_neg().ok_or(Error::InvalidValue)?;
             let display_type = values[1].u32(31)? as i32;
-            if v7 {
+            if triples {
                 // UETools test-server's CombatSettlementFormat confirms this
                 // third enum is the text color, independent of the damage category.
                 values[2].u32(31)?;
@@ -439,7 +440,7 @@ fn decode_settlement_format(
         });
     }
     let timestamp_bits = r.take(64)?;
-    r.take(3)?;
+    r.take(if format == SettlementFormat::V8 { 4 } else { 3 })?;
     r.name()?;
     r.finish()?;
     Ok(Settlement {
@@ -479,6 +480,14 @@ pub(crate) mod tests {
             self.put(value, bytes * 8);
         }
 
+        fn player(&mut self) {
+            self.put(1, 3);
+            self.put(0, 1); // text FName
+            self.put(5, 32);
+            self.put(u64::from(u32::from_le_bytes(*b"1078")), 32);
+            self.put(0, 8 + 32);
+        }
+
         fn actor(&mut self) {
             self.put(0, 3);
             for word in [1, 2, 3, 4, 0, 0, 0] {
@@ -487,73 +496,203 @@ pub(crate) mod tests {
         }
     }
 
+    fn exchange(version: u64, effect: u32) -> (Writer, Writer) {
+        let mut request = Writer::default();
+        request.put(1, 1);
+        request.put(4, 32);
+        for (tag, value, bytes) in [(31, 0, 4), (7, 7, 8), (6, 0, 4), (13, 123, 8)] {
+            request.wrapper(tag, value, bytes);
+        }
+        request.put(1, 1);
+        request.put(1, 16);
+        request.put(version, 8);
+        request.put(0, 32); // calculation wrappers
+        request.put(0, 32); // diagnostic wrappers
+        request.put(7, 64);
+        request.player();
+        request.actor();
+        request.put(4, 4); // compact effect is present
+        request.put(u64::from(effect), 32);
+        for _ in 0..4 {
+            request.put(0, 32); // auxiliary arrays and maps
+        }
+        request.put(2, 4);
+        for _ in 0..4 {
+            request.put(0, 32); // branch 2 calculation fields
+        }
+        request.put(0, if version >= 7 { 7 } else { 5 });
+        request.put(0, 32); // optional string is absent
+        for value in [1, 0, 1, 0, 0, 1] {
+            request.put(value, 32);
+        }
+        request.put(0, 2);
+        if version == 8 {
+            request.put(1, 32);
+        }
+        request.put(0, 1);
+        let mut settlement = Writer::default();
+        settlement.put(1, 1);
+        settlement.put(7, 64);
+        settlement.player();
+        settlement.put(1, 16);
+        settlement.actor();
+        settlement.put(u64::from(300f32.to_bits()), 32);
+        for _ in 0..3 {
+            settlement.put(0, 32); // death, shield damage, lock target
+        }
+        if version >= 7 {
+            settlement.put(1, 32); // v7 damage wrapper marker
+        }
+        settlement.put(if version >= 7 { 6 } else { 4 }, 32);
+        for (damage, display, color) in [(200, 22, 4), (30, 0, 8)] {
+            settlement.wrapper(6, u64::from((-damage) as u32), 4);
+            settlement.wrapper(31, display, 4);
+            if version >= 7 {
+                settlement.wrapper(31, color, 4);
+            }
+        }
+        settlement.put(0, 16); // extra damage
+        settlement.put(0, 16); // recoveries
+        settlement.put(123, 64);
+        settlement.put(0, if version == 8 { 4 } else { 3 });
+        settlement.put(1, 1);
+        settlement.put(0, 8); // hardcoded reaction name
+        (request, settlement)
+    }
+
+    // A single unreliable actor RPC. Both observed v8 indices occupy eight
+    // bits and these synthetic field and block lengths use two packed bytes.
+    fn controller_packet(index: u64, rpc: Writer) -> Vec<u8> {
+        let mut packet = Writer::default();
+        packet.put(12, 6);
+        packet.put(0, 64);
+        packet.put(0, 4); // no packet info, control, pause or reliability
+        packet.put(6, 8); // packed channel 3
+        packet.put(0, 3);
+        packet.put((rpc.bits + 42) as u64, 13);
+        packet.put(2, 2); // actor, no layout
+        for size in [rpc.bits + 24, rpc.bits] {
+            packet.put(((size & 127) * 2 + 1) as u64, 8);
+            packet.put(((size >> 7) * 2) as u64, 8);
+            if size != rpc.bits {
+                packet.put(index, 8);
+            }
+        }
+        for (i, byte) in rpc.bytes.iter().enumerate() {
+            packet.put(u64::from(*byte), (rpc.bits - i * 8).min(8));
+        }
+        packet.put(3, 2); // inner and outer termination bits
+        packet.bytes
+    }
+
     #[test]
-    fn v6_and_v7_damage_exchange_preserves_amounts_and_display_categories() {
-        for version in [6, 7] {
-            let mut request = Writer::default();
-            request.put(1, 1);
-            request.put(4, 32);
-            for (tag, value, bytes) in [(31, 0, 4), (7, 7, 8), (6, 0, 4), (13, 123, 8)] {
-                request.wrapper(tag, value, bytes);
-            }
-            request.put(1, 1);
-            request.put(1, 16);
-            request.put(version, 8);
-            request.put(0, 32); // calculation wrappers
-            request.put(0, 32); // diagnostic wrappers
-            request.put(7, 64);
-            request.actor();
-            request.actor();
-            request.put(4, 4); // compact effect is present
-            request.put(17, 32);
-            for _ in 0..4 {
-                request.put(0, 32); // auxiliary arrays and maps
-            }
-            request.put(2, 4);
-            for _ in 0..4 {
-                request.put(0, 32); // branch 2 calculation fields
-            }
-            request.put(0, if version == 7 { 7 } else { 5 });
-            request.put(0, 32); // optional string is absent
-            for value in [1, 0, 1, 0, 0, 1] {
-                request.put(value, 32);
-            }
-            request.put(0, 3);
+    fn v8_automatic_capture_only_publishes_a_matched_exchange() {
+        use crate::engine::parser::{CHARACTER_DATA_PATH, load_characters};
+        use std::{net::Ipv4Addr, path::Path};
+
+        let mut auto = automatic::Automatic::bundled().unwrap();
+        let characters = load_characters(Path::new(CHARACTER_DATA_PATH)).unwrap();
+        let local = Ipv4Addr::new(192, 168, 1, 2);
+        let remote = Ipv4Addr::new(192, 0, 2, 1);
+        let (request, settlement) = exchange(8, 17);
+        let reply = controller_packet(150, settlement);
+        assert!(
+            auto.datagram(
+                remote,
+                456,
+                local,
+                123,
+                Some(local),
+                &reply,
+                Some(1.0),
+                &characters,
+                true
+            )
+            .is_empty()
+        );
+        let result = auto.datagram(
+            local,
+            123,
+            remote,
+            456,
+            Some(local),
+            &controller_packet(101, request),
+            Some(2.0),
+            &characters,
+            true,
+        );
+        assert!(auto.ready);
+        assert_eq!(
+            result
+                .last()
+                .unwrap()
+                .hits
+                .iter()
+                .map(|hit| hit.damage)
+                .sum::<f64>(),
+            230.0
+        );
+        assert!(
+            auto.datagram(
+                remote,
+                456,
+                local,
+                123,
+                Some(local),
+                &reply,
+                Some(3.0),
+                &characters,
+                true
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn nitsa_ultimate_uses_the_request_version_even_when_settlement_arrives_first() {
+        use crate::engine::{
+            model::PSYCHIC_DAMAGE,
+            parser::{CHARACTER_DATA_PATH, load_characters},
+        };
+        let characters = load_characters(std::path::Path::new(CHARACTER_DATA_PATH)).unwrap();
+        let catalog = SkillCatalog::bundled().unwrap();
+        for (version, format, index, attribute, category) in [
+            (7, SettlementFormat::V7, 7040, "魂", "魂"),
+            (7, SettlementFormat::V7, 7041, "心灵", PSYCHIC_DAMAGE),
+            (8, SettlementFormat::V8, 7040, "心灵", PSYCHIC_DAMAGE),
+            (8, SettlementFormat::V8, 7041, "魂", "魂"),
+        ] {
+            let (req, resp) = exchange(version, index);
+            let mut ledger = Ledger::new(1, catalog.clone());
+            let settlement = decode_settlement_format(&resp.bytes, resp.bits, 3, format).unwrap();
+            let early = ledger.settlement(settlement).unwrap().unwrap();
+            assert!(early.rows.iter().all(|row| row.damage_attribute.is_none()));
+            let request = decode_request(&req.bytes, req.bits, 3).unwrap();
+            let change = ledger.request(request).unwrap().unwrap();
+            let hits = application::project(change, "mixed", "test", 1.0, &characters, true).hits;
+            assert_eq!(hits[0].attack_type.as_deref(), Some("倾陷伤害"));
+            assert_eq!(hits[0].damage_attribute, None);
+            assert_eq!(hits[1].ability_name.as_deref(), Some("GA_Nitsa_UltraSkill"));
+            assert_eq!(hits[1].damage_attribute.as_deref(), Some(attribute));
+            assert_eq!(hits[1].attack_type.as_deref(), Some(category));
+            assert_eq!(hits[1].damage, 30.0);
+        }
+    }
+
+    #[test]
+    fn damage_exchange_preserves_amounts_and_display_categories() {
+        for (version, format) in [
+            (6, SettlementFormat::V6),
+            (7, SettlementFormat::V7),
+            (8, SettlementFormat::V8),
+        ] {
+            let (request, settlement) = exchange(version, 17);
             let decoded_request = decode_request(&request.bytes, request.bits, 3).unwrap();
             assert_eq!(decoded_request.targets[0].effect_index, Some(17));
             assert!(decode_request(&request.bytes, request.bits - 1, 3).is_err());
 
-            let mut settlement = Writer::default();
-            settlement.put(1, 1);
-            settlement.put(7, 64);
-            settlement.actor();
-            settlement.put(1, 16);
-            settlement.actor();
-            settlement.put(u64::from(300f32.to_bits()), 32);
-            for _ in 0..3 {
-                settlement.put(0, 32); // death, shield damage, lock target
-            }
-            if version == 7 {
-                settlement.put(1, 32); // v7 damage wrapper marker
-            }
-            settlement.put(if version == 7 { 6 } else { 4 }, 32);
-            for (damage, display, color) in [(200, 22, 4), (30, 0, 8)] {
-                settlement.wrapper(6, u64::from((-damage) as u32), 4);
-                settlement.wrapper(31, display, 4);
-                if version == 7 {
-                    settlement.wrapper(31, color, 4);
-                }
-            }
-            settlement.put(0, 16); // extra damage
-            settlement.put(0, 16); // recoveries
-            settlement.put(123, 64);
-            settlement.put(0, 3);
-            settlement.put(1, 1);
-            settlement.put(0, 8); // hardcoded reaction name
-            let decode = if version == 7 {
-                decode_settlement_v7
-            } else {
-                decode_settlement
+            let decode = |bytes: &[u8], bits, channel| {
+                decode_settlement_format(bytes, bits, channel, format)
             };
             let decoded = decode(&settlement.bytes, settlement.bits, 3).unwrap();
             assert_eq!(decoded.key, decoded_request.key);

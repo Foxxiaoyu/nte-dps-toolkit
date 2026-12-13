@@ -48,7 +48,11 @@ describe("character build presentation", () => {
     expect(panelImage("avatar", "1004")).toContain("player_004");
     expect(panelImage("avatar", "not_a_real_id")).toBeNull();
     expect(panelImage("character", "1042")).toContain("heiyu");
+    expect(panelImage("character", "1044")).toContain("980_Fashion_1044_0");
+    expect(panelImage("character", "1078")).toContain("980_Fashion_1078_0");
     expect(panelImage("arc", "fork_twinbirds")).toContain("fork_twinbirds_256");
+    expect(panelImage("arc", "fork_ellie")).toContain("fork_ellie_256");
+    expect(panelImage("arc", "fork_nitsa")).toContain("fork_nitsa_256");
     expect(panelImage("equipment", "Psyche_orange")).toContain("kongmu");
     expect(panelImage("equipment", "cell2_style1_1_Orange")).toContain(
       "Equip41",
