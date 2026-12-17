@@ -431,10 +431,7 @@ fn localized_character_name(
     language: Language,
     fallback: &str,
 ) -> String {
-    let candidate = info.map(|value| match language {
-        Language::SimplifiedChinese => value.name_zh.trim(),
-        Language::English | Language::Japanese => value.name_en.trim(),
-    });
+    let candidate = info.map(|value| value.localized_name(language).trim());
     candidate
         .filter(|value| !value.is_empty())
         .unwrap_or(fallback)
@@ -702,9 +699,8 @@ mod tests {
         let info = CharacterInfo {
             name_zh: "娜娜莉".to_owned(),
             name_en: "Nanally".to_owned(),
-            color: None,
-            avatar: None,
-            attribute: None,
+            name_ja: "ナナリ".to_owned(),
+            ..Default::default()
         };
 
         assert_eq!(
@@ -717,15 +713,13 @@ mod tests {
         );
         assert_eq!(
             localized_character_name(1, Some(&info), Language::Japanese, "fallback"),
-            "Nanally"
+            "ナナリ"
         );
 
         let within_budget = CharacterInfo {
             name_zh: "界".repeat(43),
             name_en: "x".repeat(129),
-            color: None,
-            avatar: None,
-            attribute: None,
+            ..Default::default()
         };
         let mut budget = MainDpsTextBudget::default();
         assert_eq!(
@@ -765,8 +759,8 @@ mod tests {
             name_zh: oversized.clone(),
             name_en: oversized.clone(),
             color: Some(oversized.clone()),
-            avatar: None,
             attribute: Some(oversized),
+            ..Default::default()
         };
         let characters = std::collections::HashMap::from([(7, info)]);
         let row = HudCharacterSnapshot {

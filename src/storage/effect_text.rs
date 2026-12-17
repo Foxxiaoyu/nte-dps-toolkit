@@ -20,6 +20,13 @@ pub enum EffectTextError {
 #[derive(Deserialize)]
 struct Catalog {
     entries: HashMap<String, Entry>,
+    #[serde(default)]
+    translations: HashMap<String, Translation>,
+}
+#[derive(Deserialize)]
+struct Translation {
+    en: String,
+    ja: String,
 }
 #[derive(Deserialize)]
 struct Entry {
@@ -114,6 +121,14 @@ fn format_description(
 }
 
 impl Catalog {
+    fn translated<'a>(&'a self, source: &'a str, language: Language) -> &'a str {
+        match language {
+            Language::SimplifiedChinese => source,
+            Language::English => self.translations.get(source).map_or(source, |t| &t.en),
+            Language::Japanese => self.translations.get(source).map_or(source, |t| &t.ja),
+        }
+    }
+
     fn localize(&self, effect: &mut Effect, language: Language) {
         let entry = self.entries.get(&key(&effect.key));
         let recorded = effect
@@ -125,7 +140,7 @@ impl Catalog {
         let native_name = strip_tags(&effect.name);
         let missing_name = native_name.is_empty() || key(&native_name) == key(&effect.key);
         if let Some(entry) = entry {
-            let name = strip_tags(&entry.name);
+            let name = strip_tags(self.translated(&entry.name, language));
             let origin_label = match entry.origin {
                 Origin::Ability => Some("Skill effect: {0}"),
                 Origin::Awakening => Some("Awakening effect: {0}"),
@@ -139,26 +154,27 @@ impl Catalog {
                     None if entry.origin == Origin::Tag => t_for(language, &name),
                     None => name,
                 };
+            } else if native_name == strip_tags(&entry.name) {
+                effect.name = name;
             } else {
                 effect.name = native_name;
             }
-            let resource_description = strip_tags(&entry.description);
-            let template = if native_description.is_empty() {
-                &resource_description
+            // Match the original template before translating or applying resource parameters.
+            let missing_description = native_description.is_empty();
+            let use_resource =
+                missing_description || native_description == strip_tags(&entry.description);
+            let template = if use_resource {
+                strip_tags(self.translated(&entry.description, language))
             } else {
-                &native_description
+                native_description
             };
-            // Never apply current resource parameters to a different historical template.
-            let parameters = if !recorded && template == &resource_description {
+            let parameters = if !recorded && use_resource {
                 entry.parameters.as_slice()
             } else {
                 &[]
             };
-            effect.description = format_description(template, parameters, recorded, language);
-            if native_description.is_empty()
-                && origin_label.is_some()
-                && !effect.description.is_empty()
-            {
+            effect.description = format_description(&template, parameters, recorded, language);
+            if missing_description && origin_label.is_some() && !effect.description.is_empty() {
                 effect.description = format!(
                     "{}\n{}",
                     t_for(language, "Related resource description:"),
@@ -251,6 +267,27 @@ mod tests {
             assert!(!row.description.contains("{0}"));
         }
     }
+    #[test]
+    fn translated_effects_preserve_values_and_distinct_historical_text() {
+        let catalog = CATALOG.as_ref().unwrap();
+        for (language, name, duration) in [
+            (Language::English, "Devour", "Devour Duration: 180s"),
+            (
+                Language::Japanese,
+                "飲み込む",
+                "「飲み込む」に必要な時間：180秒",
+            ),
+        ] {
+            let mut row = effect("GE_Sagiri_BranchCD1_C");
+            catalog.localize(&mut row, language);
+            assert_eq!(row.name, name);
+            assert!(row.description.starts_with(duration));
+            row.description = "历史效果持续90秒".into();
+            catalog.localize(&mut row, language);
+            assert_eq!(row.description, "历史效果持续90秒");
+        }
+    }
+
     #[test]
     fn resource_parameters_and_unrecorded_runtime_magnitudes_stay_distinct() {
         let catalog = CATALOG.as_ref().unwrap();

@@ -5197,7 +5197,7 @@ fn gameplay_effect_confirms_session_hit(
     let Some(character) = characters.get(&hit.char_id) else {
         return false;
     };
-    let name = character.name_en.trim();
+    let name = character.effect_owner_token();
     !name.is_empty()
         && effect_name
             .split(|character: char| !character.is_ascii_alphanumeric())
@@ -5629,7 +5629,7 @@ fn reattribute_hit_from_damage_record_owner(
             .is_some_and(|effect_name| {
                 is_known_outgoing_damage_effect(effect_name, None)
                     && characters.get(&character_id).is_some_and(|character| {
-                        let owner_name = character.name_en.trim().as_bytes();
+                        let owner_name = character.effect_owner_token().as_bytes();
                         !owner_name.is_empty()
                             && effect_name
                                 .as_bytes()

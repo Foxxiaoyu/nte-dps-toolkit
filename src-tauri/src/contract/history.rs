@@ -541,11 +541,7 @@ fn localized_character_name(
     let Some(info) = characters.get(&char_id) else {
         return fallback.to_owned();
     };
-    let candidate = if language == Language::SimplifiedChinese {
-        info.name_zh.trim()
-    } else {
-        info.name_en.trim()
-    };
+    let candidate = info.localized_name(language).trim();
     if !candidate.is_empty() {
         candidate.to_owned()
     } else {

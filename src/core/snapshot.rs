@@ -484,11 +484,8 @@ mod tests {
         HashMap::from([(
             1020,
             CharacterInfo {
-                name_zh: String::new(),
                 name_en: "Haniel".to_owned(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )])
     }

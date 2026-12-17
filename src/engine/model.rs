@@ -4,6 +4,8 @@ const ABYSS_RESTART_STAGE_WINDOW_SECONDS: f64 = 10.0;
 
 use serde::{Deserialize, Serialize};
 
+use crate::storage::i18n::Language;
+
 /// Follow-up and server-correction producers retain at most 256 pending hits.
 /// Keep twice that window so a reliable event burst can overtake newly decoded
 /// hits without turning a single mutation into a scan of the complete combat
@@ -82,8 +84,12 @@ fn team_dps_export_version() -> u32 {
     TEAM_DPS_EXPORT_VERSION
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct CharacterInfo {
+    #[serde(default)]
+    pub codename: String,
+    #[serde(default)]
+    pub name_ja: String,
     #[serde(default)]
     pub name_zh: String,
     #[serde(default)]
@@ -94,6 +100,25 @@ pub struct CharacterInfo {
     pub avatar: Option<String>,
     #[serde(default)]
     pub attribute: Option<String>,
+}
+
+impl CharacterInfo {
+    pub fn localized_name(&self, language: Language) -> &str {
+        match language {
+            Language::SimplifiedChinese => &self.name_zh,
+            Language::Japanese if !self.name_ja.is_empty() => &self.name_ja,
+            Language::English | Language::Japanese => &self.name_en,
+        }
+    }
+
+    pub(crate) fn effect_owner_token(&self) -> &str {
+        // Older character tables used name_en for the internal asset identifier.
+        if self.codename.is_empty() {
+            self.name_en.trim()
+        } else {
+            self.codename.trim()
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]

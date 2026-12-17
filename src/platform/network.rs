@@ -216,8 +216,8 @@ fn find_process_id(executable: &str) -> Result<Option<u32>, NetworkProbeFailure>
 
 fn tcp_connections_for_pid(pid: u32) -> Result<Vec<GameNetwork>, NetworkProbeFailure> {
     const MAX_TCP_TABLE_ATTEMPTS: usize = 3;
-    // SAFETY: The buffer size is obtained from GetExtendedTcpTable and rows are read unaligned
-    // because the table starts immediately after its 32-bit count.
+    // SAFETY: Query the size with a null output pointer, then provide writable
+    // storage of exactly the byte count passed in size on each attempt.
     unsafe {
         let mut size = 0_u32;
         let first = GetExtendedTcpTable(
@@ -238,9 +238,10 @@ fn tcp_connections_for_pid(pid: u32) -> Result<Vec<GameNetwork>, NetworkProbeFai
             ));
         }
 
-        let mut buffer = Vec::new();
-        let mut returned_size = 0_usize;
-        for attempt in 0..MAX_TCP_TABLE_ATTEMPTS {
+        let mut buffer = Vec::<u8>::new();
+        let mut attempts = 0;
+        loop {
+            attempts += 1;
             let requested_size = size as usize;
             if requested_size < size_of::<u32>() || requested_size > MAX_TCP_TABLE_BYTES {
                 return Err(NetworkProbeFailure::new(
@@ -258,10 +259,15 @@ fn tcp_connections_for_pid(pid: u32) -> Result<Vec<GameNetwork>, NetworkProbeFai
                 0,
             );
             if result == 0 {
-                returned_size = size as usize;
-                break;
+                let table = buffer.get(..size as usize).ok_or_else(|| {
+                    NetworkProbeFailure::new(
+                        NetworkProbeErrorCode::TcpTableInvalidSize,
+                        format!("GetExtendedTcpTable returned invalid buffer size {size}"),
+                    )
+                })?;
+                return parse_tcp_table(table, pid);
             }
-            if result == ERROR_INSUFFICIENT_BUFFER && attempt + 1 < MAX_TCP_TABLE_ATTEMPTS {
+            if result == ERROR_INSUFFICIENT_BUFFER && attempts < MAX_TCP_TABLE_ATTEMPTS {
                 continue;
             }
             return Err(NetworkProbeFailure::new(
@@ -269,49 +275,49 @@ fn tcp_connections_for_pid(pid: u32) -> Result<Vec<GameNetwork>, NetworkProbeFai
                 format!("GetExtendedTcpTable failed with Win32 error {result}"),
             ));
         }
-        if returned_size < size_of::<u32>() || returned_size > buffer.len() {
-            return Err(NetworkProbeFailure::new(
-                NetworkProbeErrorCode::TcpTableInvalidSize,
-                format!("GetExtendedTcpTable returned invalid buffer size {returned_size}"),
-            ));
-        }
-        let count = ptr::read_unaligned(buffer.as_ptr().cast::<u32>()) as usize;
-        let rows_start = buffer.as_ptr().add(size_of::<u32>());
-        let available_rows =
-            returned_size.saturating_sub(size_of::<u32>()) / size_of::<MIB_TCPROW_OWNER_PID>();
-        if count > available_rows {
-            return Err(NetworkProbeFailure::new(
-                NetworkProbeErrorCode::TcpTableMalformed,
-                format!(
-                    "GetExtendedTcpTable declared {count} rows but only {available_rows} are available"
-                ),
-            ));
-        }
-        let mut connections = Vec::new();
-        for index in 0..count {
-            let row = ptr::read_unaligned(
-                rows_start
-                    .add(index * size_of::<MIB_TCPROW_OWNER_PID>())
-                    .cast::<MIB_TCPROW_OWNER_PID>(),
-            );
-            if row.dwOwningPid != pid || row.dwState != MIB_TCP_STATE_ESTABLISHED {
-                continue;
-            }
-            let local_ip = Ipv4Addr::from(row.dwLocalAddr.to_ne_bytes());
-            let remote_ip = Ipv4Addr::from(row.dwRemoteAddr.to_ne_bytes());
-            if local_ip.is_loopback() || local_ip.is_unspecified() || remote_ip.is_unspecified() {
-                continue;
-            }
-            connections.push(GameNetwork {
-                pid,
-                local_ip,
-                remote_ip,
-                remote_port: decode_port(row.dwRemotePort),
-            });
-        }
-        connections.sort_by_key(|row| (row.remote_port != GAME_TCP_PORT, row.remote_port));
-        Ok(connections)
     }
+}
+
+fn parse_tcp_table(table: &[u8], pid: u32) -> Result<Vec<GameNetwork>, NetworkProbeFailure> {
+    let Some((header, data)) = table.split_first_chunk::<4>() else {
+        return Err(NetworkProbeFailure::new(
+            NetworkProbeErrorCode::TcpTableInvalidSize,
+            "GetExtendedTcpTable returned a truncated header",
+        ));
+    };
+    let count = u32::from_ne_bytes(*header) as usize;
+    let (rows, _) = data.as_chunks::<{ size_of::<MIB_TCPROW_OWNER_PID>() }>();
+    if count > rows.len() {
+        return Err(NetworkProbeFailure::new(
+            NetworkProbeErrorCode::TcpTableMalformed,
+            format!(
+                "GetExtendedTcpTable declared {count} rows but only {} are available",
+                rows.len()
+            ),
+        ));
+    }
+    let mut connections = Vec::new();
+    for bytes in &rows[..count] {
+        // SAFETY: Each chunk holds one complete row of DWORDs. All bit patterns
+        // are valid and read_unaligned does not require a DWORD-aligned slice.
+        let row = unsafe { ptr::read_unaligned(bytes.as_ptr().cast::<MIB_TCPROW_OWNER_PID>()) };
+        if row.dwOwningPid != pid || row.dwState != MIB_TCP_STATE_ESTABLISHED {
+            continue;
+        }
+        let local_ip = Ipv4Addr::from(row.dwLocalAddr.to_ne_bytes());
+        let remote_ip = Ipv4Addr::from(row.dwRemoteAddr.to_ne_bytes());
+        if local_ip.is_loopback() || local_ip.is_unspecified() || remote_ip.is_unspecified() {
+            continue;
+        }
+        connections.push(GameNetwork {
+            pid,
+            local_ip,
+            remote_ip,
+            remote_port: decode_port(row.dwRemotePort),
+        });
+    }
+    connections.sort_by_key(|row| (row.remote_port != GAME_TCP_PORT, row.remote_port));
+    Ok(connections)
 }
 
 fn decode_port(value: u32) -> u16 {
@@ -336,6 +342,31 @@ mod tests {
             remote_ip: "203.0.113.9".parse().expect("fixture remote IP"),
             remote_port,
         }
+    }
+
+    #[test]
+    fn tcp_table_matches_game_pid_after_an_unrelated_row() {
+        let mut table = 2_u32.to_ne_bytes().to_vec();
+        for pid in [7, 42] {
+            let row = [
+                MIB_TCP_STATE_ESTABLISHED,
+                u32::from_ne_bytes([192, 168, 1, 2]),
+                0,
+                u32::from_ne_bytes([203, 0, 113, 9]),
+                u32::from(GAME_TCP_PORT.to_be()),
+                pid,
+            ];
+            table.extend(row.into_iter().flat_map(u32::to_ne_bytes));
+        }
+        assert_eq!(
+            parse_tcp_table(&table, 42),
+            Ok(vec![connection(42, GAME_TCP_PORT)])
+        );
+        table.pop();
+        assert_eq!(
+            parse_tcp_table(&table, 42).unwrap_err().code,
+            NetworkProbeErrorCode::TcpTableMalformed
+        );
     }
 
     #[test]

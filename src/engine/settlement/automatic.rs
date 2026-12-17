@@ -435,9 +435,7 @@ mod tests {
             CharacterInfo {
                 name_zh: "角色".into(),
                 name_en: "Player".into(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )])
     }

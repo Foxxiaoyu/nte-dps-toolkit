@@ -294,10 +294,9 @@ pub(super) fn character_name(
     characters: &HashMap<u32, CharacterInfo>,
     language: Language,
 ) -> String {
-    let localized = characters.get(&id).map(|character| match language {
-        Language::SimplifiedChinese => character.name_zh.as_str(),
-        Language::English | Language::Japanese => character.name_en.as_str(),
-    });
+    let localized = characters
+        .get(&id)
+        .map(|character| character.localized_name(language));
     let selected = localized
         .filter(|name| !name.is_empty())
         .or_else(|| (!fallback.is_empty()).then_some(fallback))
@@ -399,8 +398,7 @@ mod tests {
                 name_zh: "第一".to_owned(),
                 name_en: "First localized".to_owned(),
                 color: Some("#123abc".to_owned()),
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 

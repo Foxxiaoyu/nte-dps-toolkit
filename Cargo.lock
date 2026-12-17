@@ -2139,7 +2139,7 @@ dependencies = [
 
 [[package]]
 name = "nte-dps-tool"
-version = "0.4.9"
+version = "0.4.10"
 dependencies = [
  "aes",
  "anyhow",
@@ -2163,7 +2163,7 @@ dependencies = [
 
 [[package]]
 name = "nte-dps-tool-tauri"
-version = "0.4.9"
+version = "0.4.10"
 dependencies = [
  "log",
  "nte-dps-tool",

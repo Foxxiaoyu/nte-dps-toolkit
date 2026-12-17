@@ -906,10 +906,7 @@ fn localized_character_name(
     language: Language,
     fallback: &str,
 ) -> String {
-    let candidate = info.map(|value| match language {
-        Language::SimplifiedChinese => value.name_zh.trim(),
-        Language::English | Language::Japanese => value.name_en.trim(),
-    });
+    let candidate = info.map(|value| value.localized_name(language).trim());
     candidate
         .filter(|value| !value.is_empty())
         .unwrap_or(fallback)

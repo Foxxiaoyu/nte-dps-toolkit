@@ -301,10 +301,8 @@ mod tests {
             1,
             CharacterInfo {
                 name_zh: "角色".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
                 attribute: Some("灵".to_owned()),
+                ..Default::default()
             },
         )]);
         let mut value = hit(HitDirection::Outgoing, true, Some("环合·创生"));

@@ -183,12 +183,45 @@ def build(content):
             ambiguous.append(key)
     return {"sources": sources, "entries": entries, "ambiguous": ambiguous}
 
+def translations(entries, localization):
+    """Use a translation only when the complete source has one unambiguous match."""
+    def catalog(locale):
+        path = localization / locale / "game.json"
+        if path.stat().st_size > MAX_SOURCE_TABLE_BYTES:
+            raise ValueError("Localization file exceeds size limit")
+        return json.loads(path.read_bytes())
+
+    def placeholders(value):
+        return sorted(re.findall(r"\{[^{}]+\}", value))
+
+    wanted = {row[field] for row in entries.values() for field in ("name", "description")}
+    wanted.discard("")
+    zh, en, ja = (catalog(locale) for locale in ("zh-CN", "en", "ja"))
+    matches = {}
+    for group, strings in zh.items():
+        for key, source in strings.items():
+            if source in wanted:
+                pair = (en.get(group, {}).get(key), ja.get(group, {}).get(key))
+                matches.setdefault(source, set()).add(pair)
+    result = {}
+    for source, pairs in sorted(matches.items()):
+        if len(pairs) != 1:
+            continue
+        english, japanese = next(iter(pairs))
+        if all(value and value.strip() and placeholders(value) == placeholders(source)
+               for value in (english, japanese)):
+            result[source] = {"en": english, "ja": japanese}
+    return result
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--content-root", type=Path, default=Path("NTE_Assets/CN/HT/Content"))
+    parser.add_argument("--localization", type=Path, default=Path("NTE_Assets/Global/HT/Content/Localization/Game"))
     parser.add_argument("--output", type=Path, default=Path("res/data/skills/effect_texts.json"))
     args = parser.parse_args()
     result = build(args.content_root)
+    if args.localization.is_dir():
+        result["translations"] = translations(result["entries"], args.localization)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf8")
     assert json.loads(args.output.read_bytes()) == result

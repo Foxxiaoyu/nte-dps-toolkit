@@ -306,16 +306,16 @@
       "attack_type": "Special Damage",
       "show_parent_ability": false,
       "damage_name_zh": "致约清算",
-      "damage_name_en": "致约清算",
-      "damage_name_ja": "致约清算"
+      "damage_name_en": "Pact Settlement",
+      "damage_name_ja": "誓約の清算"
     },
     "GE_Player_Kuhara_BudEnd_Damage": {
       "owner_character_id": 1055,
       "attack_type": "Special Damage",
       "show_parent_ability": false,
       "damage_name_zh": "致约清算",
-      "damage_name_en": "致约清算",
-      "damage_name_ja": "致约清算"
+      "damage_name_en": "Pact Settlement",
+      "damage_name_ja": "誓約の清算"
     },
     "GE_Player_Kuhara_Seed_Damage": {
       "owner_character_id": 1055,
@@ -357,8 +357,8 @@
       "use_server_damage": true,
       "max_hp_reduction_percent": 200,
       "damage_name_zh": "「噩梦」",
-      "damage_name_en": "「噩梦」",
-      "damage_name_ja": "「噩梦」"
+      "damage_name_en": "Nightmare",
+      "damage_name_ja": "「悪夢」"
     },
     "GE_Player_Shinku_ReactionAOE_Damage": {
       "owner_character_id": 1076,
@@ -382,8 +382,8 @@
       "attack_type": "Passive Damage",
       "show_parent_ability": false,
       "damage_name_zh": "威慑凝视",
-      "damage_name_en": "威慑凝视",
-      "damage_name_ja": "威慑凝视"
+      "damage_name_en": "Menacing Gaze",
+      "damage_name_ja": "見切り竜眼"
     },
     "GE_Player_Nitsa_Passive1_Damage": {
       "attack_type": "Passive Damage",
@@ -417,54 +417,54 @@
       "owner_character_id": 1008,
       "show_parent_ability": false,
       "damage_name_zh": "兽牙影刺",
-      "damage_name_en": "兽牙影刺",
-      "damage_name_ja": "兽牙影刺"
+      "damage_name_en": "Fang Thrust",
+      "damage_name_ja": "影獣牙突"
     },
     "GE_Player_Zankou_DotDamage": {
       "owner_character_id": 1036,
       "show_parent_ability": false,
       "damage_name_zh": "蚀心",
-      "damage_name_en": "蚀心",
-      "damage_name_ja": "蚀心"
+      "damage_name_en": "Heartwrench",
+      "damage_name_ja": "心蝕"
     },
     "GE_Player_Zankou_DotUltraDamage": {
       "owner_character_id": 1036,
       "show_parent_ability": false,
       "damage_name_zh": "鸩火",
-      "damage_name_en": "鸩火",
-      "damage_name_ja": "鸩火"
+      "damage_name_en": "Vile Ash",
+      "damage_name_ja": "毒炎"
     },
     "Buff_Reaction_5_new": {
       "show_parent_ability": false,
       "damage_name_zh": "浊燃",
-      "damage_name_en": "浊燃",
-      "damage_name_ja": "浊燃"
+      "damage_name_en": "Scorch",
+      "damage_name_ja": "濁燃"
     },
     "Buff_Reaction_4_new": {
       "show_parent_ability": false,
       "damage_name_zh": "黯星",
-      "damage_name_en": "黯星",
-      "damage_name_ja": "黯星"
+      "damage_name_en": "Nova",
+      "damage_name_ja": "暗星"
     },
     "Buff_Reaction_5_new_1036": {
       "show_parent_ability": false,
       "damage_name_zh": "浊燃",
-      "damage_name_en": "浊燃",
-      "damage_name_ja": "浊燃"
+      "damage_name_en": "Scorch",
+      "damage_name_ja": "濁燃"
     },
     "GE_Player_Mitsuki_Skill_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1070,
       "damage_name_zh": "华彩",
-      "damage_name_en": "华彩",
-      "damage_name_ja": "华彩"
+      "damage_name_en": "Cadenza",
+      "damage_name_ja": "カデンツァ"
     },
     "GE_Player_Lacrimosa_Skill1_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1004,
       "damage_name_zh": "起床气加载中",
-      "damage_name_en": "起床气加载中",
-      "damage_name_ja": "起床气加载中"
+      "damage_name_en": "Morning Tomato",
+      "damage_name_ja": "寝覚めロード中"
     },
     "GE_Player_Lacrimosa_UltraSkillModB_Damage": {
       "show_parent_ability": false,
@@ -554,36 +554,36 @@
       "show_parent_ability": false,
       "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
-      "damage_name_en": "极轨终结：沸血赤红",
-      "damage_name_ja": "极轨终结：沸血赤红"
+      "damage_name_en": "Ultimate: Crimson Fury",
+      "damage_name_ja": "EXレール終結：爆熱竜炎"
     },
     "GE_Player_Shinku_UltraSkill2_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
-      "damage_name_en": "极轨终结：沸血赤红",
-      "damage_name_ja": "极轨终结：沸血赤红"
+      "damage_name_en": "Ultimate: Crimson Fury",
+      "damage_name_ja": "EXレール終結：爆熱竜炎"
     },
     "GE_Player_Shinku_UltraSkill3_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
-      "damage_name_en": "极轨终结：沸血赤红",
-      "damage_name_ja": "极轨终结：沸血赤红"
+      "damage_name_en": "Ultimate: Crimson Fury",
+      "damage_name_ja": "EXレール終結：爆熱竜炎"
     },
     "GE_Player_Shinku_UltraSkill4_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
-      "damage_name_en": "极轨终结：沸血赤红",
-      "damage_name_ja": "极轨终结：沸血赤红"
+      "damage_name_en": "Ultimate: Crimson Fury",
+      "damage_name_ja": "EXレール終結：爆熱竜炎"
     },
     "GE_Player_Shinku_UltraSkill5_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1076,
       "damage_name_zh": "极轨终结：沸血赤红",
-      "damage_name_en": "极轨终结：沸血赤红",
-      "damage_name_ja": "极轨终结：沸血赤红"
+      "damage_name_en": "Ultimate: Crimson Fury",
+      "damage_name_ja": "EXレール終結：爆熱竜炎"
     },
     "GE_Player_Shinku_UltraSkill_Rage_Damage": {
       "show_parent_ability": false,
@@ -645,29 +645,29 @@
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
-      "damage_name_en": "绯影闪",
-      "damage_name_ja": "绯影闪"
+      "damage_name_en": "Sanguine Dash",
+      "damage_name_ja": "緋影閃"
     },
     "GE_Player_Zankou_Skill2_1_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
-      "damage_name_en": "绯影闪",
-      "damage_name_ja": "绯影闪"
+      "damage_name_en": "Sanguine Dash",
+      "damage_name_ja": "緋影閃"
     },
     "GE_Player_Zankou_Skill1_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
-      "damage_name_en": "绯影闪",
-      "damage_name_ja": "绯影闪"
+      "damage_name_en": "Sanguine Dash",
+      "damage_name_ja": "緋影閃"
     },
     "GE_Player_Zankou_Skill1_1_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "绯影闪",
-      "damage_name_en": "绯影闪",
-      "damage_name_ja": "绯影闪"
+      "damage_name_en": "Sanguine Dash",
+      "damage_name_ja": "緋影閃"
     },
     "GE_Player_Zankou_Skill4_Damage": {
       "show_parent_ability": false,
@@ -715,36 +715,36 @@
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "饲火",
-      "damage_name_en": "饲火",
-      "damage_name_ja": "饲火"
+      "damage_name_en": "Stoked Flame",
+      "damage_name_ja": "喰炎"
     },
     "GE_Player_Zankou_UltraSkill1_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
-      "damage_name_en": "焚天烬灭舞",
-      "damage_name_ja": "焚天烬灭舞"
+      "damage_name_en": "Inferno Flamenco",
+      "damage_name_ja": "灰燼の狂舞"
     },
     "GE_Player_Zankou_UltraSkill2_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
-      "damage_name_en": "焚天烬灭舞",
-      "damage_name_ja": "焚天烬灭舞"
+      "damage_name_en": "Inferno Flamenco",
+      "damage_name_ja": "灰燼の狂舞"
     },
     "GE_Player_Zankou_ForceUltraSkill1_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
-      "damage_name_en": "焚天烬灭舞",
-      "damage_name_ja": "焚天烬灭舞"
+      "damage_name_en": "Inferno Flamenco",
+      "damage_name_ja": "灰燼の狂舞"
     },
     "GE_Player_Zankou_ForceUltraSkill2_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1036,
       "damage_name_zh": "焚天烬灭舞",
-      "damage_name_en": "焚天烬灭舞",
-      "damage_name_ja": "焚天烬灭舞"
+      "damage_name_en": "Inferno Flamenco",
+      "damage_name_ja": "灰燼の狂舞"
     },
     "GE_Player_Zankou_MagicUltraSkill1_Damage": {
       "show_parent_ability": false,
@@ -764,22 +764,22 @@
       "show_parent_ability": false,
       "owner_character_id": 1091,
       "damage_name_zh": "普通攻击：恶灵大巴掌！",
-      "damage_name_en": "普通攻击：恶灵大巴掌！",
-      "damage_name_ja": "普通攻击：恶灵大巴掌！"
+      "damage_name_en": "Basic Attack: Spectral Smack",
+      "damage_name_ja": "通常攻撃：悪霊大ビンタ！"
     },
     "GE_Player_Radio072_QTE_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1091,
       "damage_name_zh": "恶灵左直拳！",
-      "damage_name_en": "恶灵左直拳！",
-      "damage_name_ja": "恶灵左直拳！"
+      "damage_name_en": "Spectral Cross",
+      "damage_name_ja": "悪霊左ストレート！"
     },
     "GE_Player_BlackBird_Branch1_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1042,
       "damage_name_zh": "归巢",
-      "damage_name_en": "归巢",
-      "damage_name_ja": "归巢"
+      "damage_name_en": "Roostcall",
+      "damage_name_ja": "帰巣"
     },
     "GE_Player_BlackBird_AirAttack_Damage": {
       "show_parent_ability": false,
@@ -813,43 +813,43 @@
       "show_parent_ability": false,
       "owner_character_id": 1042,
       "damage_name_zh": "葬羽冥",
-      "damage_name_en": "葬羽冥",
-      "damage_name_ja": "葬羽冥"
+      "damage_name_en": "Netherplume Rite",
+      "damage_name_ja": "冥き葬羽"
     },
     "GE_Player_BlackBird_Evolve_Skill_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1042,
       "damage_name_zh": "渡世死焰",
-      "damage_name_en": "渡世死焰",
-      "damage_name_ja": "渡世死焰"
+      "damage_name_en": "Flames of Deliverance",
+      "damage_name_ja": "渡世の死焔"
     },
     "GE_Player_BlackBird_UltraSkill_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1042,
       "damage_name_zh": "恳请众魂安息",
-      "damage_name_en": "恳请众魂安息",
-      "damage_name_ja": "恳请众魂安息"
+      "damage_name_en": "Requies Animarum",
+      "damage_name_ja": "鎮魂の祈歌"
     },
     "GE_Player_BlackBird_Evolve_UltraSkill_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1042,
       "damage_name_zh": "万火归一",
-      "damage_name_en": "万火归一",
-      "damage_name_ja": "万火归一"
+      "damage_name_en": "Flammae in Unum",
+      "damage_name_ja": "万火帰一"
     },
     "GE_Player_BlackBird_QTE_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1042,
       "damage_name_zh": "断罪于我",
-      "damage_name_en": "断罪于我",
-      "damage_name_ja": "断罪于我"
+      "damage_name_en": "Judgment Upon Me",
+      "damage_name_ja": "我に断罪を"
     },
     "GE_Player_BlackBird_Evolve_QTE_Damage": {
       "show_parent_ability": false,
       "owner_character_id": 1042,
       "damage_name_zh": "唯余慈悲",
-      "damage_name_en": "唯余慈悲",
-      "damage_name_ja": "唯余慈悲"
+      "damage_name_en": "Naught but Mercy",
+      "damage_name_ja": "慈悲の余韻"
     },
     "GE_Player_Lacrimosa_AnHunZhouTwo_Damage": {
       "show_parent_ability": false,
@@ -1019,8 +1019,8 @@
       "show_parent_ability": false,
       "owner_character_id": 1074,
       "damage_name_zh": "数字残像",
-      "damage_name_en": "数字残像",
-      "damage_name_ja": "数字残像"
+      "damage_name_en": "Digital Echoes",
+      "damage_name_ja": "デジタル残像"
     },
     "GE_Player_Exe_UltraSkill1_Damage": {
       "show_parent_ability": false,

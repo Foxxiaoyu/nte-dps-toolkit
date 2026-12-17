@@ -4391,7 +4391,9 @@ mod character_tests {
 
         let eri = characters.get(&1044).expect("绘莉 should be bundled");
         assert_eq!(eri.name_zh, "绘莉");
-        assert_eq!(eri.name_en, "Eri");
+        assert_eq!(eri.effect_owner_token(), "Eri");
+        assert_eq!(eri.localized_name(Language::English), "Ellie");
+        assert_eq!(eri.localized_name(Language::Japanese), "エリ");
         assert_eq!(eri.attribute.as_deref(), Some("咒"));
         assert_eq!(
             eri.avatar.as_deref(),
@@ -5616,10 +5618,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5654,10 +5653,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5677,10 +5673,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5699,10 +5692,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5750,10 +5740,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5790,10 +5777,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5823,10 +5807,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5847,10 +5828,7 @@ mod character_tests {
             1023,
             CharacterInfo {
                 name_zh: "白藏".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5870,10 +5848,7 @@ mod character_tests {
             1004,
             CharacterInfo {
                 name_zh: "安魂曲".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5893,10 +5868,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 
@@ -5915,10 +5887,7 @@ mod character_tests {
             1001,
             CharacterInfo {
                 name_zh: "Nanally".to_owned(),
-                name_en: String::new(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 

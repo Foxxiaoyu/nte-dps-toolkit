@@ -4,7 +4,8 @@
       "attribute": "咒",
       "avatar": "res/images/characters/player_003.png",
       "codename": "Sagiri",
-      "name_en": "Sagiri",
+      "name_en": "Sakiri",
+      "name_ja": "早霧",
       "name_zh": "早雾",
       "verified": true
     },
@@ -13,6 +14,7 @@
       "avatar": "res/images/characters/player_004.png",
       "codename": "Lacrimosa",
       "name_en": "Lacrimosa",
+      "name_ja": "レクイエム",
       "name_zh": "安魂曲",
       "verified": true
     },
@@ -21,6 +23,7 @@
       "avatar": "res/images/characters/player_008.png",
       "codename": "Skia",
       "name_en": "Skia",
+      "name_ja": "翳",
       "name_zh": "翳",
       "verified": true
     },
@@ -29,6 +32,7 @@
       "avatar": "res/images/characters/player_010.png",
       "codename": "Nanally",
       "name_en": "Nanally",
+      "name_ja": "ナナリ",
       "name_zh": "娜娜莉",
       "verified": true
     },
@@ -37,6 +41,7 @@
       "avatar": "res/images/characters/player_019.png",
       "codename": "Mint",
       "name_en": "Mint",
+      "name_ja": "ミント",
       "name_zh": "薄荷",
       "verified": true
     },
@@ -45,6 +50,7 @@
       "avatar": "res/images/characters/player_020.png",
       "codename": "Haniel",
       "name_en": "Haniel",
+      "name_ja": "ハニア",
       "name_zh": "哈尼娅",
       "verified": true
     },
@@ -53,6 +59,7 @@
       "avatar": "res/images/characters/player_021.png",
       "codename": "Edgar",
       "name_en": "Edgar",
+      "name_ja": "エドガー",
       "name_zh": "埃德嘉",
       "verified": true
     },
@@ -60,7 +67,8 @@
       "attribute": "咒",
       "avatar": "res/images/characters/player_028.png",
       "codename": "Cang",
-      "name_en": "Cang",
+      "name_en": "Baicang",
+      "name_ja": "白蔵",
       "name_zh": "白藏",
       "verified": true
     },
@@ -69,6 +77,7 @@
       "avatar": "res/images/characters/player_012.png",
       "codename": "Hathor",
       "name_en": "Hathor",
+      "name_ja": "ハソール",
       "name_zh": "哈索尔",
       "verified": true
     },
@@ -77,6 +86,7 @@
       "avatar": "res/images/characters/player_015.png",
       "codename": "Adler",
       "name_en": "Adler",
+      "name_ja": "アドレー",
       "name_zh": "阿德勒",
       "verified": true
     },
@@ -84,7 +94,8 @@
       "attribute": "咒",
       "avatar": "res/images/characters/player_canhong.png",
       "codename": "zankou",
-      "name_en": "zankou",
+      "name_en": "Zankou",
+      "name_ja": "残虹",
       "name_zh": "残虹",
       "verified": true
     },
@@ -93,6 +104,7 @@
       "avatar": "res/images/characters/player_027.png",
       "codename": "Fadia",
       "name_en": "Fadia",
+      "name_ja": "ファルディーヤ",
       "name_zh": "法帝娅",
       "verified": true
     },
@@ -100,7 +112,8 @@
       "attribute": "魂",
       "avatar": "res/images/characters/player_heiyu.png",
       "codename": "BlackBird",
-      "name_en": "BlackBird",
+      "name_en": "Blackbird",
+      "name_ja": "クロバネ",
       "name_zh": "黑羽",
       "verified": true
     },
@@ -108,7 +121,8 @@
       "attribute": "咒",
       "avatar": "res/images/characters/200_Fashion_1044_0.png",
       "codename": "Eri",
-      "name_en": "Eri",
+      "name_en": "Ellie",
+      "name_ja": "エリ",
       "name_zh": "绘莉",
       "verified": true
     },
@@ -116,7 +130,8 @@
       "attribute": "光",
       "avatar": "res/images/characters/player_046.png",
       "codename": "Male",
-      "name_en": "Male",
+      "name_en": "Zero",
+      "name_ja": "「零」",
       "name_zh": "「零」",
       "verified": true
     },
@@ -124,7 +139,8 @@
       "attribute": "光",
       "avatar": "res/images/characters/player_009.png",
       "codename": "Female",
-      "name_en": "Female",
+      "name_en": "Zero",
+      "name_ja": "「零」",
       "name_zh": "「零」",
       "verified": true
     },
@@ -132,7 +148,8 @@
       "attribute": "光",
       "avatar": "res/images/characters/player_013.png",
       "codename": "Jin",
-      "name_en": "Jin",
+      "name_en": "Hotori",
+      "name_ja": "潯",
       "name_zh": "浔",
       "verified": true
     },
@@ -141,6 +158,7 @@
       "avatar": "res/images/characters/player_005.png",
       "codename": "Daffodill",
       "name_en": "Daffodill",
+      "name_ja": "ダフォディール",
       "name_zh": "达芙蒂尔",
       "verified": true
     },
@@ -148,7 +166,8 @@
       "attribute": "灵",
       "avatar": "res/images/characters/player_104.png",
       "codename": "Kuhara",
-      "name_en": "Kuhara",
+      "name_en": "Jiuyuan",
+      "name_ja": "九原",
       "name_zh": "九原",
       "verified": true
     },
@@ -156,7 +175,8 @@
       "attribute": "暗",
       "avatar": "res/images/characters/player_004.png",
       "codename": "bat",
-      "name_en": "bat",
+      "name_en": "Lacrimosa",
+      "name_ja": "レクイエム",
       "name_zh": "安魂曲",
       "verified": true
     },
@@ -164,7 +184,8 @@
       "attribute": "相",
       "avatar": "res/images/characters/player_mingyin.png",
       "codename": "Akane",
-      "name_en": "Akane",
+      "name_en": "Akane Rin",
+      "name_ja": "明音凛",
       "name_zh": "明音凛",
       "verified": true
     },
@@ -172,7 +193,8 @@
       "attribute": "魂",
       "avatar": "res/images/characters/player_haiyue.png",
       "codename": "mitsuki",
-      "name_en": "mitsuki",
+      "name_en": "Aurelia",
+      "name_ja": "海月",
       "name_zh": "海月",
       "verified": true
     },
@@ -181,6 +203,7 @@
       "avatar": "res/images/characters/player_kaesi1.png",
       "codename": "Chaos",
       "name_en": "Chaos",
+      "name_ja": "カオス",
       "name_zh": "卡厄斯",
       "verified": true
     },
@@ -188,7 +211,8 @@
       "attribute": "灵",
       "avatar": "res/images/characters/player_lingke.png",
       "codename": "radio",
-      "name_en": "radio",
+      "name_en": "Linko",
+      "name_ja": "リンコ",
       "name_zh": "灵可",
       "verified": true
     },
@@ -196,7 +220,8 @@
       "attribute": "光",
       "avatar": "res/images/characters/player_073.png",
       "codename": "chiichan",
-      "name_en": "chiichan",
+      "name_en": "Chiz",
+      "name_ja": "ちぃちゃん",
       "name_zh": "小吱",
       "verified": true
     },
@@ -204,7 +229,8 @@
       "attribute": "暗",
       "avatar": "res/images/characters/200_Fashion_1074_0.png",
       "codename": "exe",
-      "name_en": "exe",
+      "name_en": "Exe",
+      "name_ja": "Exe",
       "name_zh": "Exe",
       "verified": true
     },
@@ -212,7 +238,8 @@
       "attribute": "灵",
       "avatar": "res/images/characters/player_yiluoyi.png",
       "codename": "Oneiroi",
-      "name_en": "Oneiroi",
+      "name_en": "Iroi",
+      "name_ja": "イロヒ",
       "name_zh": "伊洛伊",
       "verified": true
     },
@@ -220,7 +247,8 @@
       "attribute": "光",
       "avatar": "res/images/characters/player_zhenhong.png",
       "codename": "shinku",
-      "name_en": "shinku",
+      "name_en": "Shinku",
+      "name_ja": "真紅",
       "name_zh": "真红",
       "verified": true
     },
@@ -229,6 +257,7 @@
       "avatar": "res/images/characters/200_Fashion_1078_0.png",
       "codename": "Nitsa",
       "name_en": "Nitsa",
+      "name_ja": "ニーシャ",
       "name_zh": "妮夏",
       "verified": true
     },
@@ -236,7 +265,8 @@
       "attribute": "光",
       "avatar": "res/images/characters/200_Fashion_1090_0.png",
       "codename": "elyms",
-      "name_en": "elyms",
+      "name_en": "Elyms",
+      "name_ja": "イェルム",
       "name_zh": "曳尔沐",
       "verified": true
     },
@@ -244,7 +274,8 @@
       "attribute": "灵",
       "avatar": "res/images/characters/player_lingke.png",
       "codename": "radio",
-      "name_en": "radio",
+      "name_en": "Lacrimosa",
+      "name_ja": "レクイエム",
       "name_zh": "安魂曲",
       "verified": true
     }

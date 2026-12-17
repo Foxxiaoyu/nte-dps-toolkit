@@ -343,9 +343,8 @@ mod tests {
         let character = |id| CharacterInfo {
             name_zh: format!("角色{id}"),
             name_en: format!("Character {id}"),
-            color: None,
-            avatar: None,
             attribute: Some("同属性".to_owned()),
+            ..Default::default()
         };
         let ids = (1000..1022).collect::<Vec<_>>();
         let mut forward = ids

@@ -331,8 +331,7 @@ mod tests {
                 name_zh: "角色七".to_owned(),
                 name_en: "Character Seven".to_owned(),
                 color: Some("#123abc".to_owned()),
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
 

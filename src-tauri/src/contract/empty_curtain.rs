@@ -54,10 +54,7 @@ impl EmptyCurtainSnapshot {
             let fallback = character.character_id.to_string();
             let name = characters
                 .get(&character.character_id)
-                .map(|definition| match language {
-                    Language::English | Language::Japanese => definition.name_en.as_str(),
-                    Language::SimplifiedChinese => definition.name_zh.as_str(),
-                })
+                .map(|definition| definition.localized_name(language))
                 .filter(|name| !name.is_empty())
                 .unwrap_or(&fallback);
             let (name, exact) =
@@ -629,9 +626,7 @@ mod tests {
             CharacterInfo {
                 name_zh: oversized.clone(),
                 name_en: oversized,
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         )]);
         let snapshot = EmptyCurtainSnapshot::from_inventory(

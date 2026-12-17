@@ -3396,10 +3396,8 @@ fn hp_residual_does_not_prove_fuwen_without_display_type() {
 fn character_with_attribute(name_zh: &str, attribute: &str) -> CharacterInfo {
     CharacterInfo {
         name_zh: name_zh.to_owned(),
-        name_en: String::new(),
-        color: None,
-        avatar: None,
         attribute: Some(attribute.to_owned()),
+        ..Default::default()
     }
 }
 
@@ -3607,9 +3605,8 @@ fn aoe_regression_targeted_false_incoming_uses_record_owner() {
             CharacterInfo {
                 name_zh: "哈尼娅".to_owned(),
                 name_en: "Haniel".to_owned(),
-                color: None,
-                avatar: None,
                 attribute: Some("魂".to_owned()),
+                ..Default::default()
             },
         ),
         (1036, character_with_attribute("残虹", "热")),
@@ -5145,9 +5142,8 @@ fn duplicate_test_characters() -> HashMap<u32, CharacterInfo> {
             CharacterInfo {
                 name_zh: "娜娜莉".to_owned(),
                 name_en: "Nanally".to_owned(),
-                color: None,
-                avatar: None,
                 attribute: Some("咒".to_owned()),
+                ..Default::default()
             },
         ),
         (
@@ -5155,9 +5151,8 @@ fn duplicate_test_characters() -> HashMap<u32, CharacterInfo> {
             CharacterInfo {
                 name_zh: "哈尼娅".to_owned(),
                 name_en: "Haniel".to_owned(),
-                color: None,
-                avatar: None,
                 attribute: Some("光".to_owned()),
+                ..Default::default()
             },
         ),
         (
@@ -5165,9 +5160,8 @@ fn duplicate_test_characters() -> HashMap<u32, CharacterInfo> {
             CharacterInfo {
                 name_zh: "零(女)".to_owned(),
                 name_en: "Rei".to_owned(),
-                color: None,
-                avatar: None,
                 attribute: Some("灵".to_owned()),
+                ..Default::default()
             },
         ),
         (
@@ -5175,9 +5169,7 @@ fn duplicate_test_characters() -> HashMap<u32, CharacterInfo> {
             CharacterInfo {
                 name_zh: "测试角色".to_owned(),
                 name_en: "Test".to_owned(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                ..Default::default()
             },
         ),
     ])
@@ -7591,20 +7583,18 @@ fn gameplay_effect_character_token_does_not_match_a_longer_name() {
             1046,
             CharacterInfo {
                 name_zh: "男主".to_owned(),
-                name_en: "Male".to_owned(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                codename: "Male".to_owned(),
+                name_en: "Zero".to_owned(),
+                ..Default::default()
             },
         ),
         (
             1051,
             CharacterInfo {
                 name_zh: "女主".to_owned(),
-                name_en: "Female".to_owned(),
-                color: None,
-                avatar: None,
-                attribute: None,
+                codename: "Female".to_owned(),
+                name_en: "Zero".to_owned(),
+                ..Default::default()
             },
         ),
     ]);
@@ -7616,6 +7606,12 @@ fn gameplay_effect_character_token_does_not_match_a_longer_name() {
     hit.gameplay_effect_name = Some("GE_Player_Female_Skill1_Damage".to_owned());
 
     assert!(!gameplay_effect_confirms_session_hit(
+        &hit,
+        &[1046, 1051],
+        &characters
+    ));
+    hit.char_id = 1051;
+    assert!(gameplay_effect_confirms_session_hit(
         &hit,
         &[1046, 1051],
         &characters
