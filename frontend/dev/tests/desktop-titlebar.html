@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Desktop titlebar dragging</title>
+  <div id="root"></div>
+  <output id="result">Running</output>
+  <script type="module">
+    import { act, createElement } from "react";
+    import { createRoot } from "react-dom/client";
+    import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+    import { DesktopTitlebar } from "../../src/components/nte/desktop-titlebar";
+
+    mockWindows("main-dps");
+    const actions = [];
+    mockIPC(
+      (command) => {
+        if (command === "plugin:window|is_maximized") return false;
+        actions.push(command);
+      },
+      { shouldMockEvents: true },
+    );
+
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const root = createRoot(document.getElementById("root"));
+    const result = document.getElementById("result");
+    const press = (target, detail, button = 0) =>
+      act(() => {
+        const init = { bubbles: true, button };
+        target.dispatchEvent(
+          new PointerEvent("pointerdown", { ...init, isPrimary: true }),
+        );
+        target.dispatchEvent(new MouseEvent("mousedown", { ...init, detail }));
+      });
+    try {
+      await act(() =>
+        root.render(
+          createElement(DesktopTitlebar, { title: "DPS", alwaysOnTop: false }),
+        ),
+      );
+      const bar = document.querySelector("header");
+      await press(bar, 1);
+      if (actions.join() !== "plugin:window|start_dragging")
+        throw new Error("Left press did not start dragging");
+      actions.length = 0;
+      await press(bar, 2);
+      await act(() =>
+        bar.dispatchEvent(
+          new MouseEvent("dblclick", { bubbles: true, detail: 2 }),
+        ),
+      );
+      if (actions.join() !== "plugin:window|toggle_maximize")
+        throw new Error("Double click did not toggle maximize exactly once");
+      actions.length = 0;
+      await press(bar, 1, 2);
+      const icon = bar.querySelector("button svg");
+      await press(icon, 1);
+      await press(icon, 2);
+      if (actions.length)
+        throw new Error("Right click or button moved the window");
+      result.textContent = "PASS";
+    } catch (error) {
+      result.textContent = "FAIL: " + error.message;
+    } finally {
+      await act(() => root.unmount());
+    }
+  </script>
+</html>

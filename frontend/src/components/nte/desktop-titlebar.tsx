@@ -1,7 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Maximize2, Minimize2, Minus, Pin, X } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
-import type { MouseEvent, PointerEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import {
   Tooltip,
@@ -95,27 +95,16 @@ export function DesktopTitlebar({
       setMaximized(await getCurrentWindow().isMaximized());
     });
   };
-  const startDragging = (event: PointerEvent<HTMLElement>) => {
-    if (
-      event.button !== 0 ||
-      !event.isPrimary ||
-      event.detail !== 1 ||
-      (event.target as HTMLElement).closest("button") !== null
-    )
+  const handleMouseDown = (event: MouseEvent<HTMLElement>) => {
+    if (event.button !== 0 || (event.target as Element).closest("button"))
       return;
-    run(desktopWindowClient.startDragging);
-  };
-  const handleDoubleClick = (event: MouseEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest("button") !== null) return;
-    toggleMaximized();
+    // Use mousedown for the click count. Native dragging can swallow dblclick.
+    if (event.detail === 1) run(desktopWindowClient.startDragging);
+    else if (event.detail === 2) toggleMaximized();
   };
 
   return (
-    <header
-      className="desktop-titlebar"
-      onPointerDown={startDragging}
-      onDoubleClick={handleDoubleClick}
-    >
+    <header className="desktop-titlebar" onMouseDown={handleMouseDown}>
       <span className="absolute left-3 flex items-center">{status}</span>
       <strong className="pointer-events-none min-w-0 flex-1 truncate px-40 text-center text-sm font-medium max-[480px]:sr-only">
         {title}
