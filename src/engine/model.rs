@@ -4823,6 +4823,30 @@ impl AbyssRunState {
         }
     }
 
+    /// Resolves the half a read model should present when a round is active.
+    /// An explicit selection wins, then the currently fought half; once the
+    /// player leaves the floor (`active_half` cleared) a round with hits falls
+    /// back to its most recently fought half instead of mixing all halves.
+    pub fn display_half(&self, selected: Option<AbyssHalf>) -> Option<AbyssHalf> {
+        selected.or(self.active_half).or_else(|| {
+            let mut latest: Option<(f64, AbyssHalf)> = None;
+            for half in AbyssHalf::ALL {
+                let party = self.half(half);
+                if party.hits.is_empty() {
+                    continue;
+                }
+                let at = party
+                    .ended_at
+                    .or(party.started_at)
+                    .unwrap_or(f64::NEG_INFINITY);
+                if latest.is_none_or(|(previous, _)| at > previous) {
+                    latest = Some((at, half));
+                }
+            }
+            latest.map(|(_, half)| half)
+        })
+    }
+
     fn half_mut(&mut self, half: AbyssHalf) -> &mut PartyCombatState {
         match half {
             AbyssHalf::First => &mut self.first_half,

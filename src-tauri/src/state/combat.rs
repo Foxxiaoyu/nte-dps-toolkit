@@ -486,11 +486,11 @@ impl AppState {
     ) -> Result<T, CoreError> {
         let selected_abyss_half = self.abyss_presentation_snapshot().selected;
         self.with_main_presented_state(|state| {
-            let selected_half = state.abyss.is_active().then(|| {
-                selected_abyss_half
-                    .or(state.abyss.active_half)
-                    .unwrap_or(AbyssHalf::First)
-            });
+            let selected_half = state
+                .abyss
+                .is_active()
+                .then(|| state.abyss.display_half(selected_abyss_half))
+                .flatten();
             project(state, selected_half)
         })
     }
@@ -569,11 +569,11 @@ impl AppState {
     ) -> MainDpsReadout {
         let config = self.ui_config();
         let subtract_time_stop = subtract_time_stop_for_state(dps_time_mode, state);
-        let projection_half = state.abyss.is_active().then(|| {
-            selected_abyss_half
-                .or(state.abyss.active_half)
-                .unwrap_or(AbyssHalf::First)
-        });
+        let projection_half = state
+            .abyss
+            .is_active()
+            .then(|| state.abyss.display_half(selected_abyss_half))
+            .flatten();
         let hud = project_hud(
             state,
             &HudConfig::detailed(),

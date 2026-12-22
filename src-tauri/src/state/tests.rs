@@ -2293,6 +2293,79 @@ fn detail_request_effect_is_exact_and_noop_aware() {
 }
 
 #[test]
+fn archived_abyss_round_without_active_half_presents_latest_half_in_hud_and_main() {
+    use nte_dps_tool::engine::model::AbyssEvent;
+    let state = AppState::default();
+    let mut combat = CombatState::default();
+    combat.apply_abyss_event(AbyssEvent::Stage {
+        timestamp: 1.0,
+        floor: Some(12),
+        half: AbyssHalf::First,
+        allow_late_backfill: false,
+    });
+    combat.push_hit(test_hit(400.0));
+    combat.apply_abyss_event(AbyssEvent::Stage {
+        timestamp: 3.0,
+        floor: Some(12),
+        half: AbyssHalf::Second,
+        allow_late_backfill: false,
+    });
+    let mut second = test_hit(250.0);
+    second.char_id = 8;
+    second.timestamp = 4.0;
+    combat.push_hit(second);
+    combat.apply_abyss_event(AbyssEvent::Exit { timestamp: 5.0 });
+    assert_eq!(combat.abyss.active_half, None);
+
+    let archived = prepare_history_archive(
+        &combat,
+        CaptureQualitySource::Live,
+        DpsTimeBasis::WallClock,
+        false,
+    )
+    .expect("archive with abyss hits");
+    assert_eq!(
+        archived.details.as_ref().expect("details").active_half,
+        None
+    );
+    assert_eq!(
+        archived
+            .details
+            .as_ref()
+            .expect("details")
+            .second_half_hits
+            .len(),
+        1
+    );
+    let archived_combat = archived.details.expect("details").into_combat_state();
+
+    let id = "archived-abyss-without-active-half".to_owned();
+    *state.0.history.round_cache.lock().unwrap() = MainRoundCache {
+        revision: Some(state.history_revision()),
+        index: Arc::new(vec![HistoryRoundIndex {
+            id: id.clone(),
+            display_time: "Recorded capture".into(),
+            abyss_floor: archived_combat.abyss.floor,
+            has_details: true,
+        }]),
+    };
+    let operation = state.reserve_main_round_selection();
+    state
+        .set_main_selected_round_id_with(Some(id), operation, |_| {
+            Ok((archived_combat, DpsTimeMode::RealTime))
+        })
+        .expect("select archived round");
+
+    let snapshot =
+        crate::contract::main_dps::MainDpsSnapshot::from_state(&state).expect("main snapshot");
+    assert_eq!(snapshot.readout.abyss.half, Some(AbyssHalf::Second));
+    assert_eq!(snapshot.readout.summary.total_damage, 250.0);
+    let hud = state.snapshot().expect("technical snapshot").hud;
+    assert_eq!(hud.status.abyss_half, Some(AbyssHalf::Second));
+    assert_eq!(hud.summary.expect("live summary").total_damage, 250.0);
+}
+
+#[test]
 fn live_abyss_selection_follows_only_real_half_transitions() {
     assert_eq!(
         next_live_abyss_selection(None, None, Some(AbyssHalf::First)),

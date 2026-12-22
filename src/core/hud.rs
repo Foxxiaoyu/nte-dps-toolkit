@@ -182,7 +182,7 @@ pub fn project_hud(
     let selected_half = state
         .abyss
         .is_active()
-        .then_some(options.selected_abyss_half.or(state.abyss.active_half))
+        .then(|| state.abyss.display_half(options.selected_abyss_half))
         .flatten();
     let subtract_time_stop = options.dps_time_basis.subtracts_time_stop();
 
@@ -681,6 +681,52 @@ mod tests {
         assert!(snapshot.status.abyss_detected);
         assert_eq!(snapshot.status.abyss_floor, Some(11));
         assert_eq!(snapshot.status.abyss_half, None);
+    }
+
+    #[test]
+    fn abyss_after_exit_projects_latest_half_instead_of_combined_total() {
+        let mut state = CombatState::default();
+        state.apply_abyss_event(AbyssEvent::Stage {
+            timestamp: 1.0,
+            floor: Some(12),
+            half: AbyssHalf::First,
+            allow_late_backfill: false,
+        });
+        state.push_hit(hit(2.0, 1, 400.0));
+        state.apply_abyss_event(AbyssEvent::Stage {
+            timestamp: 3.0,
+            floor: Some(12),
+            half: AbyssHalf::Second,
+            allow_late_backfill: false,
+        });
+        state.push_hit(hit(4.0, 2, 250.0));
+        state.apply_abyss_event(AbyssEvent::Exit { timestamp: 5.0 });
+        assert_eq!(state.abyss.active_half, None);
+
+        let snapshot = project_hud(
+            &state,
+            &HudConfig::default(),
+            &HashSet::new(),
+            HudProjectionOptions::default(),
+        );
+        let summary = snapshot.summary.expect("live summary");
+        assert_eq!(snapshot.status.abyss_half, Some(AbyssHalf::Second));
+        assert_eq!(summary.total_damage, 250.0);
+
+        let explicit = project_hud(
+            &state,
+            &HudConfig::default(),
+            &HashSet::new(),
+            HudProjectionOptions {
+                selected_abyss_half: Some(AbyssHalf::First),
+                ..HudProjectionOptions::default()
+            },
+        );
+        assert_eq!(explicit.status.abyss_half, Some(AbyssHalf::First));
+        assert_eq!(
+            explicit.summary.expect("explicit summary").total_damage,
+            400.0
+        );
     }
     #[test]
     fn empty_state_projects_preview_only_when_requested() {
