@@ -46,6 +46,7 @@ const snapshot = (sequence: string): TechnicalSnapshot => ({
       showTeamDps: true,
       showDuration: true,
       showTotalDamage: true,
+      showMaxHitDamage: true,
       showCharacterRows: true,
       showDamageTaken: false,
       showAbyssHalf: false,
@@ -127,6 +128,7 @@ describe("technical HUD projection", () => {
       durationSeconds: 34.9,
       totalDamage: 2246285,
       totalDamageTaken: 2834,
+      maxHitDamage: 512345,
     };
     current.hud.characters = [
       {
@@ -188,6 +190,7 @@ describe("technical HUD projection", () => {
     current.hud.config.showTeamDps = false;
     current.hud.config.showDuration = false;
     current.hud.config.showTotalDamage = false;
+    current.hud.config.showMaxHitDamage = false;
 
     expect(hudModuleConfiguredVisible(current.hud.config, "timeline")).toBe(
       false,

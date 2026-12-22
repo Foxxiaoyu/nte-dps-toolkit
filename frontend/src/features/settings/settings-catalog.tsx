@@ -114,6 +114,7 @@ const MAIN_DPS_METRICS: ReadonlyArray<{
   { id: "team_dps", labelKey: "Team DPS" },
   { id: "total_damage", labelKey: "Total Damage" },
   { id: "total_damage_taken", labelKey: "Total Damage Taken" },
+  { id: "max_hit_damage", labelKey: "Max Hit Damage" },
   { id: "duration", labelKey: "Time" },
 ];
 const MAIN_DPS_ATTRIBUTIONS: ReadonlyArray<{

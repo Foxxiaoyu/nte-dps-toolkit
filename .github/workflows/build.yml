@@ -193,7 +193,8 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
 
           if ([string]::IsNullOrWhiteSpace($env:NTE_UPDATE_KEY_ID)) {
-            throw "NTE_UPDATE_KEY_ID must be configured for an official build"
+            Write-Host "No official update channel configured; building a fork test build without updater credentials."
+            exit 0
           }
           if ($env:NTE_UPDATE_PUBLIC_KEY_HEX -notmatch '^[0-9A-Fa-f]{64}$') {
             throw "NTE_UPDATE_PUBLIC_KEY_HEX must contain exactly 32 bytes of hexadecimal data"
@@ -340,7 +341,7 @@ jobs:
             nte-dps-tool-windows-external-resources.zip
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/master' && env.NTE_UPDATE_KEY_ID != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

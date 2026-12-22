@@ -17,6 +17,7 @@ pub struct CombatDetailMetrics {
     pub output_count: u64,
     pub incoming_count: u64,
     pub total_damage_taken: f64,
+    pub max_hit_damage: f64,
     pub duration_seconds: f64,
 }
 
@@ -37,6 +38,7 @@ pub fn character_detail_metrics(
         output_count: row.hits,
         incoming_count: row.hits_taken,
         total_damage_taken: row.damage_taken,
+        max_hit_damage: row.max_hit_damage,
         duration_seconds,
     }
 }
@@ -45,6 +47,7 @@ pub fn team_detail_metrics(
     stats: &HashMap<u32, CharacterStats>,
     total_damage: f64,
     total_damage_taken: f64,
+    max_hit_damage: f64,
     duration_seconds: f64,
 ) -> CombatDetailMetrics {
     CombatDetailMetrics {
@@ -53,6 +56,7 @@ pub fn team_detail_metrics(
         output_count: stats.values().map(|row| row.hits).sum(),
         incoming_count: stats.values().map(|row| row.hits_taken).sum(),
         total_damage_taken,
+        max_hit_damage,
         duration_seconds,
     }
 }

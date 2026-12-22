@@ -180,6 +180,7 @@ impl CombatState {
                     &mut self.total_damage,
                     &mut self.total_damage_taken,
                     &mut self.max_hp_reduction,
+                    &mut self.max_hit_damage,
                 );
                 self.recent_hit_records.clear();
                 self.hits_generation = self.hits_generation.wrapping_add(1);
@@ -275,6 +276,7 @@ impl CombatState {
                     &mut self.total_damage,
                     &mut self.total_damage_taken,
                     &mut self.max_hp_reduction,
+                    &mut self.max_hit_damage,
                     mutation,
                 );
                 if let Some(half) = self
@@ -351,6 +353,7 @@ impl PartyCombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
             mutation,
         );
         self.hits_generation = self.hits_generation.wrapping_add(1);
@@ -369,6 +372,7 @@ impl PartyCombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
         );
         self.hits_generation = self.hits_generation.wrapping_add(1);
         self.sync_clock_with_time_stops();

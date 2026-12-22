@@ -578,6 +578,7 @@ impl AppState {
             HudSettingOption::TeamDps => hud.show_team_dps = enabled,
             HudSettingOption::Duration => hud.show_duration = enabled,
             HudSettingOption::TotalDamage => hud.show_total_damage = enabled,
+            HudSettingOption::MaxHitDamage => hud.show_max_hit_damage = enabled,
             HudSettingOption::DamageTaken => hud.show_damage_taken = enabled,
             HudSettingOption::CharacterRows => hud.show_character_rows = enabled,
             HudSettingOption::AbyssHalf => hud.show_abyss_half = enabled,

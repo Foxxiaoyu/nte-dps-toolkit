@@ -1036,6 +1036,7 @@ pub(crate) enum HudSettingOption {
     TeamDps,
     Duration,
     TotalDamage,
+    MaxHitDamage,
     DamageTaken,
     CharacterRows,
     AbyssHalf,

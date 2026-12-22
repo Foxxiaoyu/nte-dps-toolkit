@@ -490,14 +490,16 @@ pub enum MainDpsMetric {
     TeamDps,
     TotalDamage,
     TotalDamageTaken,
+    MaxHitDamage,
     Duration,
 }
 
 impl MainDpsMetric {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::TeamDps,
         Self::TotalDamage,
         Self::TotalDamageTaken,
+        Self::MaxHitDamage,
         Self::Duration,
     ];
 }
@@ -850,6 +852,7 @@ pub struct HudConfig {
     pub show_team_dps: bool,
     pub show_duration: bool,
     pub show_total_damage: bool,
+    pub show_max_hit_damage: bool,
     pub show_character_rows: bool,
     pub show_damage_taken: bool,
     pub show_abyss_half: bool,
@@ -866,6 +869,7 @@ impl Default for HudConfig {
             show_team_dps: true,
             show_duration: true,
             show_total_damage: true,
+            show_max_hit_damage: true,
             show_character_rows: true,
             show_damage_taken: false,
             show_abyss_half: false,
@@ -885,6 +889,7 @@ impl HudConfig {
             show_team_dps: true,
             show_duration: false,
             show_total_damage: false,
+            show_max_hit_damage: false,
             show_character_rows: true,
             show_damage_taken: false,
             show_abyss_half: false,
@@ -901,6 +906,7 @@ impl HudConfig {
             show_team_dps: true,
             show_duration: true,
             show_total_damage: true,
+            show_max_hit_damage: true,
             show_character_rows: true,
             show_damage_taken: true,
             show_abyss_half: true,
@@ -928,7 +934,11 @@ impl HudConfig {
     }
 
     pub fn has_summary_row(&self) -> bool {
-        self.show_team_dps || self.show_duration || self.show_total_damage || self.show_damage_taken
+        self.show_team_dps
+            || self.show_duration
+            || self.show_total_damage
+            || self.show_max_hit_damage
+            || self.show_damage_taken
     }
 
     pub fn module_visible(&self, module: HudModule) -> bool {
@@ -951,6 +961,7 @@ impl HudConfig {
                     self.show_team_dps = false;
                     self.show_duration = false;
                     self.show_total_damage = false;
+                    self.show_max_hit_damage = false;
                     self.show_damage_taken = false;
                 }
             }

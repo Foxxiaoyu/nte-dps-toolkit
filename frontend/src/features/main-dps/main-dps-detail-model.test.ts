@@ -90,6 +90,7 @@ function fakeSnapshot(ids: string[], totalHits: number): MainDpsDetailSnapshot {
       outputCount: 0,
       incomingCount: 0,
       totalDamageTaken: 0,
+      maxHitDamage: 0,
       durationSeconds: 0,
     },
     direction: {

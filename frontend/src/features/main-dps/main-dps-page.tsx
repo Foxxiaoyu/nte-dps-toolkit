@@ -652,6 +652,13 @@ function Metrics({ snapshot }: { snapshot: MainDpsSnapshot }) {
           danger
         />
       )}
+      {snapshot.display.metrics.includes("max_hit_damage") && (
+        <Metric
+          value={snapshot.readout.summary.maxHitDamage}
+          format={formatMainMetric}
+          label={t("Max Hit Damage")}
+        />
+      )}
       {snapshot.display.metrics.includes("duration") && (
         <Metric
           value={snapshot.readout.summary.durationSeconds}

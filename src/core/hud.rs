@@ -50,6 +50,7 @@ pub struct HudConfigSnapshot {
     pub show_team_dps: bool,
     pub show_duration: bool,
     pub show_total_damage: bool,
+    pub show_max_hit_damage: bool,
     pub show_character_rows: bool,
     pub show_damage_taken: bool,
     pub show_abyss_half: bool,
@@ -67,6 +68,7 @@ impl From<&HudConfig> for HudConfigSnapshot {
             show_team_dps: config.show_team_dps,
             show_duration: config.show_duration,
             show_total_damage: config.show_total_damage,
+            show_max_hit_damage: config.show_max_hit_damage,
             show_character_rows: config.show_character_rows,
             show_damage_taken: config.show_damage_taken,
             show_abyss_half: config.show_abyss_half,
@@ -84,6 +86,7 @@ pub struct HudSummarySnapshot {
     pub duration_seconds: f64,
     pub total_damage: f64,
     pub total_damage_taken: f64,
+    pub max_hit_damage: f64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -188,6 +191,7 @@ pub fn project_hud(
                 state.total_damage,
                 state.max_hp_reduction,
                 state.total_damage_taken,
+                state.max_hit_damage,
                 state.dps_with_time_stop(subtract_time_stop),
                 state.duration_with_time_stop(subtract_time_stop),
                 hidden_character_ids,
@@ -280,6 +284,7 @@ fn project_party_readout(
         party.total_damage,
         party.max_hp_reduction,
         party.total_damage_taken,
+        party.max_hit_damage,
         party.dps_with_time_stop(subtract_time_stop),
         party.duration_with_time_stop(subtract_time_stop),
         hidden_character_ids,
@@ -295,6 +300,7 @@ fn project_readout(
     total_damage: f64,
     max_hp_reduction: f64,
     total_damage_taken: f64,
+    max_hit_damage: f64,
     team_dps: f64,
     duration_seconds: f64,
     hidden_character_ids: &HashSet<u32>,
@@ -348,6 +354,7 @@ fn project_readout(
             duration_seconds: finite_nonnegative(duration_seconds),
             total_damage: finite_nonnegative(effective_total_damage),
             total_damage_taken: finite_nonnegative(total_damage_taken),
+            max_hit_damage: finite_nonnegative(max_hit_damage),
         },
     )
 }
@@ -383,6 +390,7 @@ fn preview_readout() -> (HudSummarySnapshot, Vec<HudCharacterSnapshot>) {
             duration_seconds,
             total_damage,
             total_damage_taken: 2_834.0,
+            max_hit_damage: 1_227_500.0,
         },
         characters,
     )
@@ -511,6 +519,67 @@ mod tests {
             plugin_snapshot: None,
             wire_event: None,
         }
+    }
+
+    #[test]
+    fn hud_summary_reports_max_outgoing_hit_damage() {
+        let mut state = CombatState::default();
+        state.push_hit(hit(1.0, 1, 120.0));
+        state.push_hit(hit(2.0, 2, 950.0));
+        state.push_hit(hit(3.0, 1, 300.0));
+        let mut incoming = hit(4.0, 2, 5000.0);
+        incoming.direction = HitDirection::Incoming;
+        state.push_hit(incoming);
+
+        let snapshot = project_hud(
+            &state,
+            &HudConfig::default(),
+            &HashSet::new(),
+            HudProjectionOptions::default(),
+        );
+        let summary = snapshot.summary.expect("live summary");
+        assert_eq!(summary.max_hit_damage, 950.0);
+        assert_eq!(state.max_hit_damage, 950.0);
+        assert_eq!(
+            state.stats.get(&1).expect("character 1").max_hit_damage,
+            300.0
+        );
+        assert_eq!(
+            state.stats.get(&2).expect("character 2").max_hit_damage,
+            950.0
+        );
+    }
+
+    #[test]
+    fn hud_max_hit_recomputes_after_damage_correction() {
+        let mut state = CombatState::default();
+        state.push_hit(hit(1.0, 1, 400.0));
+        state.push_hit(hit(2.0, 1, 700.0));
+        assert_eq!(state.max_hit_damage, 700.0);
+
+        let corrected = state.apply_damage_correction(HitDamageCorrection {
+            source_byte_offset: Some(0),
+            source_bit_shift: Some(0),
+            source_target_id: None,
+            source_timestamp: 2.0,
+            source_char_id: 1,
+            source_damage: 700.0,
+            source_target_hp_before: 0.0,
+            source_target_hp_after: 0.0,
+            source_target_max_hp: 0.0,
+            source_gameplay_effect_index: None,
+            damage: 250.0,
+            target_hp_before: 0.0,
+            target_hp_after: 0.0,
+            target_hp_percent: 0.0,
+            damage_name: None,
+            attack_type: None,
+            max_hp_reduction: None,
+            reconciled_overkill_damage: None,
+        });
+        assert!(corrected);
+        assert_eq!(state.max_hit_damage, 400.0);
+        assert_eq!(state.total_damage, 650.0);
     }
 
     #[test]

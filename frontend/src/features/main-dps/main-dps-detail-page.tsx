@@ -513,6 +513,7 @@ function DetailSummary({ snapshot }: { snapshot: MainDpsDetailSnapshot }) {
   const secondaryMetrics = [
     ["DPS", formatMainMetric(snapshot.metrics.dps), false],
     ["Output Count", String(snapshot.metrics.outputCount), false],
+    ["Max Hit Damage", formatMainMetric(snapshot.metrics.maxHitDamage), false],
     [
       "Total Damage Taken",
       formatMainMetric(snapshot.metrics.totalDamageTaken),
@@ -577,7 +578,7 @@ function DetailSummary({ snapshot }: { snapshot: MainDpsDetailSnapshot }) {
         </p>
       </div>
 
-      <div className="grid min-w-0 grid-cols-4 divide-x rounded-xl border bg-card max-[760px]:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-5 divide-x rounded-xl border bg-card max-[760px]:grid-cols-2">
         {secondaryMetrics.map(([label, value, danger]) => (
           <div
             key={label}

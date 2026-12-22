@@ -96,6 +96,7 @@ export function hudModuleConfiguredVisible(
         config.showTeamDps ||
         config.showDuration ||
         config.showTotalDamage ||
+        config.showMaxHitDamage ||
         config.showDamageTaken
       );
     case "status":
@@ -160,6 +161,7 @@ export function visibleHudModules(snapshot: HudSnapshot): HudModule[] {
           snapshot.config.showTeamDps ||
           snapshot.config.showDuration ||
           snapshot.config.showTotalDamage ||
+          snapshot.config.showMaxHitDamage ||
           snapshot.config.showDamageTaken
         );
       case "status":

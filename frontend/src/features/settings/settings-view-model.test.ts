@@ -17,6 +17,7 @@ function hudFixture(): HudConfigSnapshot {
     showTeamDps: true,
     showDuration: false,
     showTotalDamage: false,
+    showMaxHitDamage: false,
     showCharacterRows: true,
     showDamageTaken: false,
     showAbyssHalf: false,

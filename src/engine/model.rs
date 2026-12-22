@@ -589,6 +589,7 @@ pub struct CharacterStats {
     pub name: String,
     pub hits: u64,
     pub damage: f64,
+    pub max_hit_damage: f64,
     pub attributed_hits: u64,
     pub attributed_damage: f64,
     pub attributed_first_hit: Option<f64>,
@@ -3579,6 +3580,7 @@ fn update_combat_totals(
     total_damage: &mut f64,
     total_damage_taken: &mut f64,
     max_hp_reduction: &mut f64,
+    max_hit_damage: &mut f64,
     hit: &Hit,
 ) {
     compact_timeline.observe_hit(hit);
@@ -3615,6 +3617,9 @@ fn update_combat_totals(
     *ended_at = Some(ended_at.map_or(hit.timestamp, |value| value.max(hit.timestamp)));
     *total_damage += damage;
     *max_hp_reduction += hit.max_hp_reduction.max(0.0);
+    if damage > *max_hit_damage {
+        *max_hit_damage = damage;
+    }
     if is_unbalance_damage_hit(hit) {
         return;
     }
@@ -3627,6 +3632,9 @@ fn update_combat_totals(
     }
     row.hits += 1;
     row.damage += damage;
+    if damage > row.max_hit_damage {
+        row.max_hit_damage = damage;
+    }
     if matches!(hit.direction, HitDirection::Outgoing) && hit.char_known {
         if row.attributed_hits == 0 {
             row.attributed_first_hit = Some(hit.timestamp);
@@ -3739,6 +3747,7 @@ fn rebuild_combat_totals(
     total_damage: &mut f64,
     total_damage_taken: &mut f64,
     max_hp_reduction: &mut f64,
+    max_hit_damage: &mut f64,
 ) {
     stats.clear();
     *compact_timeline = CompactTimelineIndex::default();
@@ -3747,6 +3756,7 @@ fn rebuild_combat_totals(
     *total_damage = 0.0;
     *total_damage_taken = 0.0;
     *max_hp_reduction = 0.0;
+    *max_hit_damage = 0.0;
     for hit in hits {
         update_combat_totals(
             stats,
@@ -3756,6 +3766,7 @@ fn rebuild_combat_totals(
             total_damage,
             total_damage_taken,
             max_hp_reduction,
+            max_hit_damage,
             hit,
         );
     }
@@ -3773,6 +3784,7 @@ fn rebuild_all_combat_indexes(
     total_damage: &mut f64,
     total_damage_taken: &mut f64,
     max_hp_reduction: &mut f64,
+    max_hit_damage: &mut f64,
 ) {
     stats.clear();
     *compact_timeline = CompactTimelineIndex::default();
@@ -3783,6 +3795,7 @@ fn rebuild_all_combat_indexes(
     *total_damage = 0.0;
     *total_damage_taken = 0.0;
     *max_hp_reduction = 0.0;
+    *max_hit_damage = 0.0;
     let stable_end = hits.len().saturating_sub(RECENT_HIT_MUTATION_WINDOW);
     for (position, hit) in hits.iter().enumerate() {
         update_combat_totals(
@@ -3793,6 +3806,7 @@ fn rebuild_all_combat_indexes(
             total_damage,
             total_damage_taken,
             max_hp_reduction,
+            max_hit_damage,
             hit,
         );
         skill_breakdown_index.observe_hit(hit);
@@ -3843,6 +3857,25 @@ fn direct_totals_for_character(
     (count, damage, first, last)
 }
 
+fn max_hit_for_character(
+    hits: &VecDeque<Hit>,
+    stats: &HashMap<u32, CharacterStats>,
+    stats_char_id: u32,
+) -> f64 {
+    hits.iter()
+        .filter(|hit| {
+            (if stats_char_id == COMBAT_STATS_OVERFLOW_CHARACTER_ID {
+                hit.char_id == COMBAT_STATS_OVERFLOW_CHARACTER_ID
+                    || !stats.contains_key(&hit.char_id)
+            } else {
+                hit.char_id == stats_char_id
+            }) && !hit.direction.is_incoming()
+                && !is_unbalance_damage_hit(hit)
+        })
+        .map(Hit::total_damage)
+        .fold(0.0_f64, f64::max)
+}
+
 /// Applies a mutation that cannot change hit ownership, direction or timestamp
 /// by adjusting only that hit's aggregate contribution. A full rebuild remains
 /// available for trim/import/recovery, but normal follow-up/correction traffic
@@ -3858,6 +3891,7 @@ fn apply_combat_totals_delta(
     total_damage: &mut f64,
     total_damage_taken: &mut f64,
     max_hp_reduction: &mut f64,
+    max_hit_damage: &mut f64,
     mutation: HitAggregateMutation,
 ) {
     let before = mutation.before;
@@ -3880,6 +3914,7 @@ fn apply_combat_totals_delta(
             total_damage,
             total_damage_taken,
             max_hp_reduction,
+            max_hit_damage,
         );
         return;
     }
@@ -3892,6 +3927,11 @@ fn apply_combat_totals_delta(
     let recomputed_direct_totals =
         matches!((before.direct_counted, after.direct_counted), (true, false))
             .then(|| direct_totals_for_character(hits, stats, stats_char_id));
+    let previous_max_hit = stats
+        .get(&stats_char_id)
+        .map_or(0.0, |row| row.max_hit_damage);
+    let recomputed_max_hit = (damage_delta < 0.0 && before.total_damage >= previous_max_hit)
+        .then(|| max_hit_for_character(hits, stats, stats_char_id));
     let Some(row) = stats.get_mut(&stats_char_id) else {
         rebuild_combat_totals(
             hits,
@@ -3902,6 +3942,7 @@ fn apply_combat_totals_delta(
             total_damage,
             total_damage_taken,
             max_hp_reduction,
+            max_hit_damage,
         );
         return;
     };
@@ -3924,6 +3965,15 @@ fn apply_combat_totals_delta(
     }
 
     add_damage_delta(total_damage, damage_delta);
+    if after.total_damage > *max_hit_damage {
+        *max_hit_damage = after.total_damage;
+    } else if after.total_damage < before.total_damage && before.total_damage >= *max_hit_damage {
+        *max_hit_damage = hits
+            .iter()
+            .filter(|hit| !hit.direction.is_incoming())
+            .map(Hit::total_damage)
+            .fold(0.0_f64, f64::max);
+    }
     add_damage_delta(
         max_hp_reduction,
         after.max_hp_reduction - before.max_hp_reduction,
@@ -3932,6 +3982,11 @@ fn apply_combat_totals_delta(
         return;
     }
     add_damage_delta(&mut row.damage, damage_delta);
+    if let Some(max_hit) = recomputed_max_hit {
+        row.max_hit_damage = max_hit;
+    } else if after.total_damage > row.max_hit_damage {
+        row.max_hit_damage = after.total_damage;
+    }
     if !after.attributed {
         return;
     }
@@ -4436,6 +4491,7 @@ pub struct PartyCombatState {
     pub total_damage: f64,
     pub total_damage_taken: f64,
     pub max_hp_reduction: f64,
+    pub max_hit_damage: f64,
     compact_timeline: CompactTimelineIndex,
     skill_breakdown_index: SkillBreakdownIndex,
     combat_detail_index: CombatDetailIndex,
@@ -4459,6 +4515,7 @@ impl PartyCombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
             &hit,
         );
         self.skill_breakdown_index.observe_hit(&hit);
@@ -4493,6 +4550,7 @@ impl PartyCombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
         );
         self.sync_clock_with_time_stops();
     }
@@ -4519,6 +4577,7 @@ impl PartyCombatState {
                 &mut self.total_damage,
                 &mut self.total_damage_taken,
                 &mut self.max_hp_reduction,
+                &mut self.max_hit_damage,
                 mutation,
             );
             return true;
@@ -4552,6 +4611,7 @@ impl PartyCombatState {
                 &mut self.total_damage,
                 &mut self.total_damage_taken,
                 &mut self.max_hp_reduction,
+                &mut self.max_hit_damage,
                 mutation,
             );
             return true;
@@ -5258,6 +5318,7 @@ pub struct CombatState {
     pub total_damage: f64,
     pub total_damage_taken: f64,
     pub max_hp_reduction: f64,
+    pub max_hit_damage: f64,
     pub abyss: AbyssRunState,
     pub damage_correction_count: u64,
     pub unattributed_server_damage_events: u64,
@@ -5303,6 +5364,7 @@ impl CombatState {
             total_damage: self.total_damage,
             total_damage_taken: self.total_damage_taken,
             max_hp_reduction: self.max_hp_reduction,
+            max_hit_damage: self.max_hit_damage,
             abyss: self.abyss.clone(),
             damage_correction_count: self.damage_correction_count,
             unattributed_server_damage_events: self.unattributed_server_damage_events,
@@ -5507,6 +5569,7 @@ impl CombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
             &hit,
         );
         self.skill_breakdown_index.observe_hit(&hit);
@@ -5547,6 +5610,7 @@ impl CombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
         );
         self.recent_hit_records.clear();
         for hit in self
@@ -5622,6 +5686,7 @@ impl CombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
             mutation,
         );
         self.recent_hit_records[record_index].remember_source(mutation.after_source);
@@ -5666,6 +5731,7 @@ impl CombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
             mutation,
         );
         self.recent_hit_records[record_index].remember_source(mutation.after_source);
@@ -5982,6 +6048,7 @@ impl CombatState {
                 &mut self.total_damage,
                 &mut self.total_damage_taken,
                 &mut self.max_hp_reduction,
+                &mut self.max_hit_damage,
             );
             self.sync_clock_with_time_stops();
             return;
@@ -6076,6 +6143,7 @@ impl CombatState {
             &mut self.total_damage,
             &mut self.total_damage_taken,
             &mut self.max_hp_reduction,
+            &mut self.max_hit_damage,
         );
         self.sync_clock_with_time_stops();
     }

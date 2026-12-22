@@ -426,6 +426,13 @@ impl<'a> DetailSource<'a> {
         }
     }
 
+    fn max_hit_damage(self) -> f64 {
+        match self {
+            Self::Combat(value) => value.max_hit_damage,
+            Self::Party(value) => value.max_hit_damage,
+        }
+    }
+
     fn duration(self, subtract_time_stop: bool) -> f64 {
         match self {
             Self::Combat(value) => value.duration_with_time_stop(subtract_time_stop),
@@ -475,6 +482,7 @@ pub(crate) struct MainDpsDetailMetrics {
     pub output_count: u64,
     pub incoming_count: u64,
     pub total_damage_taken: f64,
+    pub max_hit_damage: f64,
     pub duration_seconds: f64,
 }
 
@@ -486,6 +494,7 @@ impl From<CombatDetailMetrics> for MainDpsDetailMetrics {
             output_count: metrics.output_count,
             incoming_count: metrics.incoming_count,
             total_damage_taken: metrics.total_damage_taken,
+            max_hit_damage: metrics.max_hit_damage,
             duration_seconds: metrics.duration_seconds,
         }
     }
@@ -518,6 +527,7 @@ fn detail_metrics(
         source.stats(),
         source.total_damage(),
         source.total_damage_taken(),
+        source.max_hit_damage(),
         duration,
     )
     .into()
@@ -1634,6 +1644,7 @@ mod tests {
             output_count: 509,
             incoming_count: 3,
             total_damage_taken: 9_383.0,
+            max_hit_damage: 0.0,
             duration_seconds: 31.6,
         };
         let summaries = hit_type_summaries(&metrics);

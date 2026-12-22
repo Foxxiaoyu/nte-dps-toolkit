@@ -316,6 +316,7 @@ impl MainDpsReadoutSnapshot {
             duration_seconds: 0.0,
             total_damage: 0.0,
             total_damage_taken: 0.0,
+            max_hit_damage: 0.0,
         });
         Self {
             data_state: match hud.data_state {
@@ -328,6 +329,7 @@ impl MainDpsReadoutSnapshot {
                 duration_seconds: summary.duration_seconds,
                 total_damage: summary.total_damage,
                 total_damage_taken: summary.total_damage_taken,
+                max_hit_damage: summary.max_hit_damage,
             },
             characters: hud
                 .characters
@@ -362,6 +364,7 @@ pub(crate) struct MainDpsSummarySnapshot {
     pub duration_seconds: f64,
     pub total_damage: f64,
     pub total_damage_taken: f64,
+    pub max_hit_damage: f64,
 }
 
 #[derive(Clone, Debug, Serialize, TS)]

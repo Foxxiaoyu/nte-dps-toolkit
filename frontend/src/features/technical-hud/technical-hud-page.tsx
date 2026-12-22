@@ -966,7 +966,10 @@ function HudSummary({ hud }: { hud: HudSnapshot }) {
     return null;
   }
 
-  const showRight = hud.config.showTotalDamage || hud.config.showDamageTaken;
+  const showRight =
+    hud.config.showTotalDamage ||
+    hud.config.showDamageTaken ||
+    hud.config.showMaxHitDamage;
   return (
     <section
       className="relative grid min-h-14 grid-cols-2 items-start"
@@ -1204,10 +1207,11 @@ function HudToggle({ icon, label, pressed, onPressedChange }: HudToggleProps) {
 }
 
 function summaryLabel(hud: HudSnapshot): string {
-  if (hud.config.showTotalDamage && hud.config.showDamageTaken) {
-    return t("Total Damage / Taken");
-  }
-  return t(hud.config.showTotalDamage ? "Total Damage" : "Total Damage Taken");
+  const parts: string[] = [];
+  if (hud.config.showTotalDamage) parts.push(t("Total Damage"));
+  if (hud.config.showDamageTaken) parts.push(t("Total Damage Taken"));
+  if (hud.config.showMaxHitDamage) parts.push(t("Max Hit Damage"));
+  return parts.join(" / ");
 }
 
 function HudSummaryValue({ hud }: { hud: HudSnapshot }) {
@@ -1215,28 +1219,22 @@ function HudSummaryValue({ hud }: { hud: HudSnapshot }) {
   if (summary === null) {
     return null;
   }
-  if (hud.config.showTotalDamage && hud.config.showDamageTaken) {
-    return (
-      <>
-        <AnimatedNumber value={summary.totalDamage} format={formatHudNumber} />
-        {" / "}
-        <AnimatedNumber
-          value={summary.totalDamageTaken}
-          format={formatHudNumber}
-        />
-      </>
-    );
+  const parts: Array<{ key: string; value: number }> = [];
+  if (hud.config.showTotalDamage) {
+    parts.push({ key: "total", value: summary.totalDamage });
   }
-  return (
-    <AnimatedNumber
-      value={
-        hud.config.showTotalDamage
-          ? summary.totalDamage
-          : summary.totalDamageTaken
-      }
-      format={formatHudNumber}
-    />
-  );
+  if (hud.config.showDamageTaken) {
+    parts.push({ key: "taken", value: summary.totalDamageTaken });
+  }
+  if (hud.config.showMaxHitDamage) {
+    parts.push({ key: "max", value: summary.maxHitDamage });
+  }
+  return parts.map((part, index) => (
+    <span key={part.key}>
+      {index > 0 ? " / " : null}
+      <AnimatedNumber value={part.value} format={formatHudNumber} />
+    </span>
+  ));
 }
 
 function technicalActionLabelKey(action: string): string {

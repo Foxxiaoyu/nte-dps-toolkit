@@ -41,6 +41,7 @@ export function hudModuleVisible(
         hud.showTeamDps ||
         hud.showDuration ||
         hud.showTotalDamage ||
+        hud.showMaxHitDamage ||
         hud.showDamageTaken
       );
     case "status":

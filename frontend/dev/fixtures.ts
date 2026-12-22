@@ -101,7 +101,13 @@ export function settingsFixture(): SettingsSnapshot {
       ],
     },
     mainDps: {
-      metrics: ["team_dps", "total_damage", "total_damage_taken", "duration"],
+      metrics: [
+        "team_dps",
+        "total_damage",
+        "total_damage_taken",
+        "max_hit_damage",
+        "duration",
+      ],
       attributions: [
         "character",
         "reaction",
@@ -127,6 +133,7 @@ export function settingsFixture(): SettingsSnapshot {
       showTeamDps: true,
       showDuration: true,
       showTotalDamage: true,
+      showMaxHitDamage: true,
       showCharacterRows: true,
       showDamageTaken: false,
       showAbyssHalf: false,
