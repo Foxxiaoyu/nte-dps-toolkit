@@ -650,9 +650,6 @@ pub(crate) struct MainDpsSkillSummary {
 }
 
 fn skill_summary_display_name(hit: &Hit, language: Language) -> String {
-    if hit.attack_type.as_deref() == Some(nte_dps_tool::engine::model::PSYCHIC_DAMAGE) {
-        return i18n::t_for(language, "Psychic DMG");
-    }
     if is_malice_hit(hit) {
         return i18n::t_for(language, "Malice Damage");
     }
@@ -660,15 +657,17 @@ fn skill_summary_display_name(hit: &Hit, language: Language) -> String {
         return i18n::t_for(language, "Target HP Residual");
     }
     let stable_name = hit_skill_name(hit);
+    if let Some(name) = hit
+        .ability_name
+        .as_deref()
+        .and_then(ability_names::resolve_ability_name)
+    {
+        return name;
+    }
     let resource_name = hit
         .gameplay_effect_name
         .as_deref()
-        .and_then(ability_names::resolve_damage_name)
-        .or_else(|| {
-            hit.ability_name
-                .as_deref()
-                .and_then(ability_names::resolve_ability_name)
-        });
+        .and_then(ability_names::resolve_damage_name);
     if let Some(name) = resource_name {
         return name;
     }
@@ -1208,31 +1207,22 @@ mod tests {
 
     #[test]
     fn mixed_skill_shows_both_elements_and_retains_the_move_in_details() {
-        use nte_dps_tool::engine::model::PSYCHIC_DAMAGE;
         let (_, warning) = ability_names::init(Language::SimplifiedChinese);
         assert_eq!(warning, None);
-        for (effect, attribute, category, filter, summary, digits) in [
-            (
-                "GE_Player_Nitsa_Melee4_2_Damage",
-                "魂",
-                "魂",
-                "GA_Nitsa_Melee",
-                "封锁",
-                "魂",
-            ),
+        for (effect, attribute, category, summary, digits) in [
+            ("GE_Player_Nitsa_Melee4_2_Damage", "魂", "魂", "封锁", "魂"),
             (
                 "GE_Player_Nitsa_Melee4_4_Damage",
                 "心灵",
-                PSYCHIC_DAMAGE,
-                PSYCHIC_DAMAGE,
-                "心灵",
+                "心灵伤害",
+                "封锁",
                 "Anhun_A",
             ),
         ] {
             let mut h = skill_hit(40.0, Some("GA_Nitsa_Melee"), None, category);
             h.gameplay_effect_name = Some(effect.into());
             h.damage_attribute = Some(attribute.into());
-            assert_eq!(hit_skill_name_ref(&h), filter);
+            assert_eq!(hit_skill_name_ref(&h), "GA_Nitsa_Melee");
             assert_eq!(
                 skill_summary_display_name(&h, Language::SimplifiedChinese),
                 summary

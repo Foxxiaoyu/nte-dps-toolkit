@@ -2720,17 +2720,26 @@ pub(crate) fn direct_damage_category(attribute: Option<&str>) -> Option<&'static
 }
 
 pub fn hit_skill_id_ref(hit: &Hit) -> &str {
-    if hit.attack_type.as_deref() == Some(PSYCHIC_DAMAGE) {
-        return PSYCHIC_DAMAGE;
-    }
     // A server type-31 tick is a separate damage category, even when the native
     // request retains the same parent GA/GE as an ordinary elemental hit.
     if hit.attack_type.as_deref() == Some("恶意") {
         return "恶意";
     }
-    hit.damage_component
+    // 倾陷 is a shared team mechanic, never a character move even if the
+    // underlying request carries a parent ability key.
+    if is_unbalance_damage_hit(hit) {
+        return hit
+            .damage_component
+            .as_deref()
+            .or(hit.damage_name.as_deref())
+            .unwrap_or(UNBALANCE_ATTACK_TYPE);
+    }
+    // Group every segment of one move together, even when its components
+    // carry different elements (for example a Psychic-attribute segment of
+    // an otherwise Soul-attribute ultimate).
+    hit.ability_name
         .as_deref()
-        .or(hit.ability_name.as_deref())
+        .or(hit.damage_component.as_deref())
         .or(hit.gameplay_effect_name.as_deref())
         .or(hit.damage_name.as_deref())
         .or(hit.attack_type.as_deref())
@@ -3279,44 +3288,82 @@ impl SkillEntryRef {
             };
         }
 
-        // Match the character detail index across different parent abilities.
-        // Raw hits retain their original GA, GE and component for drill-down.
-        if hit.attack_type.as_deref() == Some(PSYCHIC_DAMAGE) {
+        // One row per ability: component labels, elements and layer-triggered
+        // extra hits stay attached to the move that produced them.
+        let malice = hit.attack_type.as_deref() == Some("恶意");
+        let shared_unbalance = is_unbalance_damage_hit(hit);
+        let ability_name = (!shared_unbalance)
+            .then_some(hit.ability_name.as_deref())
+            .flatten();
+        if shared_unbalance {
+            let label = hit
+                .damage_component
+                .as_deref()
+                .or(hit.damage_name.as_deref())
+                .unwrap_or(UNBALANCE_ATTACK_TYPE);
             return Self {
-                name: PSYCHIC_DAMAGE.to_owned(),
-                category: PSYCHIC_DAMAGE.to_owned(),
+                name: bounded_skill_text(label, "Aggregated Overflow"),
+                category: bounded_skill_text(
+                    hit.attack_type.as_deref().unwrap_or(UNBALANCE_ATTACK_TYPE),
+                    "Aggregated Overflow",
+                ),
                 ability_name: None,
-                damage_name: Some(PSYCHIC_DAMAGE.to_owned()),
-                gameplay_effect_index: None,
-                gameplay_effect_name: None,
+                damage_name: Some(bounded_skill_text(label, "Aggregated Overflow")),
+                gameplay_effect_index: hit.gameplay_effect_index,
+                gameplay_effect_name: bounded_optional_skill_text(
+                    hit.gameplay_effect_name.as_deref(),
+                ),
                 is_follow_up,
             };
         }
-        let malice = hit.attack_type.as_deref() == Some("恶意");
+        if malice {
+            return Self {
+                name: "恶意".to_owned(),
+                category: "恶意".to_owned(),
+                ability_name: bounded_optional_skill_text(hit.ability_name.as_deref()),
+                damage_name: Some("恶意".to_owned()),
+                gameplay_effect_index: hit.gameplay_effect_index,
+                gameplay_effect_name: bounded_optional_skill_text(
+                    hit.gameplay_effect_name.as_deref(),
+                ),
+                is_follow_up,
+            };
+        }
+        if let Some(ability_name) = ability_name {
+            return Self {
+                name: bounded_skill_text(ability_name, "Aggregated Overflow"),
+                category: bounded_skill_text(
+                    hit.attack_type.as_deref().unwrap_or("未归类"),
+                    "Aggregated Overflow",
+                ),
+                ability_name: bounded_optional_skill_text(Some(ability_name)),
+                damage_name: None,
+                gameplay_effect_index: hit.gameplay_effect_index,
+                gameplay_effect_name: bounded_optional_skill_text(
+                    hit.gameplay_effect_name.as_deref(),
+                ),
+                is_follow_up,
+            };
+        }
         let damage_name = hit
             .damage_component
             .as_deref()
             .or(hit.damage_name.as_deref());
         Self {
             name: bounded_skill_text(
-                if malice {
-                    "恶意"
-                } else {
-                    hit.damage_component
-                        .as_deref()
-                        .or(hit.ability_name.as_deref())
-                        .or(hit.gameplay_effect_name.as_deref())
-                        .or(hit.damage_name.as_deref())
-                        .or(hit.attack_type.as_deref())
-                        .unwrap_or("待映射技能")
-                },
+                hit.damage_component
+                    .as_deref()
+                    .or(hit.gameplay_effect_name.as_deref())
+                    .or(hit.damage_name.as_deref())
+                    .or(hit.attack_type.as_deref())
+                    .unwrap_or("待映射技能"),
                 "Aggregated Overflow",
             ),
             category: bounded_skill_text(
                 hit.attack_type.as_deref().unwrap_or("未归类"),
                 "Aggregated Overflow",
             ),
-            ability_name: bounded_optional_skill_text(hit.ability_name.as_deref()),
+            ability_name: None,
             damage_name: bounded_optional_skill_text(damage_name),
             gameplay_effect_index: hit.gameplay_effect_index,
             gameplay_effect_name: bounded_optional_skill_text(hit.gameplay_effect_name.as_deref()),
@@ -3377,10 +3424,15 @@ fn push_skill_breakdown_entry(
 
 fn skill_breakdown_key(hit: &Hit, entry: &SkillEntryRef) -> SkillBreakdownKey {
     let keep_gameplay_effect_key = entry.damage_name.is_none() && entry.ability_name.is_none();
+    let keep_component_key = entry.ability_name.is_none();
     SkillBreakdownKey {
         char_id: hit.char_id,
         name: entry.name.clone(),
-        category: entry.category.clone(),
+        category: if keep_component_key {
+            entry.category.clone()
+        } else {
+            String::new()
+        },
         ability_name: entry.ability_name.clone(),
         gameplay_effect_index: if keep_gameplay_effect_key {
             entry.gameplay_effect_index
@@ -8553,7 +8605,27 @@ mod tests {
     }
 
     #[test]
-    fn skill_breakdown_splits_exact_semantic_components_under_one_ability() {
+    fn skill_breakdown_keeps_mixed_element_segments_under_one_ultimate() {
+        let mut base = test_hit(1.0, 1078, "outgoing", 251_996.0);
+        base.ability_name = Some("GA_Nitsa_UltraSkill".to_owned());
+        base.damage_name = Some("心渊的囚兽".to_owned());
+        base.attack_type = Some("魂".to_owned());
+
+        let mut extra = test_hit(2.0, 1078, "outgoing", 1_034_606.0);
+        extra.ability_name = Some("GA_Nitsa_UltraSkill".to_owned());
+        extra.damage_name = Some("心渊的囚兽".to_owned());
+        extra.attack_type = Some(PSYCHIC_DAMAGE.to_owned());
+
+        let breakdown = summarize_skill_breakdown([&base, &extra], None);
+
+        assert_eq!(breakdown.rows.len(), 1);
+        assert_eq!(breakdown.rows[0].name, "GA_Nitsa_UltraSkill");
+        assert_eq!(breakdown.rows[0].hits, 2);
+        assert_eq!(breakdown.rows[0].damage, 1_286_602.0);
+    }
+
+    #[test]
+    fn skill_breakdown_groups_exact_semantic_components_under_one_ability() {
         let mut first = test_hit(1.0, 10, "outgoing", 100.0);
         first.attack_type = Some("普攻".to_owned());
         first.ability_name = Some("GA_Test_Melee".to_owned());
@@ -8562,7 +8634,7 @@ mod tests {
         first.gameplay_effect_name = Some("GE_Test_ShadowAtk_Damage".to_owned());
 
         let mut second = test_hit(2.0, 10, "outgoing", 75.0);
-        second.attack_type = Some("普攻".to_owned());
+        second.attack_type = Some("心灵伤害".to_owned());
         second.ability_name = Some("GA_Test_Melee".to_owned());
         second.damage_component = Some("Fang Thrust (2 Stacks)".to_owned());
         second.gameplay_effect_index = Some(102);
@@ -8571,17 +8643,15 @@ mod tests {
         let hits = Vec::from([first, second]);
         let breakdown = summarize_skill_breakdown(hits.iter(), None);
 
-        assert_eq!(breakdown.rows.len(), 2);
-        assert!(breakdown.rows.iter().any(|row| {
-            row.name == "Fang Thrust (1 Stack)"
-                && row.damage_name.as_deref() == Some("Fang Thrust (1 Stack)")
-                && row.damage == 100.0
-        }));
-        assert!(breakdown.rows.iter().any(|row| {
-            row.name == "Fang Thrust (2 Stacks)"
-                && row.damage_name.as_deref() == Some("Fang Thrust (2 Stacks)")
-                && row.damage == 75.0
-        }));
+        assert_eq!(breakdown.rows.len(), 1);
+        let row = &breakdown.rows[0];
+        assert_eq!(row.name, "GA_Test_Melee");
+        assert_eq!(row.ability_name.as_deref(), Some("GA_Test_Melee"));
+        assert_eq!(row.hits, 2);
+        assert_eq!(row.damage, 175.0);
+        assert!(row.damage_name.is_none());
+        assert!(row.gameplay_effect_index.is_none());
+        assert!(row.gameplay_effect_name.is_none());
     }
 
     #[test]

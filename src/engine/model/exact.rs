@@ -739,7 +739,10 @@ mod tests {
         update.hits[0].damage_attribute = Some("心灵".into());
         update.hits[0].attack_type = Some(PSYCHIC_DAMAGE.into());
         assert!(s.apply_exact_projection(update.clone()).unwrap());
-        assert_eq!(s.skill_breakdown(Some(1)).rows[0].name, PSYCHIC_DAMAGE);
+        let rows = s.skill_breakdown(Some(1)).rows;
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].name, "GA_fixture");
+        assert_eq!(rows[0].category, PSYCHIC_DAMAGE);
         assert_eq!(s.total_damage, 100.0);
         assert_eq!(
             apply_engine_event(&mut s, EngineEvent::ExactSettlement(Box::new(update))),

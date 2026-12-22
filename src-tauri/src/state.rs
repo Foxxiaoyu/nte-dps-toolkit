@@ -25,7 +25,7 @@ use nte_dps_tool::{
     core::{
         CoreError, CoreErrorCode,
         capture::enumerate_devices,
-        character_data::CharacterDataProjection,
+        character_data::{CharacterDataError, CharacterDataProjection},
         combat_details::CombatDetailFilter,
         encrypted_ini::{EncryptedIniKey, EncryptedIniSaveOutcome},
         history::{HistoryArchivePolicy, PreparedHistoryArchive},
@@ -72,7 +72,7 @@ use nte_dps_tool::storage::history::cleanup_orphaned_history_tombstones_at_start
 use std::sync::Once;
 
 use crate::{
-    character_data_service::{CharacterDataService, CharacterDataServiceError},
+    character_data_service::CharacterDataService,
     contract::{
         HudWindowSnapshot, TechnicalSnapshot,
         main_dps_detail::MainDpsDetailSnapshot,
@@ -1525,7 +1525,7 @@ impl AppState {
 
     pub(crate) fn character_data_snapshot(
         &self,
-    ) -> Result<CharacterDataProjection, CharacterDataServiceError> {
+    ) -> Result<CharacterDataProjection, CharacterDataError> {
         self.0.character_data.snapshot()
     }
 

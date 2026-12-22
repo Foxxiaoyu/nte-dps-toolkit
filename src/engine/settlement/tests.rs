@@ -361,12 +361,43 @@ fn mixed_ability_segments_keep_their_effect_element_and_server_categories() {
         state.apply_exact_projection(projection).unwrap();
     }
     let skills = state.skill_breakdown(Some(1078));
-    let psychic = skills
+    let melee = skills
         .rows
         .iter()
-        .find(|r| r.name == PSYCHIC_DAMAGE)
-        .unwrap();
-    assert_eq!((psychic.hits, psychic.damage), (7, 1050.0));
+        .find(|r| r.ability_name.as_deref() == Some("GA_Nitsa_Melee"))
+        .expect("melee row");
+    assert_eq!((melee.hits, melee.damage), (6, 900.0));
+    let ultra = skills
+        .rows
+        .iter()
+        .find(|r| r.ability_name.as_deref() == Some("GA_Nitsa_UltraSkill"))
+        .expect("ultimate row");
+    assert_eq!((ultra.hits, ultra.damage), (2, 300.0));
+    let passive = skills
+        .rows
+        .iter()
+        .find(|r| r.ability_name.is_none() && r.name == "妮夏·闪将前台追加伤害")
+        .expect("passive row");
+    assert_eq!((passive.hits, passive.damage), (1, 150.0));
+    assert!(
+        skills
+            .rows
+            .iter()
+            .any(|r| r.name == "恶意" && r.damage == 150.0)
+    );
+    assert!(
+        skills
+            .rows
+            .iter()
+            .any(|r| r.name == "倾陷伤害" && r.damage == 150.0)
+    );
+    assert!(
+        skills
+            .rows
+            .iter()
+            .any(|r| r.category == "浊燃" && r.damage == 150.0)
+    );
+    assert_eq!(skills.rows.len(), 8);
 }
 
 #[test]

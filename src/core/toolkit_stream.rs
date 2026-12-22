@@ -1421,8 +1421,8 @@ mod tests {
     }
 
     #[test]
-    fn psychic_share_uses_observed_components_across_abilities() {
-        use crate::engine::model::{CombatState, IndexedCombatDetailFilter, PSYCHIC_DAMAGE};
+    fn psychic_segments_stay_grouped_under_their_parent_abilities() {
+        use crate::engine::model::{CombatState, IndexedCombatDetailFilter};
         let mut c = setup();
         let mut rows = vec![];
         for (index, (skill, effect, amount, element)) in [
@@ -1459,20 +1459,26 @@ mod tests {
         let breakdown = state.skill_breakdown(Some(role));
         assert_eq!(breakdown.total_damage, 100.0);
         assert_eq!(breakdown.rows.len(), 2);
-        let psychic = breakdown
+        let melee = breakdown
             .rows
             .iter()
-            .find(|r| r.name == PSYCHIC_DAMAGE)
-            .unwrap();
-        assert_eq!((psychic.hits, psychic.damage), (2, 40.0));
+            .find(|r| r.ability_name.as_deref() == Some("GA_Nitsa_Melee"))
+            .expect("melee row");
+        assert_eq!((melee.hits, melee.damage), (2, 85.0));
+        let ultra = breakdown
+            .rows
+            .iter()
+            .find(|r| r.ability_name.as_deref() == Some("GA_Nitsa_UltraSkill"))
+            .expect("ultimate row");
+        assert_eq!((ultra.hits, ultra.damage), (1, 15.0));
         let page = state.indexed_combat_details(
             Some(role),
             &IndexedCombatDetailFilter::Outgoing,
-            Some(PSYCHIC_DAMAGE),
+            Some("GA_Nitsa_Melee"),
             0,
             10,
         );
-        assert_eq!((page.total_hits, page.total_damage), (2, 40.0));
+        assert_eq!((page.total_hits, page.total_damage), (2, 85.0));
     }
 
     #[test]
