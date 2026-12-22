@@ -80,7 +80,7 @@ function Metric({
 }) {
   const avatar = useCharacterAvatar(owner?.characterId ?? null);
   return (
-    <div className="main-dps-metric rounded-lg border bg-card px-2 py-1.5 text-center">
+    <div className="main-dps-metric min-w-0 overflow-hidden rounded-lg border bg-card px-2 py-1.5 text-center">
       <div className={cn("text-xl tabular-nums", danger && "text-destructive")}>
         <AnimatedNumber value={value} format={format} />
       </div>

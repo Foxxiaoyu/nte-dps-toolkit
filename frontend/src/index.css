@@ -919,10 +919,6 @@
     }
 
     .main-dps-metric {
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 0.25rem;
       padding-block: 0.125rem;
     }
 
