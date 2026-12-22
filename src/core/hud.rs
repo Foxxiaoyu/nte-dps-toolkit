@@ -9,8 +9,8 @@ use serde::Serialize;
 
 use crate::{
     engine::model::{
-        AbyssHalf, CharacterStats, CombatState, CompactTimelineSeries, DpsTimeBasis,
-        PartyCombatState, TEAM_DPS_MAX_MEMBERS,
+        AbyssHalf, COMBAT_STATS_OVERFLOW_CHARACTER_ID, CharacterStats, CombatState,
+        CompactTimelineSeries, DpsTimeBasis, PartyCombatState, TEAM_DPS_MAX_MEMBERS,
     },
     storage::config::{HudConfig, HudModule},
 };
@@ -87,6 +87,8 @@ pub struct HudSummarySnapshot {
     pub total_damage: f64,
     pub total_damage_taken: f64,
     pub max_hit_damage: f64,
+    pub max_hit_character_id: Option<u32>,
+    pub max_hit_character_name: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -346,6 +348,7 @@ fn project_readout(
             .then_with(|| left.character_id.cmp(&right.character_id))
     });
     rows.truncate(TEAM_DPS_MAX_MEMBERS);
+    let max_hit_owner = max_hit_owner(stats, hidden_character_ids, max_hit_damage);
 
     (
         rows,
@@ -355,8 +358,31 @@ fn project_readout(
             total_damage: finite_nonnegative(effective_total_damage),
             total_damage_taken: finite_nonnegative(total_damage_taken),
             max_hit_damage: finite_nonnegative(max_hit_damage),
+            max_hit_character_id: max_hit_owner.as_ref().map(|(id, _)| *id),
+            max_hit_character_name: max_hit_owner.map(|(_, name)| name),
         },
     )
+}
+
+fn max_hit_owner(
+    stats: &HashMap<u32, CharacterStats>,
+    hidden_character_ids: &HashSet<u32>,
+    max_hit_damage: f64,
+) -> Option<(u32, String)> {
+    if max_hit_damage <= 0.0 {
+        return None;
+    }
+    stats
+        .values()
+        .filter(|row| {
+            row.max_hit_damage == max_hit_damage
+                && row.has_hud_visible_hit()
+                && row.attributed_hits > 0
+                && row.char_id != COMBAT_STATS_OVERFLOW_CHARACTER_ID
+                && !hidden_character_ids.contains(&row.char_id)
+        })
+        .min_by_key(|row| row.char_id)
+        .map(|row| (row.char_id, bounded_character_name(row.char_id, &row.name)))
 }
 
 fn preview_readout() -> (HudSummarySnapshot, Vec<HudCharacterSnapshot>) {
@@ -391,6 +417,8 @@ fn preview_readout() -> (HudSummarySnapshot, Vec<HudCharacterSnapshot>) {
             total_damage,
             total_damage_taken: 2_834.0,
             max_hit_damage: 1_227_500.0,
+            max_hit_character_id: None,
+            max_hit_character_name: None,
         },
         characters,
     )
@@ -539,6 +567,11 @@ mod tests {
         );
         let summary = snapshot.summary.expect("live summary");
         assert_eq!(summary.max_hit_damage, 950.0);
+        assert_eq!(summary.max_hit_character_id, Some(2));
+        assert_eq!(
+            summary.max_hit_character_name.as_deref(),
+            Some("Character 2")
+        );
         assert_eq!(state.max_hit_damage, 950.0);
         assert_eq!(
             state.stats.get(&1).expect("character 1").max_hit_damage,
@@ -548,6 +581,56 @@ mod tests {
             state.stats.get(&2).expect("character 2").max_hit_damage,
             950.0
         );
+    }
+
+    #[test]
+    fn hud_max_hit_owner_is_omitted_for_hidden_unknown_or_shared_hits() {
+        let mut state = CombatState::default();
+        state.push_hit(hit(1.0, 1, 950.0));
+
+        let hidden = project_hud(
+            &state,
+            &HudConfig::default(),
+            &HashSet::from([1]),
+            HudProjectionOptions::default(),
+        );
+        let hidden_summary = hidden.summary.expect("hidden summary");
+        assert_eq!(hidden_summary.max_hit_damage, 950.0);
+        assert_eq!(hidden_summary.max_hit_character_id, None);
+        assert_eq!(hidden_summary.max_hit_character_name, None);
+
+        let mut shared = CombatState::default();
+        let mut unbalance = hit(1.0, 1, 950.0);
+        unbalance.attack_type = Some(crate::engine::model::UNBALANCE_ATTACK_TYPE.to_owned());
+        shared.push_hit(unbalance);
+        let shared_snapshot = project_hud(
+            &shared,
+            &HudConfig::default(),
+            &HashSet::new(),
+            HudProjectionOptions::default(),
+        );
+        assert_eq!(
+            shared_snapshot
+                .summary
+                .expect("shared summary")
+                .max_hit_character_id,
+            None
+        );
+
+        let mut unknown_state = CombatState::default();
+        let mut unknown = hit(1.0, 900_001, 950.0);
+        unknown.char_known = false;
+        unknown_state.push_hit(unknown);
+        let unknown_summary = project_hud(
+            &unknown_state,
+            &HudConfig::default(),
+            &HashSet::new(),
+            HudProjectionOptions::default(),
+        )
+        .summary
+        .expect("unknown summary");
+        assert_eq!(unknown_summary.max_hit_damage, 950.0);
+        assert_eq!(unknown_summary.max_hit_character_id, None);
     }
 
     #[test]

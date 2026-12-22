@@ -129,6 +129,8 @@ describe("technical HUD projection", () => {
       totalDamage: 2246285,
       totalDamageTaken: 2834,
       maxHitDamage: 512345,
+      maxHitCharacterId: null,
+      maxHitCharacterName: null,
     };
     current.hud.characters = [
       {

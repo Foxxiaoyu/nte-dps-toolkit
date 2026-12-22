@@ -317,6 +317,20 @@ impl MainDpsReadoutSnapshot {
             total_damage: 0.0,
             total_damage_taken: 0.0,
             max_hit_damage: 0.0,
+            max_hit_character_id: None,
+            max_hit_character_name: None,
+        });
+        let max_hit_character_name = summary.max_hit_character_id.map(|character_id| {
+            let fallback = summary.max_hit_character_name.as_deref().unwrap_or("-");
+            text_budget.text(
+                localized_character_name(
+                    character_id,
+                    characters.get(&character_id),
+                    language,
+                    fallback,
+                ),
+                &format!("Character {character_id}"),
+            )
         });
         Self {
             data_state: match hud.data_state {
@@ -330,6 +344,8 @@ impl MainDpsReadoutSnapshot {
                 total_damage: summary.total_damage,
                 total_damage_taken: summary.total_damage_taken,
                 max_hit_damage: summary.max_hit_damage,
+                max_hit_character_id: summary.max_hit_character_id,
+                max_hit_character_name,
             },
             characters: hud
                 .characters
@@ -365,6 +381,8 @@ pub(crate) struct MainDpsSummarySnapshot {
     pub total_damage: f64,
     pub total_damage_taken: f64,
     pub max_hit_damage: f64,
+    pub max_hit_character_id: Option<u32>,
+    pub max_hit_character_name: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, TS)]
@@ -590,6 +608,64 @@ mod tests {
         assert_eq!(
             resolve_game_detection_status(false, || Err("must not be called".to_owned())),
             GameDetectionStatus::Running
+        );
+    }
+
+    #[test]
+    fn summary_max_hit_owner_name_tracks_the_snapshot_language() {
+        let info = CharacterInfo {
+            name_zh: "早雾".to_owned(),
+            name_en: "Sakiri".to_owned(),
+            ..Default::default()
+        };
+        let characters = std::collections::HashMap::from([(1003, info)]);
+        let summary = HudSummarySnapshot {
+            team_dps: 1.0,
+            duration_seconds: 1.0,
+            total_damage: 100.0,
+            total_damage_taken: 0.0,
+            max_hit_damage: 100.0,
+            max_hit_character_id: Some(1003),
+            max_hit_character_name: Some("fallback".to_owned()),
+        };
+        let attribution = MainDpsDamageAttributionSnapshot {
+            total_damage: 100.0,
+            max_hp_reduction: 0.0,
+            character_direct_damage: 100.0,
+            character_reaction_damage: 0.0,
+            shared_damage: 0.0,
+            unattributed_damage: 0.0,
+            separate_reaction_damage: false,
+            include_max_hp_reduction_in_total_damage: false,
+        };
+        let readout = |language| {
+            let mut hud = nte_dps_tool::core::hud::project_hud(
+                &nte_dps_tool::engine::model::CombatState::default(),
+                &nte_dps_tool::storage::config::HudConfig::default(),
+                &std::collections::HashSet::new(),
+                nte_dps_tool::core::hud::HudProjectionOptions::default(),
+            );
+            hud.summary = Some(summary.clone());
+            MainDpsReadoutSnapshot::from_hud(
+                hud,
+                &characters,
+                language,
+                attribution.clone(),
+                &std::collections::HashMap::new(),
+                &mut MainDpsTextBudget::default(),
+            )
+        };
+
+        let english = readout(Language::English);
+        assert_eq!(english.summary.max_hit_character_id, Some(1003));
+        assert_eq!(
+            english.summary.max_hit_character_name.as_deref(),
+            Some("Sakiri")
+        );
+        let chinese = readout(Language::SimplifiedChinese);
+        assert_eq!(
+            chinese.summary.max_hit_character_name.as_deref(),
+            Some("早雾")
         );
     }
 

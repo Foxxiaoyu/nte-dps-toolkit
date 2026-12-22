@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, LoaderCircle, Table2 } from "lucide-react";
 
 import { DesktopTitlebar } from "@/components/nte/desktop-titlebar";
 import { ActionNotice } from "@/components/nte/action-notice";
-import { AnimatedNumber } from "@/components/nte/animated-number";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -36,12 +35,11 @@ import { cn } from "@/lib/utils";
 import {
   abyssLines,
   adjacentAbyssLine,
-  formatDuration,
-  formatMainMetric,
   mainCaptureStatusTone,
   mainDpsContentState,
   roundLabel,
 } from "./main-dps-model";
+import { MainDpsMetrics } from "./main-dps-metrics";
 import { OnboardingOverlay } from "./main-dps-onboarding";
 import { MainDpsTeamSection } from "./main-dps-team";
 import { MainDpsToolbar } from "./main-dps-toolbar";
@@ -390,7 +388,10 @@ export function MainDpsPage() {
             )}
 
             {snapshot.display.metrics.length > 0 && (
-              <Metrics snapshot={snapshot} />
+              <MainDpsMetrics
+                metrics={snapshot.display.metrics}
+                summary={snapshot.readout.summary}
+              />
             )}
 
             <MainDpsTeamSection
@@ -627,49 +628,6 @@ function AbyssBar({
   );
 }
 
-function Metrics({ snapshot }: { snapshot: MainDpsSnapshot }) {
-  return (
-    <section className="main-dps-metrics grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-1.5">
-      {snapshot.display.metrics.includes("team_dps") && (
-        <Metric
-          value={snapshot.readout.summary.teamDps}
-          format={formatMainMetric}
-          label={t("Team DPS")}
-        />
-      )}
-      {snapshot.display.metrics.includes("total_damage") && (
-        <Metric
-          value={snapshot.readout.summary.totalDamage}
-          format={formatMainMetric}
-          label={t("Total Damage")}
-        />
-      )}
-      {snapshot.display.metrics.includes("total_damage_taken") && (
-        <Metric
-          value={snapshot.readout.summary.totalDamageTaken}
-          format={formatMainMetric}
-          label={t("Total Damage Taken")}
-          danger
-        />
-      )}
-      {snapshot.display.metrics.includes("max_hit_damage") && (
-        <Metric
-          value={snapshot.readout.summary.maxHitDamage}
-          format={formatMainMetric}
-          label={t("Max Hit Damage")}
-        />
-      )}
-      {snapshot.display.metrics.includes("duration") && (
-        <Metric
-          value={snapshot.readout.summary.durationSeconds}
-          format={formatDuration}
-          label={t("Time")}
-        />
-      )}
-    </section>
-  );
-}
-
 function ReplayImportLoading() {
   return (
     <section
@@ -727,26 +685,5 @@ function isMainActionNoticeWorthy(action: string): boolean {
     action === "redetect" ||
     action === "onboarding-finish" ||
     action.startsWith("import")
-  );
-}
-
-function Metric({
-  value,
-  format,
-  label,
-  danger = false,
-}: {
-  value: number;
-  format(value: number): string;
-  label: string;
-  danger?: boolean;
-}) {
-  return (
-    <div className="main-dps-metric rounded-lg border bg-card px-2 py-1.5 text-center">
-      <div className={cn("text-xl tabular-nums", danger && "text-destructive")}>
-        <AnimatedNumber value={value} format={format} />
-      </div>
-      <div className="text-xs text-muted-foreground">{label}</div>
-    </div>
   );
 }
