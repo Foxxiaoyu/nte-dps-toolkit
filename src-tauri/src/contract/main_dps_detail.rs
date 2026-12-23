@@ -12,6 +12,7 @@ use nte_dps_tool::{
             hit_skill_name_ref, is_malice_hit, is_target_hp_residual, is_technical_skill_name,
             reaction_text_key_for_hit, share_percent, team_detail_metrics,
         },
+        hud::max_hit_owner_row,
         live_capture::LiveCapturePhase,
     },
     engine::model::{
@@ -191,11 +192,20 @@ impl MainDpsDetailSnapshot {
                     "-",
                 )
             });
-            let metrics = detail_metrics(
+            let mut metrics = detail_metrics(
                 source,
                 request.character_id,
                 config.separate_reaction_damage,
                 subtract_time_stop,
+            );
+            assign_max_hit_owner(
+                &mut metrics,
+                source,
+                request.character_id,
+                character_name.as_deref(),
+                &resources.characters,
+                language,
+                &mut text_budget,
             );
             let direction: MainDpsDirectionSummary = indexed.directions.into();
             let hit_types = hit_type_summaries(&metrics);
@@ -483,6 +493,8 @@ pub(crate) struct MainDpsDetailMetrics {
     pub incoming_count: u64,
     pub total_damage_taken: f64,
     pub max_hit_damage: f64,
+    pub max_hit_character_id: Option<u32>,
+    pub max_hit_character_name: Option<String>,
     pub duration_seconds: f64,
 }
 
@@ -495,8 +507,38 @@ impl From<CombatDetailMetrics> for MainDpsDetailMetrics {
             incoming_count: metrics.incoming_count,
             total_damage_taken: metrics.total_damage_taken,
             max_hit_damage: metrics.max_hit_damage,
+            max_hit_character_id: None,
+            max_hit_character_name: None,
             duration_seconds: metrics.duration_seconds,
         }
+    }
+}
+
+fn assign_max_hit_owner(
+    metrics: &mut MainDpsDetailMetrics,
+    source: DetailSource<'_>,
+    character_id: Option<u32>,
+    character_name: Option<&str>,
+    characters: &HashMap<u32, CharacterInfo>,
+    language: Language,
+    text_budget: &mut MainDpsDetailTextBudget,
+) {
+    if metrics.max_hit_damage <= 0.0 {
+        return;
+    }
+    let owner = match character_id {
+        Some(character_id) => character_name.map(|name| (character_id, name.to_owned())),
+        None => {
+            max_hit_owner_row(source.stats(), &HashSet::new(), metrics.max_hit_damage).map(|row| {
+                let name =
+                    localized_character_name(characters.get(&row.char_id), language, &row.name);
+                (row.char_id, name)
+            })
+        }
+    };
+    if let Some((character_id, name)) = owner {
+        metrics.max_hit_character_id = Some(character_id);
+        metrics.max_hit_character_name = Some(text_budget.text(name, "-"));
     }
 }
 
@@ -1385,6 +1427,61 @@ mod tests {
     }
 
     #[test]
+    fn detail_metrics_attribute_max_hit_to_its_character() {
+        let mut smaller = skill_hit(500.0, Some("GA_First"), None, "Skill");
+        smaller.timestamp = 1.0;
+        smaller.char_id = 1010;
+        smaller.char_name = "娜娜莉".to_owned();
+        let mut biggest = skill_hit(900.0, Some("GA_Ultimate"), None, "Skill");
+        biggest.timestamp = 2.0;
+        biggest.char_id = 1003;
+        biggest.char_name = "早雾".to_owned();
+
+        let mut combat = CombatState::default();
+        combat.push_hit(smaller);
+        combat.push_hit(biggest);
+        let state = AppState::default();
+        state.restore_live_state_for_test(
+            combat,
+            nte_dps_tool::engine::model::CaptureQualitySource::Live,
+        );
+
+        let team = MainDpsDetailSnapshot::from_state(
+            &state,
+            MainDpsDetailKind::Team,
+            0,
+            MAIN_DPS_DETAIL_DEFAULT_LIMIT,
+        )
+        .expect("team detail snapshot");
+        assert_eq!(team.metrics.max_hit_damage, 900.0);
+        assert_eq!(team.metrics.max_hit_character_id, Some(1003));
+        assert_eq!(team.metrics.max_hit_character_name.as_deref(), Some("早雾"));
+
+        state
+            .set_main_dps_detail_request(
+                MainDpsDetailKind::Character,
+                MainDpsDetailRequest {
+                    character_id: Some(1010),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        let character = MainDpsDetailSnapshot::from_state(
+            &state,
+            MainDpsDetailKind::Character,
+            0,
+            MAIN_DPS_DETAIL_DEFAULT_LIMIT,
+        )
+        .expect("character detail snapshot");
+        assert_eq!(character.metrics.max_hit_damage, 500.0);
+        assert_eq!(character.metrics.max_hit_character_id, Some(1010));
+        assert_eq!(
+            character.metrics.max_hit_character_name.as_deref(),
+            Some("娜娜莉")
+        );
+    }
+
+    #[test]
     fn filtered_hit_snapshot_lookup_uses_source_index_and_rejects_stale_capture_identity() {
         use crate::state::MainDpsDetailRequest;
         use nte_dps_tool::engine::model::{
@@ -1635,6 +1732,8 @@ mod tests {
             incoming_count: 3,
             total_damage_taken: 9_383.0,
             max_hit_damage: 0.0,
+            max_hit_character_id: None,
+            max_hit_character_name: None,
             duration_seconds: 31.6,
         };
         let summaries = hit_type_summaries(&metrics);

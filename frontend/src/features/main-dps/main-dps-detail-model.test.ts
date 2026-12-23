@@ -91,6 +91,8 @@ function fakeSnapshot(ids: string[], totalHits: number): MainDpsDetailSnapshot {
       incomingCount: 0,
       totalDamageTaken: 0,
       maxHitDamage: 0,
+      maxHitCharacterId: null,
+      maxHitCharacterName: null,
       durationSeconds: 0,
     },
     direction: {

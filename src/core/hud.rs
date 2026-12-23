@@ -364,11 +364,11 @@ fn project_readout(
     )
 }
 
-fn max_hit_owner(
-    stats: &HashMap<u32, CharacterStats>,
+pub fn max_hit_owner_row<'a>(
+    stats: &'a HashMap<u32, CharacterStats>,
     hidden_character_ids: &HashSet<u32>,
     max_hit_damage: f64,
-) -> Option<(u32, String)> {
+) -> Option<&'a CharacterStats> {
     if max_hit_damage <= 0.0 {
         return None;
     }
@@ -382,6 +382,14 @@ fn max_hit_owner(
                 && !hidden_character_ids.contains(&row.char_id)
         })
         .min_by_key(|row| row.char_id)
+}
+
+fn max_hit_owner(
+    stats: &HashMap<u32, CharacterStats>,
+    hidden_character_ids: &HashSet<u32>,
+    max_hit_damage: f64,
+) -> Option<(u32, String)> {
+    max_hit_owner_row(stats, hidden_character_ids, max_hit_damage)
         .map(|row| (row.char_id, bounded_character_name(row.char_id, &row.name)))
 }
 

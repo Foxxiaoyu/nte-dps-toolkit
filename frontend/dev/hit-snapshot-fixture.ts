@@ -132,6 +132,8 @@ export const hitDetailsFixture: MainDpsDetailSnapshot = {
     incomingCount: 0,
     totalDamageTaken: 0,
     maxHitDamage: 4670,
+    maxHitCharacterId: 1042,
+    maxHitCharacterName: "黑羽（示例）",
     durationSeconds: 6,
   },
   direction: {

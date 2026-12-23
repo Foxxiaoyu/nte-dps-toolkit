@@ -78,7 +78,6 @@ function Metric({
   danger?: boolean;
   owner?: { characterId: number; name: string } | null;
 }) {
-  const avatar = useCharacterAvatar(owner?.characterId ?? null);
   return (
     <div className="main-dps-metric min-w-0 overflow-hidden rounded-lg border bg-card px-2 py-1.5 text-center">
       <div className={cn("text-xl tabular-nums", danger && "text-destructive")}>
@@ -87,21 +86,34 @@ function Metric({
       <div className="flex min-w-0 items-center justify-center gap-1 text-xs text-muted-foreground">
         <span className="shrink-0">{label}</span>
         {owner !== null && (
-          <span className="inline-flex min-w-0 items-center gap-1 text-foreground/80">
-            <span className="relative grid size-4 shrink-0 place-items-center overflow-hidden rounded-sm bg-muted text-xs leading-none">
-              {owner.name.slice(0, 1)}
-              {avatar !== null && (
-                <img
-                  src={avatar}
-                  alt=""
-                  className="absolute inset-0 size-full object-cover"
-                />
-              )}
-            </span>
-            <span className="truncate">{owner.name}</span>
-          </span>
+          <MetricOwner characterId={owner.characterId} name={owner.name} />
         )}
       </div>
     </div>
+  );
+}
+
+export function MetricOwner({
+  characterId,
+  name,
+}: {
+  characterId: number;
+  name: string;
+}) {
+  const avatar = useCharacterAvatar(characterId);
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1 text-foreground/80">
+      <span className="relative grid size-4 shrink-0 place-items-center overflow-hidden rounded-sm bg-muted text-xs leading-none">
+        {name.slice(0, 1)}
+        {avatar !== null && (
+          <img
+            src={avatar}
+            alt=""
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
+      </span>
+      <span className="truncate">{name}</span>
+    </span>
   );
 }
