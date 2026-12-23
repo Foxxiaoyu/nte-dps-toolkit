@@ -1106,6 +1106,20 @@
       "damage_name_en": "极轨终结：心渊的囚兽",
       "damage_name_ja": "极轨终结：心渊的囚兽"
     },
+    "GE_Player_Nitsa_UltraSkill_PsycheDamage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "极轨终结：心渊的囚兽",
+      "damage_name_en": "极轨终结：心渊的囚兽",
+      "damage_name_ja": "极轨终结：心渊的囚兽"
+    },
+    "GE_Player_Nitsa_UltraSkill_PsychicallyDamage": {
+      "show_parent_ability": false,
+      "owner_character_id": 1078,
+      "damage_name_zh": "极轨终结：心渊的囚兽",
+      "damage_name_en": "极轨终结：心渊的囚兽",
+      "damage_name_ja": "极轨终结：心渊的囚兽"
+    },
     "GE_Player_Nitsa_PerfectEvadeAttack_Damage": {
       "show_parent_ability": false,
       "damage_name_en": "Perfect Dodge Counter",

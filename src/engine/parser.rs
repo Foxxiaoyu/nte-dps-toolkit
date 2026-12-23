@@ -4821,6 +4821,18 @@ mod character_tests {
         assert_eq!(zankou_dot.owner_character_id, Some(1036));
         assert_eq!(zankou_dot.ability_name.as_deref(), Some("GA_Zankou_Melee"));
 
+        for effect_name in [
+            "GE_Player_Nitsa_UltraSkill_PsycheDamage",
+            "GE_Player_Nitsa_UltraSkill_PsychicallyDamage",
+        ] {
+            let nitsa_extra = catalog.skill(effect_name).unwrap();
+            assert_eq!(nitsa_extra.owner_character_id, Some(1078));
+            assert_eq!(
+                nitsa_extra.damage_component.as_deref(),
+                Some("极轨终结：心渊的囚兽")
+            );
+        }
+
         let eri_evade = catalog
             .skill("GE_Player_Eri044_PerfectEvadeAttack_Damage")
             .unwrap();
